@@ -1,60 +1,420 @@
 % !TeX root = ../../main.tex
 % =====================================================================
 %  Fabricación del chasis tubular
-%  Responsable: 
-%  Última revisión: 
+%  Responsable:
+%  Última revisión:
 % =====================================================================
 \chapter{Fabricación del chasis tubular}
 \label{ch:fabricacion_tubular}
 
 \begin{objetivos}
-  \item \redactar{Objetivo de aprendizaje 1 --- concreto y comprobable.}
-  \item \redactar{Objetivo 2.}
-  \item \redactar{Objetivo 3.}
+  \item Elegir y diseñar el utillaje para que los puntos de anclaje salgan donde
+        dice el CAD.
+  \item Preparar los tubos (corte, ajuste y limpieza) de modo que la soldadura
+        parta de una unión correcta.
+  \item Fijar una secuencia de soldadura que limite la distorsión y no
+        la acumule en los anclajes.
+  \item Construir un presupuesto de tolerancias y decidir cuánto error se admite
+        en cada punto de la suspensión.
+  \item Verificar el chasis terminado y documentar el resultado.
 \end{objetivos}
 
-\fichasesion{90 min}{\redactar{capítulos previos}}{\redactar{material}}
+\fichasesion{90 minutos}{Capítulos \ref{ch:chasis_reglamento},
+\ref{ch:caminos_carga_nodos} y \ref{ch:montaje_alineacion}}%
+{CAD con las líneas de eje y los puntos de anclaje, y el script
+\texttt{Codigo/chasis/tolerancias\_anclajes.py}}
 
+Un chasis bien diseñado y mal fabricado es un chasis mal diseñado. El coche se
+comporta como lo que sale del taller y no como lo que dice el CAD, y los dos se
+separan por culpa de la soldadura: el calor de cada cordón contrae el metal y
+mueve el tubo, y el chasis termina con una geometría que nadie dibujó. Este
+capítulo cubre los cuatro frenos a esa deriva: utillaje, preparación,
+secuencia y control. Para las exigencias del reglamento sobre soldaduras y
+agujeros, véase el capítulo \ref{ch:chasis_reglamento}.
+
+\begin{clave}
+Lo que importa del chasis fabricado no es su forma general, sino la posición de
+los \textbf{puntos de anclaje de la suspensión} entre sí. Un error de un
+milímetro ahí es una geometría de suspensión distinta, y no se corrige después:
+se compensa con calzos o se vive con ella. El utillaje, la secuencia y la medición
+están pensados para proteger esos puntos.
+\end{clave}
+
+% ---------------------------------------------------------------------
 \section{Diseño del utillaje}
 \label{sec:fabricacion_tubular:01}
-\pendiente{Pendiente de redactar.}
+\index{utillaje}
 
+\subsection{Para qué sirve}
+
+El utillaje (\emph{jig}) sostiene los tubos en su posición durante el punteado y la
+soldadura, y define el sistema de referencia del chasis. Hace tres cosas:
+\textbf{posicionar} los tubos y los puntos de anclaje, \textbf{resistir} la
+contracción de la soldadura sin moverse y \textbf{repetir} la posición entre
+chasis o entre reparaciones.
+
+\subsection{Opciones}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Opción} & \textbf{Ventajas} & \textbf{Inconvenientes} & \textbf{Cuándo} \\
+\midrule
+Mesa plana con topes regulables &
+ Barata, flexible, se reutiliza &
+ Los topes se miden y ajustan uno a uno; más margen de error &
+ Un único chasis o pocos \\
+Placas cortadas con apoyos en ranura (corte láser o chorro de agua) &
+ El CAD define la posición; rápido de montar; precisión limitada por el corte &
+ Hay que diseñar y encargar las placas; no se reutiliza si cambia el chasis &
+ Si hay acceso a corte láser o por chorro de agua \\
+Utillaje mecanizado o soporte rígido dedicado &
+ Mayor precisión y repetibilidad &
+ Coste y plazo altos &
+ Producción repetida o geometría muy exigente \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Reglas de diseño}
+
+\begin{enumerate}
+  \item \textbf{Referencia común con el CAD.} El utillaje se genera a partir del
+        mismo modelo del chasis, con un origen y unos ejes que se puedan
+        reconstruir en la medición final. Si el utillaje se diseña aparte, la
+        coincidencia se pierde.
+  \item \textbf{Sujetar los puntos de anclaje, no los tubos intermedios.} Los apoyos
+        se ponen en los nodos de anclaje de suspensión y en los de mayor
+        exigencia, porque son los que hay que garantizar.
+  \item \textbf{Una base rígida y plana.} Una mesa que se alabea o que vibra
+        arrastra todo. Hay que verificar su planitud antes de empezar.
+  \item \textbf{Dejar libre la contracción.} Un utillaje que sujeta todo con
+        rigidez impide que el conjunto se contraiga y deja tensiones residuales; si
+        se suelta con el chasis aún caliente, el chasis se mueve. Conviene que los
+        apoyos fijen la posición pero no tracen una cadena cerrada.
+  \item \textbf{Acceso de soldadura.} Hay que poder alcanzar cada cordón con la
+        antorcha; si el utillaje lo impide, la soldadura se hace mal o fuera del
+        utillaje.
+  \item \textbf{Subconjuntos.} Las partes que se pueden soldar en un utillaje más
+        simple (arco principal, mamparo delantero, soporte de pedales) se hacen
+        aparte y se unen después, lo que reduce la distorsión acumulada.
+\end{enumerate}
+
+% ---------------------------------------------------------------------
 \section{Corte y preparación de tubos}
 \label{sec:fabricacion_tubular:02}
-\pendiente{Pendiente de redactar.}
+\index{corte de tubos}
 
+\subsection{Corte}
+
+Cada tubo se corta a la longitud que da el CAD, incluidos los extremos en «boca de
+pez». Los métodos, de menor a mayor precisión:
+
+\begin{itemize}
+  \item \textbf{Sierra y plantilla en papel:} baratos y poco repetibles; los
+        errores de corte se suman en la cadena.
+  \item \textbf{Sierra con tope y entalladora (\emph{notcher}) o fresa de copa:}
+        precisos para tubos rectos, con corte en boca de pez controlado.
+  \item \textbf{Corte láser de tubo (servicio externo):} el más preciso y el más
+        caro; entrega el tubo con las bocas de pez y los agujeros hechos.
+\end{itemize}
+
+Un error de corte de \SI{0.3}{\milli\meter} por tubo es razonable en el taller de un equipo.
+Con un solo tubo no importa; lo que importa es lo que se acumula (apartado
+\ref{sec:fabricacion_tubular:04}).
+
+\subsection{Preparación}
+
+\begin{enumerate}
+  \item \textbf{Desbarbar} el corte, por dentro y por fuera: la rebaba impide el
+        asiento y obliga a una holgura.
+  \item \textbf{Limpiar} aceite, óxido y calamina de la zona de soldadura. La
+        grasa y el óxido producen porosidad en el cordón.
+  \item \textbf{Comprobar el ajuste en seco} (\emph{fit-up}) antes de puntear: la
+        holgura de unión tiene que ser pequeña frente al espesor de pared; en
+        tubo de \SIrange{1.2}{1.6}{\milli\meter} se busca que no pase de una fracción
+        de milímetro (criterio de taller). Una holgura grande se rellena con
+        aportación y con calor, y ambos distorsionan.
+  \item \textbf{Marcar} cada tubo con su número del plano de corte y su certificado
+        de material (capítulo \ref{ch:chasis_reglamento}).
+\end{enumerate}
+
+\begin{ojo}
+\textbf{Cada agujero se contempla en el SES.} Los agujeros de un miembro de la
+estructura primaria entran en el cálculo (T3.2.3). Taladrar un tubo «porque hace
+falta pasar un cable» sin avisar es la forma más habitual de que el chasis ya no
+coincida con lo declarado.
+\end{ojo}
+
+% ---------------------------------------------------------------------
 \section{Secuencia de soldadura y distorsión}
 \label{sec:fabricacion_tubular:03}
-\pendiente{Pendiente de redactar.}
+\index{soldadura}\index{distorsión}
 
+\subsection{Por qué se mueve}
+
+El metal calentado por el cordón se dilata, y al enfriar, se contrae e intenta
+acortar la unión. Como cota superior, la contracción libre de una zona de ancho $w$ es
+
+\begin{equation}
+  \Delta L \approx \alpha\,\Delta T\,w
+  \label{eq:contraccion}
+\end{equation}
+
+con $\alpha=\SI{12e-6}{\per\kelvin}$ y $\Delta T\approx\SI{1480}{\kelvin}$ (de fusión a ambiente).
+Para una zona de \SI{5}{\milli\meter} resulta \SI{0.09}{\milli\meter} por cordón
+(\num{0.04} y \SI{0.18}{\milli\meter} para 2 y \SI{10}{\milli\meter}). Es una cota teórica,
+porque la restricción de los tubos vecinos y la fluencia la reducen, pero da la
+escala: décimas de milímetro por cordón, que, con decenas de cordones, se
+convierten en milímetros de deformación acumulada.
+
+\subsection{Cómo se controla}
+
+\begin{enumerate}
+  \item \textbf{Punteado completo antes de soldar.} Todos los tubos del subconjunto
+        se puntean en el utillaje, con puntos pequeños y repartidos, antes del
+        primer cordón. Si se suelda un nodo entero antes de puntear el siguiente, el
+        primero ya se ha movido.
+  \item \textbf{Simetría.} Se suelda alternando lados, para que las contracciones se
+        compensen: un cordón por un lado y el opuesto después.
+  \item \textbf{Del centro hacia fuera y de lo más rígido a lo más flexible.} La parte
+        central, rígida, se fija primero, y los extremos se sueldan sin arrastrar
+        el conjunto.
+  \item \textbf{Poco calor, bien aplicado.} Cada cordón con la menor aportación que
+        asegure la penetración, con pasadas continuas y sin retoques repetidos.
+  \item \textbf{No soltar del utillaje en caliente.} El chasis se retira del utillaje
+        cuando ha enfriado y se ha comprobado.
+\end{enumerate}
+
+\subsection{Proceso}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+\textbf{Proceso} & \textbf{Ventajas} & \textbf{Inconvenientes} \\
+\midrule
+TIG (GTAW) &
+ Aporte de calor muy controlable; cordón limpio; adecuado para pared fina &
+ Más lento y exige más habilidad \\
+MIG/MAG (GMAW) &
+ Rápido; fácil de aprender &
+ Más calor y más proyecciones; en pared de \SI{1.2}{\milli\meter} es fácil quemar el tubo \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Para pared fina, la práctica habitual es TIG, con varilla de aportación compatible
+con el material base. Sea cual sea el proceso:
+
+\begin{itemize}
+  \item Quien suelda el chasis ha hecho antes probetas con el mismo tubo, el mismo
+        proceso y las mismas posiciones, y esas probetas se rompen o se cortan para
+        ver penetración y fusión.
+  \item Los cordones se inspeccionan visualmente (socavaciones, falta de
+        fusión, poros, grietas) y, si hay medios, con líquidos penetrantes.
+  \item Los cordones no se amolan ni se lijan (T3.2.7).
+\end{itemize}
+
+\begin{ojo}
+\textbf{Reparar un cordón en caliente.} Re-soldar sobre un cordón con defecto
+añade calor, endurece la zona y distorsiona de nuevo. Si hay una falta de fusión,
+se elimina y se repite con la secuencia completa, o se justifica por escrito por
+qué no importa.
+\end{ojo}
+
+% ---------------------------------------------------------------------
 \section{Tolerancias y precisión de anclajes}
 \label{sec:fabricacion_tubular:04}
-\pendiente{Pendiente de redactar.}
+\index{tolerancias}
 
+\subsection{Cuánto error se puede permitir}
+
+La tolerancia no se elige por lo que da el taller, sino por lo que aguanta la
+suspensión. Al primer orden, un error $d$ en la posición de un anclaje de un brazo
+de longitud $L$ inclina el brazo un ángulo $\arctan(d/L)$. Para $d=\SI{1}{\milli\meter}$:
+
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$L$ (\si{\milli\meter}) & 200 & 300 & 400 & 500 \\
+\midrule
+Error angular (\si{\degree}) & 0,29 & 0,19 & 0,14 & 0,12 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Con un brazo de \SI{300}{\milli\meter}, un milímetro desplaza en torno a
+$\SI{0.19}{\degree}$ la inclinación del brazo, y esa inclinación se traslada a la
+cinemática de la rueda. Por eso el error aceptable
+en un anclaje se fija con el \emph{análisis de sensibilidad} del modelo
+cinemático de la suspensión, y no a ojo. Como valor de partida para ese análisis
+se suele manejar del orden del milímetro o menos; la cifra concreta se decide con
+el modelo del coche.
+
+\subsection{Presupuesto de tolerancias}
+
+Los errores de cada etapa se suman, pero no linealmente: si son independientes, se
+combinan por raíz de la suma de cuadrados,
+
+\begin{equation}
+  \sigma_{\text{total}}=\sqrt{\sum_i \sigma_i^{2}}
+  \label{eq:rss}
+\end{equation}
+
+Con un reparto de ejemplo (corte \SI{0.3}{\milli\meter}, ajuste \SI{0.3}{}, utillaje
+\SI{0.2}{}, distorsión \SI{0.5}{} y medición \SI{0.1}{\milli\meter}) la suma aritmética
+es de \SI{1.4}{\milli\meter} y la combinada, de \SI{0.69}{\milli\meter}. Lo esencial no es el
+total, sino quién domina: la distorsión por soldadura aporta el \SI{52}{\percent} de
+la varianza. Mejorar el corte con una máquina mejor no arregla nada; cambiar la
+secuencia o añadir un punto de ajuste sí. Los errores del ejemplo son ilustrativos;
+los reales son los que mide el equipo.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[cursoplot, height=5.6cm, width=0.80\linewidth,
+  xlabel={longitud del brazo $L$ (\si{\milli\meter})},
+  ylabel={error angular (\si{\degree})},
+  xmin=100, xmax=600, ymin=0, ymax=0.6,
+  legend style={at={(0.97,0.97)},anchor=north east}]
+\addplot[curvaA] table[x=L,y=err_1mm] {Codigo/chasis/error_angular.dat};
+  \addlegendentry{error de \SI{1}{\milli\meter}}
+\addplot[curvaB] table[x=L,y=err_05mm] {Codigo/chasis/error_angular.dat};
+  \addlegendentry{error de \SI{0.5}{\milli\meter}}
+\end{axis}
+\end{tikzpicture}
+\caption[Error angular por error de posición]{Inclinación del brazo producida por
+un error de posición de un anclaje, en función de la longitud del brazo. Los brazos
+cortos son más sensibles. Datos de \texttt{Codigo/chasis/tolerancias\_anclajes.py}.}
+\label{fig:fabricacion:error_angular}
+\end{figure}
+
+\subsection{Cuando el error ya está}
+
+Si una vez soldado el anclaje queda fuera de tolerancia, hay tres salidas:
+
+\begin{enumerate}
+  \item \textbf{Calzos y arandelas esféricas} en la unión atornillada, para
+        mover el punto efectivo de la rótula sin tocar el chasis; es lo normal, y
+        se trata en el capítulo \ref{ch:montaje_alineacion}.
+  \item \textbf{Soportes ajustables} (un excéntrico o una rótula con rosca a la
+        medida), que añaden masa y holgura.
+  \item \textbf{Mecanizar después de soldar:} los anclajes se sueldan sobredimensionados
+        y se rectifican con el chasis ya terminado y medido. Es lo más preciso y
+        lo más caro.
+\end{enumerate}
+
+% ---------------------------------------------------------------------
 \section{Control dimensional}
 \label{sec:fabricacion_tubular:05}
-\pendiente{Pendiente de redactar.}
+\index{control dimensional}
+
+\subsection{Qué se mide y con qué}
+
+El control compara el chasis con el CAD en los puntos que importan: los anclajes de
+suspensión, los de la dirección, los del motor y de la transmisión, y los
+arcos. Los medios, de menos a más precisión:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+\textbf{Medio} & \textbf{Qué da} & \textbf{Limitación} \\
+\midrule
+Cinta, escuadra y plomada &
+ Diagonales, simetría, comprobación básica &
+ Precisión de milímetros; sin referencia global \\
+Mesa plana y gramil &
+ Alturas de los anclajes sobre un plano común &
+ Solo la dirección vertical \\
+Brazo de medición portátil &
+ Coordenadas 3D de cada punto, buen compromiso &
+ Exige el aparato (suele prestarse o alquilarse) \\
+Escáner o fotogrametría &
+ Nube de puntos de todo el chasis &
+ Procesado más largo; los tubos reflectantes exigen preparación \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Procedimiento}
+
+\begin{enumerate}
+  \item \textbf{Sistema de referencia.} Se establece con los mismos puntos que el
+        utillaje (el CAD y la medición hablan el mismo idioma).
+  \item \textbf{Medir tres veces los puntos críticos.} La repetibilidad de la
+        medición es parte de la tolerancia (aporta \SI{0.1}{\milli\meter} en el
+        ejemplo anterior).
+  \item \textbf{Comparar con el CAD} en una tabla: coordenada nominal, medida y
+        desviación de cada anclaje, con el criterio de aceptación del apartado
+        anterior.
+  \item \textbf{Comprobaciones globales.} Diagonales y simetría izquierda--derecha, y
+        planitud de los cuatro puntos de anclaje de las ruedas: un chasis
+        «torcido» sobre la mesa tiene el alabeo en la geometría de la
+        suspensión.
+  \item \textbf{Decidir:} aceptar, compensar con calzos o rechazar. La decisión y
+        los datos se archivan en el informe dimensional del chasis.
+\end{enumerate}
+
+\begin{ojo}
+\textbf{Medir el chasis solo cuando ya está pintado y montado.} Es tarde para
+corregir. La medición principal se hace con el chasis desnudo y soldado, antes de
+que nada más lo cargue, y se repite después de cualquier reparación.
+\end{ojo}
 
 % ---------------------------------------------------------------------
 %  Cierre del capítulo: los cuatro recuadros son obligatorios.
 % ---------------------------------------------------------------------
 
-\begin{caso}
-\redactar{Qué hicimos nosotros: decisión tomada, datos de partida, resultado en pista y qué haríamos distinto.}
+\begin{caso}[Un chasis de 49,1 kg que hay que medir]
+El chasis del coche es de acero E355, con una masa de \SI{49.1}{\kilogram} y una
+batalla de \SI{1530}{\milli\meter} (capítulo \ref{ch:chasis_reglamento}). Para
+decidir la tolerancia de sus anclajes, el cálculo de este capítulo se cierra con
+el modelo cinemático de la suspensión: cuántos grados de camber y de convergencia
+mueve un milímetro en cada anclaje.
+
+\medskip
+\pendientedato[el método de utillaje usado, el proceso de soldadura y quién
+lo ejecuta, las tolerancias de anclaje medidas en el chasis real y las
+desviaciones máximas encontradas, y la sensibilidad cinemática de cada anclaje]
 \end{caso}
 
 \begin{ojo}
 \begin{itemize}
-  \item \redactar{Error que repetimos cada temporada en este tema.}
+  \item Fabricar sin utillaje, o con un utillaje que no se parece al CAD.
+  \item Soldar un nodo completo antes de puntear el resto.
+  \item Soltar el chasis del utillaje en caliente, o con tensiones atrapadas.
+  \item Soldar con holgura excesiva y rellenar con aportación.
+  \item Amolar o lijar los cordones para «dejarlos bonitos» (T3.2.7).
+  \item Taladrar un tubo sin declararlo en el SES (T3.2.3).
+  \item Fijar la tolerancia por lo que da el taller y no por lo que aguanta la
+        suspensión.
+  \item No medir el chasis desnudo, o medirlo una sola vez.
 \end{itemize}
 \end{ojo}
 
 \begin{entregable}
-\redactar{Qué produce el lector al terminar: plantilla, hoja de cálculo, checklist o apartado del informe.}
+\begin{enumerate}
+  \item El \textbf{plano de utillaje}, con su sistema de referencia y la lista de
+        apoyos, generado a partir del CAD.
+  \item El \textbf{plano de corte de tubos} con longitudes, bocas de pez, agujeros y
+        numeración, y la lista de certificados de material.
+  \item El \textbf{procedimiento de soldadura}: orden de punteo, secuencia, proceso,
+        material de aportación y probetas del soldador.
+  \item El \textbf{presupuesto de tolerancias} con el error admisible en cada
+        anclaje y su justificación cinemática.
+  \item El \textbf{informe dimensional} del chasis: tabla nominal--medido--desviación
+        y decisión de aceptación.
+\end{enumerate}
 \end{entregable}
 
 \begin{juez}
 \begin{enumerate}
-  \item \redactar{Pregunta tipo del design event sobre este capítulo.}
+  \item ¿Cómo habéis fabricado el chasis? ¿Con qué utillaje y qué referencia?
+  \item ¿Qué precisión tienen los anclajes de suspensión y cómo la habéis medido?
+  \item ¿Cuánto error de posición aguanta la suspensión? ¿De dónde sale esa cifra?
+  \item ¿Cómo evitáis que la soldadura distorsione el chasis?
+  \item ¿Quién ha soldado y con qué cualificación o probetas?
+  \item ¿Qué hicisteis con los anclajes que quedaron fuera de tolerancia?
+  \item ¿Hay agujeros en la estructura primaria? ¿Están en el SES?
 \end{enumerate}
 \end{juez}

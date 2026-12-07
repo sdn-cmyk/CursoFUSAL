@@ -1,56 +1,146 @@
 % !TeX root = ../../main.tex
 % =====================================================================
 %  Soportes, alineación y seguridad
-%  Responsable: 
-%  Última revisión: 
+%  Responsable:
+%  Última revisión:
 % =====================================================================
 \chapter{Soportes, alineación y seguridad}
 \label{ch:soportes_seguridad}
 
 \begin{objetivos}
-  \item \redactar{Objetivo de aprendizaje 1 --- concreto y comprobable.}
-  \item \redactar{Objetivo 2.}
-  \item \redactar{Objetivo 3.}
+  \item Diseñar los soportes de motor y diferencial por rigidez, no solo por
+        resistencia.
+  \item Definir las tolerancias de alineación y cómo se aseguran en fabricación.
+  \item Diseñar resguardos de cadena y de palieres que cumplan el reglamento.
 \end{objetivos}
 
-\fichasesion{90 min}{\redactar{capítulos previos}}{\redactar{material}}
+\fichasesion{60 minutos}{Capítulos \ref{ch:caminos_carga_nodos} y
+\ref{ch:elementos_transmision}}%
+{El reglamento vigente y el CAD de los soportes}
 
+% ---------------------------------------------------------------------
 \section{Rigidez de los anclajes}
 \label{sec:soportes_seguridad:01}
-\pendiente{Pendiente de redactar.}
+\index{soporte de diferencial}
 
+El soporte del diferencial recibe el tiro de la cadena (del orden de
+\SI{4}{\kilo\newton} con el par de la hoja, más con el par real) siempre en la
+misma dirección, y las reacciones de los palieres. Si el soporte flecta, la
+distancia entre centros cambia con el par: la cadena se destensa al acelerar y se
+desalinea. Por eso el criterio es de rigidez: la flecha del soporte bajo el tiro
+máximo debe ser pequeña frente a la flecha de tensado de la cadena.
+
+Los soportes se diseñan con los mismos criterios que cualquier nodo del chasis:
+la carga tiene que llegar a un nodo del chasis sin flectar tubos ni paneles
+(capítulo \ref{ch:caminos_carga_nodos}), y la placa del soporte se comprueba con
+FEA (capítulo \ref{ch:elementos_finitos}).
+
+% ---------------------------------------------------------------------
 \section{Alineación y tolerancias}
 \label{sec:soportes_seguridad:02}
-\pendiente{Pendiente de redactar.}
+\index{alineación!transmisión}
 
+La alineación de piñón y corona depende de toda una cadena de cotas: posición del
+motor en el chasis, de su eje, del soporte del diferencial y de la corona en el
+diferencial. Para que funcione:
+
+\begin{itemize}
+  \item Un plano de referencia común en el chasis para motor y diferencial.
+  \item Soportes mecanizados o soldados en utillaje, no a ojo
+        (capítulo \ref{ch:fabricacion_tubular}).
+  \item Suplementos (\emph{shims}) para corregir en el montaje.
+  \item Un procedimiento de comprobación con regla o láser en el coche montado.
+\end{itemize}
+
+El análisis de tolerancias de la cadena de cotas se hace como en el capítulo
+\ref{ch:dfm_dfa}.
+
+% ---------------------------------------------------------------------
 \section{Resguardos y protecciones}
 \label{sec:soportes_seguridad:03}
-\pendiente{Pendiente de redactar.}
+\index{resguardo de cadena}
 
+Una cadena que se rompe a \SI{20}{\meter\per\second} es un látigo. El resguardo
+tiene que contenerla si se rompe y evitar que el piloto o alguien junto al coche
+pueda tocar las partes que giran.
+
+\begin{regla}[resguardos de transmisión, FS Rules 2026 v1.0]
+\begin{itemize}
+  \item \textbf{Material} (T7.3.2): las piezas expuestas del grupo final que
+        giran ---engranajes, embragues, cadenas, correas--- llevan resguardo
+        (\emph{scatter shield}) de chapa sin perforar de \SI{2}{\milli\meter} de
+        acero o \SI{3}{\milli\meter} de aluminio 6061-T6, fijado con tornillería
+        de métrica 6 y calidad 8.8 como mínimo.
+  \item \textbf{Cobertura} (T7.3.3): el resguardo de cadena o correa va desde
+        el piñón hasta la corona, empieza y termina a la altura del punto más bajo
+        de la corona, y su anchura es al menos tres veces la de la cadena o
+        correa, centrada en ella.
+  \item \textbf{Motor eléctrico} (T7.3.4): carcasa propia o resguardo separado
+        de \SI{2}{\milli\meter} de aluminio 6061-T6 sin perforar o equivalente,
+        que puede hacerse con dos capas de \SI{1}{\milli\meter}.
+  \item \textbf{Protección de dedos} (T7.3.5): lo que gira con el coche parado
+        se cubre con malla o chapa perforada que no deje pasar un objeto de
+        \SI{12}{\milli\meter} de diámetro.
+\end{itemize}
+\end{regla}
+
+Con nuestra cadena, la regla de los tres anchos fija la anchura mínima del
+resguardo; el espesor sale del material elegido. Conviene dibujar el resguardo
+en el CAD a la vez que el soporte del diferencial, porque los dos compiten por
+los mismos puntos de anclaje.
+
+% ---------------------------------------------------------------------
 \section{Requisitos de reglamento}
 \label{sec:soportes_seguridad:04}
-\pendiente{Pendiente de redactar.}
+\index{reglamento!transmisión}
+
+Además de los resguardos, la revisión técnica comprueba:
+
+\begin{itemize}
+  \item que ninguna parte de la transmisión pueda alcanzar al piloto;
+  \item que las fijaciones críticas estén frenadas (capítulo \ref{ch:dfm_dfa});
+  \item las reglas del sistema de tracción eléctrico que afectan al motor y su
+        carcasa (aislamiento, masa, conexiones), que son responsabilidad
+        compartida con el grupo eléctrico \parencite{fsg_rules_2026}.
+\end{itemize}
+
+En la inspección, para la transmisión se repasan como mínimo T7.3 (resguardos
+y protección de dedos), T10 (tornillería crítica y frenado positivo, capítulo
+\ref{ch:dfm_dfa}) y las reglas EV del sistema de tracción que afectan al motor.
+La forma práctica de llegar preparado es la tabla de trazabilidad del capítulo
+\ref{ch:formula_student} con esos artículos, rellena y con la cota o el documento
+que demuestre cada uno.
 
 % ---------------------------------------------------------------------
 %  Cierre del capítulo: los cuatro recuadros son obligatorios.
 % ---------------------------------------------------------------------
 
 \begin{caso}
-\redactar{Qué hicimos nosotros: decisión tomada, datos de partida, resultado en pista y qué haríamos distinto.}
+\pendientedato[diseño de los soportes de motor y diferencial, flecha calculada
+bajo el tiro máximo, y resguardo de cadena con material y espesor]
 \end{caso}
 
 \begin{ojo}
 \begin{itemize}
-  \item \redactar{Error que repetimos cada temporada en este tema.}
+  \item Diseñar el soporte del diferencial solo a resistencia.
+  \item Soldar los soportes sin utillaje y corregir la alineación con la cadena.
+  \item Hacer el resguardo de cadena al final, con lo que sobra de espacio.
+  \item Olvidar el acceso para tensar con el resguardo montado.
 \end{itemize}
 \end{ojo}
 
 \begin{entregable}
-\redactar{Qué produce el lector al terminar: plantilla, hoja de cálculo, checklist o apartado del informe.}
+\begin{enumerate}
+  \item El cálculo de rigidez del soporte del diferencial.
+  \item El procedimiento de alineación con sus tolerancias.
+  \item El diseño del resguardo con su justificación de reglamento.
+\end{enumerate}
 \end{entregable}
 
 \begin{juez}
 \begin{enumerate}
-  \item \redactar{Pregunta tipo del design event sobre este capítulo.}
+  \item ¿Cuánto se mueve el diferencial bajo el tiro máximo?
+  \item ¿Cómo aseguráis la alineación de la cadena?
+  \item ¿Qué contiene vuestro resguardo si se rompe la cadena?
 \end{enumerate}
 \end{juez}

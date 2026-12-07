@@ -1,56 +1,224 @@
 % !TeX root = ../../main.tex
 % =====================================================================
 %  Selección de la relación de transmisión
-%  Responsable: 
-%  Última revisión: 
+%  Responsable:
+%  Última revisión:
 % =====================================================================
 \chapter{Selección de la relación de transmisión}
 \label{ch:relacion_transmision}
 
 \begin{objetivos}
-  \item \redactar{Objetivo de aprendizaje 1 --- concreto y comprobable.}
-  \item \redactar{Objetivo 2.}
-  \item \redactar{Objetivo 3.}
+  \item Calcular la fuerza de tracción disponible frente a la velocidad y
+        compararla con el límite de agarre.
+  \item Entender el compromiso entre aceleración y velocidad punta al elegir la
+        relación.
+  \item Elegir la relación con la simulación de vuelta, no con una regla de
+        mano.
+  \item Verificarla en pista.
 \end{objetivos}
 
-\fichasesion{90 min}{\redactar{capítulos previos}}{\redactar{material}}
+\fichasesion{90 minutos}{Capítulos \ref{ch:simulacion_vuelta} y
+\ref{ch:arquitectura_transmision}}%
+{La curva de par del motor, la hoja de cálculo y el simulador del equipo}
 
+Con una sola relación fija, la elección es un compromiso: una relación corta (más
+reducción) acelera más y llega antes al limitador de vueltas; una larga da más
+velocidad punta y acelera menos. Este capítulo explica cómo decidirlo con números.
+
+% ---------------------------------------------------------------------
 \section{El límite de tracción}
 \label{sec:relacion_transmision:01}
-\pendiente{Pendiente de redactar.}
+\index{límite de tracción}
 
+La fuerza en la rueda que da el motor es
+
+\begin{equation}
+  F_x = \frac{T_m\,i\,\eta}{r}, \qquad v = \frac{\omega_m\,r}{i}
+  \label{eq:fuerza_traccion}
+\end{equation}
+
+con $T_m$ el par del motor, $i$ la relación total, $\eta$ el rendimiento de la
+transmisión y $r$ el radio de la rueda. Por encima de una velocidad manda la
+potencia, $F_x = P\eta/v$, y a la velocidad que corresponde al régimen máximo el
+motor ya no puede dar más. Lo que puede transmitir el neumático está limitado por
+el agarre del eje trasero, que crece con la transferencia de carga longitudinal:
+
+\begin{equation}
+  F_{x,\max} = \frac{\mu\,m\,g\,(l_f/L)}{1 - \mu\,h/L}
+  \label{eq:agarre_traccion}
+\end{equation}
+
+donde $l_f/L$ es la fracción de masa sobre el eje trasero, $h$ la altura del
+centro de gravedad y $L$ la batalla. La figura~\ref{fig:traccion} superpone las
+dos cosas para el coche del equipo.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[cursoplot, height=5.6cm, width=0.8\linewidth,
+  xlabel={velocidad (\si{\kilo\meter\per\hour})},
+  ylabel={fuerza en rueda (\si{\newton})},
+  xmin=0, xmax=135, ymin=0, ymax=5000,
+  legend style={at={(0.97,0.97)},anchor=north east, font=\footnotesize}]
+\addplot[curvaA] table[x=v,y expr={min(\thisrow{F_par},\thisrow{F_pot})}]
+  {Codigo/transmision/traccion.dat};
+  \addlegendentry{motor: \SI{136,4}{\newton\meter} y \SI{80}{\kilo\watt}}
+\addplot[curvaB] table[x=v,y=F_agarre] {Codigo/transmision/traccion.dat};
+  \addlegendentry{agarre $\mu=\num{1,4}$ con transferencia}
+\addplot[curvaAux] table[x=v,y=F_hoja] {Codigo/transmision/traccion.dat};
+  \addlegendentry{hoja: $\mu=\num{1,9}$ estático y potencia}
+\end{axis}
+\end{tikzpicture}
+\caption[Fuerza de tracción frente a velocidad]{Fuerza de tracción disponible
+frente a velocidad con la relación $55/14$. Con el par de la hoja, el motor no
+llega al agarre en ningún punto; la hoja, en cambio, supone que la tracción la
+limita el agarre. Datos de \texttt{Codigo/transmision/traccion.py}.}
+\label{fig:traccion}
+\end{figure}
+
+\begin{clave}
+Con $i = 55/14 = \num{3,93}$ el motor da \SI{2131}{\newton} en rueda y el eje
+trasero admite unos \SI{4260}{\newton} con $\mu=\num{1,4}$. Para llegar al límite
+de agarre harían falta unos \SI{273}{\newton\meter} de par motor. Si el motor
+real da menos, el coche está \textbf{limitado por par}, y la relación más corta
+posible mejora la aceleración.
+\end{clave}
+
+% ---------------------------------------------------------------------
 \section{Compromiso aceleración-endurance}
 \label{sec:relacion_transmision:02}
-\pendiente{Pendiente de redactar.}
+\index{relación de transmisión!compromiso}
 
+En un eléctrico de una sola relación, la relación fija la velocidad punta en el
+limitador:
+
+\begin{equation}
+  v_{\max} = \frac{2\pi\,n_{\max}}{60}\,\frac{r}{i}
+  \label{eq:vmax_relacion}
+\end{equation}
+
+Con \SI{5600}{\rpm} y la relación actual sale
+\SI{128}{\kilo\meter\per\hour}. En las pruebas de Formula Student la velocidad
+máxima en recta rara vez pasa de unos \SI{100}{\kilo\meter\per\hour}, así que una parte del rango de velocidad no se
+usa nunca y ese margen se puede cambiar por aceleración.
+\pendiente{Confirmar la velocidad máxima en recta con la telemetría o con el perfil
+de velocidad del circuito de endurance.}
+
+En endurance la relación también afecta a la energía y a la temperatura: un motor
+que gira más deprisa tiene otras pérdidas y, por tanto, otro calor al refrigerante
+(capítulo \ref{ch:balance_termico}). Antes de cambiar la relación hay que pasar la
+nueva por el modelo térmico.
+
+% ---------------------------------------------------------------------
 \section{Uso de la simulación de vuelta}
 \label{sec:relacion_transmision:03}
-\pendiente{Pendiente de redactar.}
+\index{simulación de vuelta!relación}
 
+La forma correcta de elegir es barrer la relación en el simulador de vuelta
+(capítulo \ref{ch:simulacion_vuelta}) y mirar a la vez el tiempo de vuelta y el de
+aceleración (figura~\ref{fig:relacion_barrido}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[cursoplot, height=4.6cm, width=0.40\linewidth,
+  xlabel={relación $i$}, ylabel={vuelta (\si{\second})},
+  xmin=3, xmax=5.5]
+\addplot[curvaA] table[x=i,y=t_vuelta] {Codigo/dinamica/vuelta_relacion.dat};
+\addplot[only marks, mark=*, mark size=2pt, fusalPrim] coordinates {(3.93,55.70)};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[cursoplot, height=4.6cm, width=0.40\linewidth,
+  xlabel={relación $i$}, ylabel={\SI{75}{\meter} (\si{\second})},
+  xmin=3, xmax=5.5]
+\addplot[curvaB] table[x=i,y=t_acel] {Codigo/dinamica/vuelta_relacion.dat};
+\addplot[only marks, mark=*, mark size=2pt, fusalPrim] coordinates {(3.93,5.30)};
+\end{axis}
+\end{tikzpicture}
+\caption[Barrido de relación de transmisión]{Tiempo de vuelta en el circuito
+sintético (izquierda) y tiempo de aceleración en \SI{75}{\meter} (derecha)
+frente a la relación de transmisión. El punto marca la relación actual,
+$55/14$. Con el par de la hoja, el coche mejora en las dos pruebas al acortar la
+relación. Datos de \texttt{Codigo/dinamica/simulacion\_vuelta.py}.}
+\label{fig:relacion_barrido}
+\end{figure}
+
+Con el par de la hoja, acortar la relación de \num{3,93} a \num{5,5} baja la
+vuelta \SI{1,2}{\second} y la aceleración \SI{0,7}{\second}, y la velocidad punta
+cae a \SI{92}{\kilo\meter\per\hour}. \textbf{Este resultado no se puede usar
+todavía}: depende por completo de la curva de par, y la de la hoja
+(\SI{136,4}{\newton\meter}, que es simplemente $P/\omega_{\max}$) subestima
+casi con seguridad el par real del motor a bajas vueltas. Con la curva real, el
+óptimo se desplazará hacia relaciones más largas.
+
+\begin{ojo}
+La hoja del equipo da \SI{3,83}{\second} en aceleración porque supone que la
+tracción la limita el agarre con $\mu=\num{1,9}$ y que el motor da potencia
+constante desde parado. El simulador da \SI{5,30}{\second} porque usa el par de
+la hoja como máximo. Ninguno de los dos es el coche real: hace falta la curva
+rpm--par medida del AXM2 con su inversor.
+\end{ojo}
+
+% ---------------------------------------------------------------------
 \section{Verificación en pista}
 \label{sec:relacion_transmision:04}
-\pendiente{Pendiente de redactar.}
+\index{relación de transmisión!verificación}
+
+Con el coche rodando, la telemetría dice si la relación es buena:
+
+\begin{itemize}
+  \item \textbf{¿Se llega al limitador?} Si el motor toca el régimen máximo en la
+        recta más larga del endurance, la relación es demasiado corta para esa
+        pista.
+  \item \textbf{¿Patina la rueda en la salida?} Si el control de tracción actúa
+        en los primeros metros, el coche está limitado por agarre y acortar más
+        no sirve.
+  \item \textbf{Tiempo y energía} en tandas iguales con dos relaciones.
+\end{itemize}
+
+Para poder probar, conviene tener al menos dos coronas (o piñones) y que el
+cambio sea rápido.
 
 % ---------------------------------------------------------------------
 %  Cierre del capítulo: los cuatro recuadros son obligatorios.
 % ---------------------------------------------------------------------
 
-\begin{caso}
-\redactar{Qué hicimos nosotros: decisión tomada, datos de partida, resultado en pista y qué haríamos distinto.}
+\begin{caso}[55/14 y el par que falta]
+La relación del coche es $55/14=\num{3,93}$, con
+\SI{536}{\newton\meter} en el eje y \SI{128}{\kilo\meter\per\hour} de velocidad
+punta \parencite{fusal_calcs_2026}. El simulador indica que, con el par de la
+hoja, una relación más corta ganaría tiempo en todas las pruebas dinámicas, pero
+el resultado depende de un dato que falta.
+
+\medskip
+\pendientedato[curva rpm--par del AXM2 con el inversor definitivo, de los informes
+de caracterización a \SI{297}{} y \SI{400}{\volt}, para rehacer el barrido]
 \end{caso}
 
 \begin{ojo}
 \begin{itemize}
-  \item \redactar{Error que repetimos cada temporada en este tema.}
+  \item Elegir la relación por la velocidad punta.
+  \item Usar el par máximo como si fuera constante en todo el rango, o
+        $P/\omega_{\max}$ como si fuera el par máximo.
+  \item Calcular el agarre sin transferencia de carga, o con un $\mu$ sin medir.
+  \item Cambiar la relación sin rehacer el cálculo térmico.
 \end{itemize}
 \end{ojo}
 
 \begin{entregable}
-\redactar{Qué produce el lector al terminar: plantilla, hoja de cálculo, checklist o apartado del informe.}
+\begin{enumerate}
+  \item La curva de tracción del coche con el límite de agarre.
+  \item El barrido de relación en el simulador con la curva real del motor.
+  \item La relación elegida y las coronas de repuesto para probar en pista.
+\end{enumerate}
 \end{entregable}
 
 \begin{juez}
 \begin{enumerate}
-  \item \redactar{Pregunta tipo del design event sobre este capítulo.}
+  \item ¿Cómo habéis elegido la relación?
+  \item ¿Estáis limitados por agarre o por par en la salida?
+  \item ¿Llegáis al limitador en el endurance?
+  \item ¿Qué tiempo de aceleración esperáis y de dónde sale?
 \end{enumerate}
 \end{juez}

@@ -1,70 +1,325 @@
 % !TeX root = ../../main.tex
 % =====================================================================
 %  Ensayo y adquisición de datos
-%  Responsable: 
-%  Última revisión: 
+%  Responsable:
+%  Última revisión:
 % =====================================================================
 \chapter{Ensayo y adquisición de datos}
 \label{ch:ensayo_adquisicion_datos}
 
-\begin{clave}
-\textbf{Capítulo pendiente, y a propósito.} El equipo todavía no tiene campaña de
-ensayos ni sistema de adquisición de datos, y este libro no describe métodos que
-no practicamos: sería justo el tipo de contenido copiado que hace inútil un
-manual interno.
+\begin{objetivos}
+  \item Decidir qué medir en el coche a partir de las preguntas de diseño que hay
+        que contestar, y no al revés.
+  \item Elegir sensor, rango y frecuencia de muestreo para cada magnitud, y evitar
+        el \emph{aliasing}.
+  \item Filtrar una señal sin deformarla y saber cuándo un filtro está mintiendo.
+  \item Diseñar un ensayo con hipótesis, variable controlada, referencia y
+        repeticiones.
+  \item Convertir un conjunto de medidas en una decisión con su incertidumbre.
+\end{objetivos}
 
-Se redactará cuando haya datos propios que contar. Mientras tanto, los capítulos
-que dependen de él ---\ref{ch:piloto_ensayos_pista} (ensayos en pista),
-\ref{ch:cfd_validacion} (validación de CFD) y \ref{ch:validacion_termica}
-(validación térmica)--- quedan igualmente incompletos, y conviene tenerlo
-presente: hoy el equipo diseña con modelos que nadie ha contrastado con la
-realidad. Cerrar este capítulo es el paso que convierte el resto del libro en
-ingeniería verificada.
+\fichasesion{90 minutos}{Capítulos \ref{ch:coche_como_sistema} y
+\ref{ch:elementos_finitos}}%
+{Un registro del coche (aunque sea del bus CAN) y una hoja de cálculo}
+
+\begin{clave}
+\textbf{Este capítulo describe el método con el que el equipo va a empezar a
+medir, no una práctica consolidada.} Hasta ahora no ha habido campaña de ensayos
+ni sistema de adquisición propio, y hoy el coche se diseña con modelos que nadie
+ha contrastado con la realidad. Lo que sigue es el mínimo para que la primera
+campaña produzca datos útiles. Cuando haya datos propios, el recuadro del caso y
+los ejemplos se sustituyen por los nuestros.
 \end{clave}
 
-\pendiente{Redactar cuando exista la primera campaña de ensayos. El esqueleto de
-apartados de abajo se conserva como guion de partida.}
+Medir es lo que convierte un modelo en ingeniería. Los capítulos de dinámica,
+refrigeración, aerodinámica y chasis terminan todos en lo mismo: un número
+calculado que hay que comprobar en el coche. Este capítulo da las herramientas
+comunes para hacerlo bien. Los capítulos \ref{ch:piloto_ensayos_pista},
+\ref{ch:cfd_validacion}, \ref{ch:ensayos_pista_aero} y
+\ref{ch:validacion_termica} las aplican a cada subsistema.
 
+% ---------------------------------------------------------------------
 \section{Qué medir y por qué}
 \label{sec:ensayo_adquisicion_datos:01}
-\pendiente{Pendiente de redactar.}
+\index{adquisición de datos}
 
+La lista de canales no se hace a partir del catálogo de sensores, sino a partir
+de las preguntas. Cada canal tiene que poder contestar una pregunta concreta de
+diseño o de puesta a punto; si no la hay, el canal sobra, porque cada sensor
+cuesta dinero, cableado, calibración y horas de análisis.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}XXl@{}}
+\toprule
+\textbf{Pregunta} & \textbf{Qué hay que medir} & \textbf{Capítulo} \\
+\midrule
+¿Cuánto agarre tiene de verdad el neumático? & Tiempo de skidpad, aceleración
+  lateral & \ref{ch:modelado_neumatico} \\
+¿Subvira o sobrevira, y cuánto? & Ángulo de volante, velocidad, aceleración
+  lateral, guiñada & \ref{ch:regimen_estacionario} \\
+¿Trabajan muelles y amortiguadores donde se diseñaron? & Recorrido de
+  suspensión & \ref{ch:muelles_amortiguadores} \\
+¿Cuánto se calientan motor, inversor y batería? & Temperaturas de agua y de
+  componentes & \ref{ch:validacion_termica} \\
+¿Cuánta energía gasta una vuelta? & Tensión y corriente de batería &
+  \ref{ch:eficiencia_energetica} \\
+¿Funciona el reparto de frenada? & Presiones de los dos circuitos, velocidades
+  de rueda & \ref{ch:frenos} \\
+¿Genera el paquete aerodinámico lo que dice el CFD? & Recorrido de suspensión a varias
+  velocidades, presiones & \ref{ch:ensayos_pista_aero} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Lo que ya se puede medir sin comprar nada}
+
+Antes de pensar en un registrador, conviene mirar lo que el coche ya tiene. Un
+eléctrico lleva dentro buena parte de la instrumentación: el inversor conoce
+velocidad, par y temperatura del motor; el BMS conoce tensiones, corrientes y
+temperaturas de celda; y todo ello circula por el bus CAN. Registrar el CAN es,
+con diferencia, el primer paso más barato.
+
+Y hay ensayos que no necesitan electrónica ninguna: un cronómetro en el skidpad
+da el agarre lateral (capítulo \ref{ch:modelado_neumatico}); una cinta métrica y
+un círculo de conos dan el gradiente de subviraje; unas bridas en el vástago del
+amortiguador dan el recorrido máximo.
+
+% ---------------------------------------------------------------------
 \section{Sensores habituales en el coche}
 \label{sec:ensayo_adquisicion_datos:02}
-\pendiente{Pendiente de redactar.}
+\index{sensores}
 
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lXll@{}}
+\toprule
+\textbf{Magnitud} & \textbf{Sensor habitual} & \textbf{Rango típico} &
+  \textbf{Muestreo} \\
+\midrule
+Aceleraciones y guiñada & IMU (acelerómetro y giróscopo de 3 ejes) &
+  $\pm\SI{4}{\gacc}$, $\pm\SI{250}{\degree\per\second}$ & \SIrange{100}{200}{\hertz} \\
+Velocidad del coche & GPS, o velocidad de rueda no motriz & \SIrange{0}{150}{\kilo\meter\per\hour} &
+  \SIrange{10}{100}{\hertz} \\
+Ángulo de volante & Potenciómetro rotativo o codificador & $\pm\SI{180}{\degree}$ &
+  \SI{100}{\hertz} \\
+Recorrido de suspensión & Potenciómetro lineal en el amortiguador &
+  \SIrange{50}{75}{\milli\meter} & \SIrange{200}{500}{\hertz} \\
+Presión de freno & Transductor de presión & \SIrange{0}{100}{\bar} & \SI{100}{\hertz} \\
+Temperatura de líquido & Termistor (NTC) o termopar & \SIrange{0}{120}{\celsius} &
+  \SIrange{1}{10}{\hertz} \\
+Temperatura de neumático & Pirómetro de aguja (en boxes) o infrarrojo &
+  \SIrange{20}{120}{\celsius} & --- \\
+Tensión y corriente de batería & Del BMS o de un sensor de corriente &
+  según acumulador & \SIrange{10}{100}{\hertz} \\
+Deformación local & Galga extensométrica en puente & \si{\micro\meter\per\meter} &
+  \SIrange{200}{1000}{\hertz} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Calibración}
+
+Un sensor sin calibrar mide algo, pero no se sabe qué. Antes de cada campaña:
+
+\begin{itemize}
+  \item \textbf{Cero}: el coche en la mesa de ajuste (capítulo
+        \ref{ch:montaje_alineacion}), con el piloto, se anota la lectura de cada
+        canal. Es la referencia de todo lo demás.
+  \item \textbf{Pendiente}: dos puntos conocidos como mínimo. Un potenciómetro de
+        suspensión se calibra con galgas de espesor; uno de volante, con el
+        volante en tope a cada lado.
+  \item \textbf{Registro}: la constante de calibración se guarda con fecha junto a
+        los datos. Un fichero de datos sin su calibración no se puede volver a
+        analizar.
+\end{itemize}
+
+% ---------------------------------------------------------------------
 \section{Muestreo, filtrado y ruido}
 \label{sec:ensayo_adquisicion_datos:03}
-\pendiente{Pendiente de redactar.}
+\index{muestreo}\index{aliasing}\index{filtrado}
 
+\subsection{Frecuencia de muestreo}
+
+Una señal muestreada a frecuencia $f_s$ solo representa bien las componentes por
+debajo de la frecuencia de Nyquist:
+
+\begin{equation}
+  f_N = \frac{f_s}{2}
+  \label{eq:nyquist}
+\end{equation}
+
+Lo que hay por encima no desaparece: se \textbf{repliega} y aparece como una
+frecuencia falsa por debajo de $f_N$ (\emph{aliasing}). Una vibración de
+\SI{90}{\hertz} muestreada a \SI{100}{\hertz} aparece en el registro como una
+oscilación lenta de \SI{10}{\hertz} que no existe. Por eso:
+
+\begin{enumerate}
+  \item Se muestrea \textbf{al menos a cinco o diez veces} la frecuencia más alta
+        que interesa, no al doble justo.
+  \item Si la señal tiene contenido por encima de $f_N$ que no interesa, se quita
+        con un \textbf{filtro analógico antes de muestrear}. Después ya es tarde:
+        ningún filtro digital deshace un repliegue.
+\end{enumerate}
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Fenómeno} & \textbf{Frecuencia de interés} & \textbf{Muestreo recomendado} \\
+\midrule
+Maniobras del piloto, guiñada & \SIrange{0}{3}{\hertz} & \SIrange{50}{100}{\hertz} \\
+Movimiento de la masa suspendida & \SIrange{1}{3}{\hertz} & \SI{100}{\hertz} \\
+Masa no suspendida, baches & \SIrange{10}{25}{\hertz} & \SIrange{200}{500}{\hertz} \\
+Temperaturas & $<\SI{0.1}{\hertz}$ & \SIrange{1}{10}{\hertz} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Filtrado digital}
+
+Para quitar ruido después de medir, dos herramientas cubren casi todo:
+
+\begin{itemize}
+  \item \textbf{Media móvil} de $N$ muestras: sencilla y robusta, pero retrasa la
+        señal $N/2$ muestras y suaviza también los picos reales.
+  \item \textbf{Filtro Butterworth paso bajo aplicado en las dos direcciones}
+        (\emph{filtfilt}): no desfasa la señal, que es lo que importa cuando se
+        comparan dos canales en el tiempo. Se elige la frecuencia de corte por
+        encima del fenómeno que interesa.
+\end{itemize}
+
+\begin{ojo}
+\textbf{Un filtro también puede mentir.} Si se filtra con un corte demasiado bajo,
+el pico de una frenada o de un impacto desaparece y el componente parece menos
+cargado de lo que está. Regla: guarda siempre la señal bruta, filtra una copia y,
+cuando un resultado dependa de un pico, enseña las dos. Es exactamente lo que
+exige el reglamento con los datos del atenuador (capítulo
+\ref{ch:estructuras_impacto}).
+\end{ojo}
+
+\subsection{Ruido e incertidumbre}
+
+Toda medida tiene una incertidumbre que hay que estimar antes de sacar
+conclusiones. Con $n$ repeticiones de media $\bar{x}$ y desviación típica $s$,
+la incertidumbre de la media es
+
+\begin{equation}
+  u(\bar{x}) = \frac{s}{\sqrt{n}}
+  \label{eq:incertidumbre_media}
+\end{equation}
+
+Es decir, la media de cuatro medidas tiene la mitad de incertidumbre que una sola.
+De ahí la regla del apartado siguiente: un ensayo de una sola pasada no prueba
+nada.
+
+% ---------------------------------------------------------------------
 \section{Diseño de un ensayo}
 \label{sec:ensayo_adquisicion_datos:04}
-\pendiente{Pendiente de redactar.}
+\index{diseño de ensayos}
 
+Un ensayo es un experimento, y se diseña como tal. La ficha de ensayo (anexo
+\ref{ch:plantillas}) tiene que estar rellena \emph{antes} de salir a pista:
+
+\begin{enumerate}
+  \item \textbf{Pregunta e hipótesis.} «Bajar la presión delantera
+        \SI{0,1}{\bar} reduce el subviraje en el skidpad». Si no hay hipótesis, no
+        hay forma de saber si el resultado la confirma.
+  \item \textbf{Una sola variable.} Se cambia una cosa cada vez. Si se cambian dos,
+        no se sabe a cuál atribuir el resultado.
+  \item \textbf{Referencia y orden A--B--A.} Se mide la configuración de referencia,
+        luego la modificada, y luego otra vez la de referencia. Si la segunda A
+        no coincide con la primera, algo ha cambiado por el camino (temperatura
+        del neumático, del asfalto, cansancio del piloto) y el ensayo no vale.
+  \item \textbf{Repeticiones.} Al menos tres pasadas válidas por configuración.
+  \item \textbf{Criterio de aceptación escrito antes}: qué diferencia se
+        considera significativa. Si la diferencia entre A y B es menor que la
+        dispersión entre pasadas, no hay diferencia.
+  \item \textbf{Condiciones registradas}: temperatura ambiente y de pista, presión
+        de neumáticos en frío y en caliente, carga de batería, piloto.
+\end{enumerate}
+
+\begin{clave}
+La pregunta que hay que hacerse de cualquier resultado de pista es: \emph{¿la
+diferencia que veo es mayor que la que veo entre dos pasadas iguales?} Si no lo
+es, el ensayo ha medido ruido. La mitad de las «mejoras» que se descubren en un
+día de test desaparecen con esta pregunta.
+\end{clave}
+
+% ---------------------------------------------------------------------
 \section{Del dato a la decisión}
 \label{sec:ensayo_adquisicion_datos:05}
-\pendiente{Pendiente de redactar.}
+
+Medir es la parte fácil; lo difícil es que la medida cambie algo. El circuito
+completo tiene cuatro pasos:
+
+\begin{enumerate}
+  \item \textbf{Validar el dato.} Antes de analizar, comprobar que los canales
+        tienen sentido: la velocidad no salta, la temperatura no baja de la
+        ambiente, la suma de cargas da el peso del coche.
+  \item \textbf{Reducir.} Pasar del registro a unos pocos números por pasada: el
+        tiempo, la aceleración lateral media en la zona estable, la temperatura
+        máxima. Se reducen todas las pasadas con el mismo script, nunca a mano.
+  \item \textbf{Comparar con el modelo.} El número medido se pone al lado del
+        calculado. Si coinciden dentro de la incertidumbre, el modelo queda
+        validado para ese caso; si no, se corrige el modelo (capítulos
+        \ref{ch:cfd_validacion} y \ref{ch:validacion_termica}).
+  \item \textbf{Decidir y anotar.} El resultado se lleva a la hoja de puesta a
+        punto (capítulo \ref{ch:puesta_a_punto}) o al registro de decisión
+        (capítulo \ref{ch:proceso_diseno}), con el nombre del fichero de datos.
+\end{enumerate}
+
+Los datos y los scripts se guardan con el mismo convenio que el CAD (capítulo
+\ref{ch:herramientas_cad_datos}): un nombre de fichero con fecha, evento y
+número de pasada, una carpeta por día de test y el parte de ensayo dentro.
 
 % ---------------------------------------------------------------------
 %  Cierre del capítulo: los cuatro recuadros son obligatorios.
 % ---------------------------------------------------------------------
 
-\begin{caso}
-\redactar{Qué hicimos nosotros: decisión tomada, datos de partida, resultado en pista y qué haríamos distinto.}
+\begin{caso}[empezar por el bus CAN]
+El coche lleva una unidad de control del vehículo que trabaja a
+\SI{500}{\hertz}, una pasarela de comunicaciones y dos buses, CAN FD para lo
+crítico y CAN~2.0 para el resto \parencite{fusal_calcs_2026}. Por esos buses ya
+pasan la velocidad y el par del motor, las temperaturas del inversor y de las
+celdas, y las tensiones y corrientes de la batería. La primera campaña de
+ensayos no necesita comprar sensores: necesita \textbf{registrar el CAN} y
+cronometrar el skidpad y la aceleración.
+
+\medskip
+\pendientedato[la lista de mensajes CAN disponibles y su frecuencia, el
+registrador elegido, el primer parte de ensayo y los primeros tiempos de skidpad
+y aceleración medidos]
 \end{caso}
 
 \begin{ojo}
 \begin{itemize}
-  \item \redactar{Error que repetimos cada temporada en este tema.}
+  \item Instrumentar el coche entero antes de saber qué preguntas se quieren
+        contestar.
+  \item Muestrear a la frecuencia por defecto del registrador sin pensar en el
+        fenómeno.
+  \item Cambiar dos cosas a la vez entre pasadas.
+  \item Sacar conclusiones de una sola pasada.
+  \item Guardar solo la señal filtrada.
+  \item Perder la calibración: datos sin calibración son datos perdidos.
 \end{itemize}
 \end{ojo}
 
 \begin{entregable}
-\redactar{Qué produce el lector al terminar: plantilla, hoja de cálculo, checklist o apartado del informe.}
+\begin{enumerate}
+  \item La lista de canales del coche: magnitud, sensor, rango, frecuencia de
+        muestreo y pregunta que contesta.
+  \item El procedimiento de calibración de cada canal.
+  \item La ficha de ensayo del anexo \ref{ch:plantillas} rellena para el primer
+        ensayo (skidpad).
+  \item Un script de reducción que convierta un registro en los números de la
+        ficha.
+\end{enumerate}
 \end{entregable}
 
 \begin{juez}
 \begin{enumerate}
-  \item \redactar{Pregunta tipo del design event sobre este capítulo.}
+  \item ¿Qué habéis medido en el coche y qué habéis cambiado con esas medidas?
+  \item ¿Cómo sabéis que el modelo se parece a la realidad?
+  \item ¿A qué frecuencia muestreáis la suspensión y por qué?
+  \item ¿Cuántas repeticiones hicisteis? ¿Cuál era la dispersión?
+  \item Enséñame un dato que contradijo lo que esperabais.
 \end{enumerate}
 \end{juez}

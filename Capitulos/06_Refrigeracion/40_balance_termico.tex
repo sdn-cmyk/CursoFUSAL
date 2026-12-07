@@ -1,56 +1,234 @@
 % !TeX root = ../../main.tex
 % =====================================================================
 %  Balance térmico del vehículo
-%  Responsable: 
-%  Última revisión: 
+%  Responsable:
+%  Última revisión:
 % =====================================================================
 \chapter{Balance térmico del vehículo}
 \label{ch:balance_termico}
 
 \begin{objetivos}
-  \item \redactar{Objetivo de aprendizaje 1 --- concreto y comprobable.}
-  \item \redactar{Objetivo 2.}
-  \item \redactar{Objetivo 3.}
+  \item Identificar las fuentes de calor del coche y cuáles van al circuito de
+        refrigeración.
+  \item Pasar del ciclo de trabajo del endurance al calor que hay que disipar,
+        con mapas de rendimiento y no con la potencia de placa.
+  \item Definir el caso de diseño: temperatura ambiente, límites de cada
+        componente y carga térmica.
+  \item Fijar márgenes y un criterio de fallo que se pueda comprobar en pista.
 \end{objetivos}
 
-\fichasesion{90 min}{\redactar{capítulos previos}}{\redactar{material}}
+\fichasesion{90 minutos}{Capítulos \ref{ch:coche_como_sistema} y
+\ref{ch:simulacion_vuelta}}%
+{El modelo de refrigeración del equipo (MATLAB, \texttt{Modelo\_v2}) y las
+fichas del motor y del inversor}
 
+Diseñar la refrigeración empieza por una pregunta que parece trivial y casi
+nunca se contesta bien: \emph{¿cuánto calor hay que quitar?} La respuesta
+habitual ---la potencia de placa del motor por uno menos su rendimiento--- da un
+sistema dos o tres veces más grande de lo necesario, más pesado, con más
+resistencia aerodinámica y más difícil de integrar. Este capítulo enseña a
+calcular la carga real a partir de cómo se usa el coche, con el modelo de
+refrigeración del equipo \parencite{fusal_modelo_refrigeracion} como ejemplo
+completo.
+
+% ---------------------------------------------------------------------
 \section{Fuentes de calor}
 \label{sec:balance_termico:01}
-\pendiente{Pendiente de redactar.}
+\index{fuentes de calor}
 
+En un coche eléctrico como el nuestro, las fuentes de calor que importan son:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lXl@{}}
+\toprule
+\textbf{Fuente} & \textbf{Origen de las pérdidas} & \textbf{Cómo se evacúa} \\
+\midrule
+Motor & Pérdidas en el cobre, en el hierro y mecánicas & Circuito de agua del
+  motor \\
+Inversor & Conducción y conmutación de los semiconductores & Circuito de agua de
+  la controladora \\
+Acumulador & Resistencia interna de las celdas & Aire, según el diseño del
+  contenedor \\
+Frenos & Toda la energía cinética de cada frenada & Aire (capítulo
+  \ref{ch:frenos}) \\
+Electrónica de baja tensión & Pequeñas, pero en cajas cerradas & Conducción y
+  aire \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Los dos primeros son los que dimensionan el circuito de agua. Sus pérdidas no son
+un porcentaje fijo: dependen del punto de trabajo (velocidad y par), y los mapas de
+rendimiento del fabricante lo muestran. Un motor con un \SI{95}{\percent} de
+rendimiento máximo puede estar al \SI{80}{\percent} en las zonas de bajo par en las
+que el coche pasa buena parte del endurance.
+
+% ---------------------------------------------------------------------
 \section{Del ciclo de trabajo al calor a disipar}
 \label{sec:balance_termico:02}
-\pendiente{Pendiente de redactar.}
+\index{ciclo de trabajo}
 
+El procedimiento correcto tiene tres pasos:
+
+\begin{enumerate}
+  \item \textbf{Ciclo de conducción.} Velocidad, par y régimen del motor a lo largo
+        de una vuelta de endurance, del simulador de vuelta (capítulo
+        \ref{ch:simulacion_vuelta}) o, mejor, de datos de pista.
+  \item \textbf{Mapas de pérdidas.} Para cada instante, las pérdidas de motor e
+        inversor se leen de sus mapas de rendimiento en ese punto de trabajo:
+        $\Qdot = P_{\text{mec}}\,(1/\eta - 1)$.
+  \item \textbf{Estadística del calor.} Media, percentiles y pico a lo largo del
+        endurance completo.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\linewidth]{refrigeracion/refri_ciclo_endurance.png}
+\caption[Ciclo de endurance y calor generado]{Ciclo de endurance del modelo de
+refrigeración del equipo: perfil de velocidad de la vuelta, puntos de trabajo del
+motor sobre su mapa, calor instantáneo, distribución del calor y rendimientos. La
+media es de \SI{4,3}{\kilo\watt}; el continuo de placa, de \SI{12,5}{\kilo\watt}.
+Figura del modelo \texttt{Modelo\_v2} \parencite{fusal_modelo_refrigeracion}.}
+\label{fig:termico:ciclo}
+\end{figure}
+
+Con los mapas medidos del motor y de la controladora aplicados al ciclo de
+endurance (vuelta de \SI{962}{\meter} a \SI{54,7}{\kilo\meter\per\hour} de media,
+\num{22,9} vueltas, \SI{27}{\minute}), el modelo del equipo da:
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+ & \textbf{Motor} & \textbf{Controladora} & \textbf{Total} \\
+\midrule
+Media del endurance & \SI{2,7}{\kilo\watt} & \SI{1,6}{\kilo\watt} & \SI{4,3}{\kilo\watt} \\
+Percentil 90 & & & \SI{11,8}{\kilo\watt} \\
+Pico instantáneo & \SI{9,6}{\kilo\watt} & \SI{5,1}{\kilo\watt} & \SI{14,7}{\kilo\watt} \\
+Continuo de placa (\SI{75}{\kilo\watt}) & & & \SI{12,5}{\kilo\watt} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{clave}
+El pico es \textbf{3,5 veces la media}. Dimensionar al pico, o al continuo de placa,
+sobredimensiona el sistema casi tres veces. Lo que fija el tamaño es la
+\textbf{media}, porque el circuito tiene inercia térmica: el agua y el metal
+almacenan calor y suavizan los picos.
+\end{clave}
+
+\subsection{Por qué la media manda: la constante de tiempo}
+
+El circuito del motor tiene una constante de tiempo térmica de unos
+\SI{240}{\second}, y una vuelta dura \SI{63}{\second}: el sistema promedia sobre
+casi cuatro vueltas, y un pico de pocos segundos apenas mueve la temperatura del
+agua (figura \ref{fig:termico:transitorio}). La comprobación correcta no es
+«¿disipa el pico?», sino «¿cuál es la temperatura máxima del agua a lo largo de todo
+el endurance?», y eso se resuelve con una simulación transitoria.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\linewidth]{refrigeracion/refri_transitorio.png}
+\caption[Transitorio térmico del endurance]{Simulación transitoria del endurance:
+calor generado y disipado, y temperatura del agua de cada circuito con uno a cuatro
+módulos de radiador. Figura del modelo del equipo
+\parencite{fusal_modelo_refrigeracion}.}
+\label{fig:termico:transitorio}
+\end{figure}
+
+% ---------------------------------------------------------------------
 \section{Definición del caso de diseño}
 \label{sec:balance_termico:03}
-\pendiente{Pendiente de redactar.}
+\index{caso de diseño térmico}
 
+El caso de diseño es un conjunto de condiciones escritas, no una sensación:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Condición} & \textbf{Valor del equipo} \\
+\midrule
+Temperatura ambiente & \SI{39}{\celsius}, un día caluroso de competición en verano \\
+Límite del circuito del motor & Agua a \SI{80}{\celsius} como máximo \\
+Límite del circuito de la controladora & Agua a la entrada de la controladora a
+  \SI{60}{\celsius} como máximo, con objetivo de \SI{55}{\celsius} \\
+Carga térmica & El ciclo de endurance completo con los mapas medidos \\
+Velocidad del coche & La del ciclo, \SI{54,7}{\kilo\meter\per\hour} de media; y el
+  coche parado en la cola de salida \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Los límites salen de las fichas de cada componente, no del radiador: la
+controladora pide el agua más fría que el motor, y por eso el equipo lleva
+\textbf{dos circuitos independientes} (capítulo \ref{ch:lado_liquido}).
+
+% ---------------------------------------------------------------------
 \section{Márgenes y criterio de fallo}
 \label{sec:balance_termico:04}
-\pendiente{Pendiente de redactar.}
+\index{margen térmico}
+
+El criterio de fallo térmico no es que algo se rompa: es que el motor o el
+inversor \textbf{limiten la potencia} (\emph{derating}) para protegerse, el coche se
+haga lento y, en el peor caso, se pare. Por eso:
+
+\begin{itemize}
+  \item El \textbf{límite de diseño} se fija por debajo del umbral de reducción de
+        potencia de cada componente, con un margen de unos grados para las
+        incertidumbres del modelo.
+  \item El \textbf{margen} se expresa en temperatura, no en porcentaje de calor: «el
+        agua llega a \SI{64}{\celsius} con límite de \SI{80}{\celsius}».
+  \item El criterio se \textbf{comprueba en pista}: temperatura del agua a la
+        entrada y salida de cada componente durante un endurance simulado
+        (capítulo \ref{ch:validacion_termica}).
+\end{itemize}
 
 % ---------------------------------------------------------------------
 %  Cierre del capítulo: los cuatro recuadros son obligatorios.
 % ---------------------------------------------------------------------
 
-\begin{caso}
-\redactar{Qué hicimos nosotros: decisión tomada, datos de partida, resultado en pista y qué haríamos distinto.}
+\begin{caso}[4,3 kW y no 12,5]
+El modelo de refrigeración del equipo calcula la carga térmica a partir de los mapas
+medidos del motor y de la controladora sobre un ciclo de endurance reglamentario.
+La media resulta de \SI{4,3}{\kilo\watt}, frente a los \SI{12,5}{\kilo\watt} del
+continuo de placa: dimensionar con este último habría pedido casi el triple de
+radiador. Con la carga media y la inercia térmica, el circuito del motor necesita
+dos módulos de radiador del tamaño del actual para mantener el agua por debajo de
+\SI{80}{\celsius} (llega a \SI{64}{\celsius}), mientras que uno solo llega a
+\SI{83}{\celsius} y no cumple \parencite{fusal_modelo_refrigeracion}.
+
+\medskip
+\pendientedato[el umbral de reducción de potencia de motor y controladora según
+sus fichas, el ciclo medido en pista y la temperatura ambiente real de la
+competición]
 \end{caso}
 
 \begin{ojo}
 \begin{itemize}
-  \item \redactar{Error que repetimos cada temporada en este tema.}
+  \item Dimensionar con la potencia de placa y un rendimiento fijo.
+  \item Dimensionar al pico instantáneo sin tener en cuenta la inercia térmica.
+  \item Olvidar el coche parado en la cola de salida, sin aire dinámico.
+  \item Usar un solo límite de temperatura para componentes que piden límites
+        distintos.
+  \item Fijar el límite en el umbral de reducción de potencia, sin margen.
 \end{itemize}
 \end{ojo}
 
 \begin{entregable}
-\redactar{Qué produce el lector al terminar: plantilla, hoja de cálculo, checklist o apartado del informe.}
+\begin{enumerate}
+  \item La tabla de carga térmica (media, p90, pico) de cada circuito, con el
+        ciclo y los mapas de los que sale.
+  \item El caso de diseño escrito: ambiente, límites, velocidades.
+  \item La simulación transitoria del endurance con la temperatura máxima del
+        agua de cada circuito.
+\end{enumerate}
 \end{entregable}
 
 \begin{juez}
 \begin{enumerate}
-  \item \redactar{Pregunta tipo del design event sobre este capítulo.}
+  \item ¿Cuánto calor tenéis que disipar y de dónde sale ese número?
+  \item ¿Por qué no habéis dimensionado con la potencia máxima del motor?
+  \item ¿A qué temperatura ambiente habéis diseñado?
+  \item ¿Qué pasa si la temperatura sube por encima del límite?
+  \item ¿Cuál es la constante de tiempo de vuestro circuito?
 \end{enumerate}
 \end{juez}

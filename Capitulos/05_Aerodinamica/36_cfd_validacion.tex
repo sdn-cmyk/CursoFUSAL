@@ -1,60 +1,204 @@
 % !TeX root = ../../main.tex
 % =====================================================================
 %  CFD II: verificación y validación
-%  Responsable: 
-%  Última revisión: 
+%  Responsable:
+%  Última revisión:
 % =====================================================================
 \chapter{CFD II: verificación y validación}
 \label{ch:cfd_validacion}
 
 \begin{objetivos}
-  \item \redactar{Objetivo de aprendizaje 1 --- concreto y comprobable.}
-  \item \redactar{Objetivo 2.}
-  \item \redactar{Objetivo 3.}
+  \item Hacer un estudio de sensibilidad de malla con tres mallas y estimar el
+        error de discretización.
+  \item Elegir un caso de referencia con datos experimentales y reproducirlo con
+        el montaje del equipo.
+  \item Contrastar el CFD con medidas de pista y saber qué medida corresponde a
+        qué número.
+  \item Decidir qué hacer cuando CFD y pista no coinciden.
+  \item Documentar un estudio de CFD para que otro lo pueda revisar y repetir.
 \end{objetivos}
 
-\fichasesion{90 min}{\redactar{capítulos previos}}{\redactar{material}}
+\fichasesion{90 minutos}{Capítulo \ref{ch:cfd_montaje_caso}}%
+{Un cálculo convergido del equipo y los datos de un caso de referencia}
 
+El capítulo \ref{ch:elementos_finitos} distinguía \textbf{verificación} (resolver
+bien las ecuaciones) de \textbf{validación} (que las ecuaciones describan la
+realidad). En CFD la distinción es todavía más importante, porque el modelo de
+turbulencia introduce un error que ninguna malla corrige. Este capítulo da los
+tres escalones: malla, caso de referencia y pista.
+
+% ---------------------------------------------------------------------
 \section{Sensibilidad de malla}
 \label{sec:cfd_validacion:01}
-\pendiente{Pendiente de redactar.}
+\index{sensibilidad de malla}
 
+Se resuelve el mismo caso con tres mallas, cada una con aproximadamente el doble
+de celdas en cada dirección que la anterior (factor de refinamiento $r$ entre 1,3
+y 2), y se mira cómo cambia la magnitud de interés $\phi$ (carga o resistencia):
+$\phi_1$ en la fina, $\phi_2$ en la media, $\phi_3$ en la gruesa.
+
+Si los cambios disminuyen al refinar (convergencia monótona), el orden observado
+y el valor extrapolado son
+
+\begin{equation}
+  p = \frac{\ln\!\big((\phi_3-\phi_2)/(\phi_2-\phi_1)\big)}{\ln r}, \qquad
+  \phi_{\text{ext}} = \phi_1 + \frac{\phi_1-\phi_2}{r^p-1}
+  \label{eq:richardson}
+\end{equation}
+
+y la diferencia entre $\phi_1$ y $\phi_{\text{ext}}$ es una estimación del error de
+malla de la malla fina. Si los cambios no disminuyen, o cambian de signo, la malla
+todavía no está en la zona asintótica y hay que refinar más, o hay un problema
+de montaje.
+
+\begin{clave}
+El estudio de malla se hace \textbf{una vez por tipo de cálculo}, no en cada
+iteración del diseño. Con la malla elegida y su error conocido, las variantes de
+diseño se comparan con la misma malla, y cualquier diferencia menor que ese error
+no es una diferencia.
+\end{clave}
+
+% ---------------------------------------------------------------------
 \section{Casos de referencia}
 \label{sec:cfd_validacion:02}
-\pendiente{Pendiente de redactar.}
+\index{caso de referencia}
 
+Antes de creerse el CFD del coche, el montaje del equipo tiene que reproducir un
+caso con datos experimentales publicados, de complejidad parecida:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+\textbf{Caso} & \textbf{Qué comprueba} & \textbf{Qué comparar} \\
+\midrule
+Perfil aislado a bajo Reynolds & Malla de capa límite, modelo de turbulencia,
+  pérdida & $\Cl$ y $\Cd$ frente al ángulo \\
+Perfil en efecto suelo & Suelo móvil y sensibilidad a la altura & Carga frente
+  a $h/c$ \\
+Cuerpo de Ahmed & Estela y desprendimiento de un cuerpo romo & $\Cd$ y
+  longitud de la burbuja \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Lo importante no es acertar el número exacto, sino saber cuánto y hacia dónde se
+equivoca el montaje: si el perfil de referencia sale con un \SI{10}{\percent} más
+de $\Cl$ máximo y entra en pérdida dos grados más tarde que en el ensayo, lo mismo
+cabe esperar del alerón del coche.
+
+% ---------------------------------------------------------------------
 \section{Contraste con datos de pista}
 \label{sec:cfd_validacion:03}
-\pendiente{Pendiente de redactar.}
+\index{validación en pista}
 
+La validación definitiva es la pista (capítulo \ref{ch:ensayos_pista_aero}). Lo que
+se puede comparar sin túnel de viento:
+
+\begin{itemize}
+  \item \textbf{Resistencia}: con un ensayo de deceleración libre
+        (\emph{coastdown}) se separan la resistencia aerodinámica y la de
+        rodadura y se obtiene $\CdA$.
+  \item \textbf{Carga}: con el recorrido de suspensión a varias velocidades
+        constantes y la rigidez en rueda conocida, se obtiene la carga por eje y,
+        con ella, $\ClA$ y el balance.
+  \item \textbf{Distribución de presión}: con tomas de presión en un alerón,
+        comparadas con el $\Cp$ del CFD.
+  \item \textbf{Comportamiento del flujo}: con hilos de lana, si el flujo está
+        pegado donde el CFD dice que lo está.
+\end{itemize}
+
+% ---------------------------------------------------------------------
 \section{Qué hacer cuando no coinciden}
 \label{sec:cfd_validacion:04}
-\pendiente{Pendiente de redactar.}
 
+Casi nunca coinciden a la primera. El orden de búsqueda es:
+
+\begin{enumerate}
+  \item \textbf{¿Se compara lo mismo?} Misma velocidad, misma altura, mismo
+        ángulo, misma geometría (la fabricada, no la del CAD), ruedas y suelo
+        iguales.
+  \item \textbf{¿La medida es buena?} Repetibilidad entre pasadas, calibración,
+        efecto del viento (pasadas en los dos sentidos).
+  \item \textbf{¿La malla y el dominio son suficientes?} Volver a los estudios de
+        sensibilidad.
+  \item \textbf{¿El modelo de turbulencia es el adecuado?} Si el error está
+        cerca de la pérdida, es lo esperable.
+  \item \textbf{¿Falta física?} Transición, estela de las ruedas, interacción con
+        el piloto o con otros elementos que no estaban en el modelo.
+\end{enumerate}
+
+Si después de todo queda una diferencia sistemática, se \textbf{calibra}: se
+aplica un factor de corrección al CFD, se documenta y se usa en las siguientes
+comparaciones. Un CFD con factor de corrección conocido es más útil que uno «sin
+corregir» del que no se sabe nada.
+
+% ---------------------------------------------------------------------
 \section{Documentación de un estudio}
 \label{sec:cfd_validacion:05}
-\pendiente{Pendiente de redactar.}
+\index{documentación CFD}
+
+Cada estudio de CFD se documenta en una ficha, como el análisis de FEA del
+capítulo \ref{ch:elementos_finitos}:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Apartado} & \textbf{Contenido} \\
+\midrule
+Objetivo & Qué decisión depende del estudio \\
+Geometría & Versión del CAD, simplificaciones y por qué \\
+Condiciones & Velocidad, altura, ángulos, suelo, ruedas, simetría \\
+Dominio y malla & Tamaños, número de celdas, $y^+$, estudio de malla \\
+Modelo & Turbulencia, solver, esquemas \\
+Convergencia & Residuos e historia de las fuerzas \\
+Resultados & $\ClA$, $\CdA$, balance, con su error estimado \\
+Validación & Caso de referencia y comparación con pista, si existe \\
+Conclusión & Qué se decide \\
+\bottomrule
+\end{tabularx}
+\end{center}
 
 % ---------------------------------------------------------------------
 %  Cierre del capítulo: los cuatro recuadros son obligatorios.
 % ---------------------------------------------------------------------
 
-\begin{caso}
-\redactar{Qué hicimos nosotros: decisión tomada, datos de partida, resultado en pista y qué haríamos distinto.}
+\begin{caso}[sin validar]
+Los cálculos del alerón delantero (capítulo \ref{ch:cfd_montaje_caso}) no tienen
+estudio de malla ni caso de referencia, y no hay ninguna medida de pista con la
+que compararlos. Hoy son útiles para comparar variantes de ese alerón entre sí, y
+nada más. La carga declarada del paquete (\SI{400}{\newton} a
+\SI{80}{\kilo\meter\per\hour}) tampoco está contrastada.
+
+\medskip
+\pendientedato[un estudio de malla del alerón con tres mallas, un caso de
+referencia resuelto con el mismo software y el primer ensayo de recorrido de
+suspensión a velocidad constante]
 \end{caso}
 
 \begin{ojo}
 \begin{itemize}
-  \item \redactar{Error que repetimos cada temporada en este tema.}
+  \item Presentar un único cálculo sin estudio de malla.
+  \item Comparar el CFD del CAD con el coche fabricado sin revisar las
+        diferencias de geometría.
+  \item Ajustar el CFD hasta que coincida con la pista sin entender por qué no
+        coincidía.
+  \item No documentar el montaje: el cálculo no se puede repetir.
 \end{itemize}
 \end{ojo}
 
 \begin{entregable}
-\redactar{Qué produce el lector al terminar: plantilla, hoja de cálculo, checklist o apartado del informe.}
+\begin{enumerate}
+  \item El estudio de malla del caso tipo, con el error estimado.
+  \item Un caso de referencia resuelto con el montaje del equipo.
+  \item La ficha de documentación de cada estudio.
+\end{enumerate}
 \end{entregable}
 
 \begin{juez}
 \begin{enumerate}
-  \item \redactar{Pregunta tipo del design event sobre este capítulo.}
+  \item ¿Cómo sabéis que vuestra malla es suficiente?
+  \item ¿Habéis validado el CFD con algo?
+  \item ¿Cuánto os fiais de este número de carga? ¿Con qué error?
+  \item ¿Qué pasó cuando comparasteis con la pista?
 \end{enumerate}
 \end{juez}

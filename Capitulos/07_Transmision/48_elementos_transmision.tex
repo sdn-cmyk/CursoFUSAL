@@ -1,60 +1,190 @@
 % !TeX root = ../../main.tex
 % =====================================================================
 %  Elementos de transmisión
-%  Responsable: 
-%  Última revisión: 
+%  Responsable:
+%  Última revisión:
 % =====================================================================
 \chapter{Elementos de transmisión}
 \label{ch:elementos_transmision}
 
 \begin{objetivos}
-  \item \redactar{Objetivo de aprendizaje 1 --- concreto y comprobable.}
-  \item \redactar{Objetivo 2.}
-  \item \redactar{Objetivo 3.}
+  \item Elegir entre cadena, correa y engranajes para la reducción.
+  \item Dimensionar una transmisión por cadena: tiro, coeficiente de seguridad,
+        velocidad y vida.
+  \item Tensar y alinear correctamente la transmisión.
+  \item Estimar el rendimiento y las pérdidas de la cadena cinemática.
 \end{objetivos}
 
-\fichasesion{90 min}{\redactar{capítulos previos}}{\redactar{material}}
+\fichasesion{90 minutos}{Capítulos \ref{ch:mecanica_aplicada} y
+\ref{ch:relacion_transmision}}%
+{Catálogo de cadenas y coronas, y la hoja de cálculo del equipo}
 
+% ---------------------------------------------------------------------
 \section{Cadena, correa y engranajes}
 \label{sec:elementos_transmision:01}
-\pendiente{Pendiente de redactar.}
+\index{cadena}\index{correa dentada}
 
+\begin{center}
+\begin{tabular}{@{}p{0.18\linewidth}p{0.25\linewidth}p{0.25\linewidth}p{0.22\linewidth}@{}}
+\toprule
+& \textbf{Cadena de rodillos} & \textbf{Correa dentada} & \textbf{Engranajes} \\
+\midrule
+Rendimiento & \SIrange{97}{98}{\percent} & \SIrange{97}{98}{\percent} & \SIrange{98}{99}{\percent} por etapa \\
+Cambio de relación & Muy fácil & Fácil & Difícil \\
+Tolerancia a desalineación & Media & Baja & Muy baja \\
+Mantenimiento & Engrase y tensado & Tensado & Casi nulo \\
+Ruido & Alto & Bajo & Medio \\
+Coste y fabricación & Bajo, comercial & Bajo, comercial & Alto, a medida \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+La cadena es la opción por defecto de un equipo con un motor central: es barata,
+robusta, tolera la suciedad y permite cambiar de relación cambiando una corona. La
+correa es más limpia y silenciosa pero exige mejor alineación y no admite
+fácilmente distancias entre centros variables. Los engranajes (reductora cerrada)
+son lo habitual con motores en rueda o motores de alta velocidad.
+
+% ---------------------------------------------------------------------
 \section{Reductoras: etapas y tipos}
 \label{sec:elementos_transmision:02}
-\pendiente{Pendiente de redactar.}
+\index{reductora}
 
+Una etapa de cadena da relaciones razonables hasta $i\approx5$; por encima, la
+corona crece demasiado o el piñón queda con muy pocos dientes. Los motores de alta
+velocidad (más de \SI{15000}{\rpm}) piden relaciones de 10 a 15, que se hacen en
+dos etapas o con una reductora planetaria. Con el AXM2 y su limitador de
+\SI{5600}{\rpm}, una sola etapa de cadena es suficiente.
+
+Dos detalles de la etapa de cadena:
+
+\begin{itemize}
+  \item \textbf{Diámetro primitivo.} Es $d = p/\sin(\pi/z)$, no $z\,p/\pi$. Con
+        el piñón de 14 dientes y paso \SI{15,875}{\milli\meter} la diferencia es
+        \SI{71,3}{} frente a \SI{70,7}{\milli\meter}.
+  \item \textbf{Efecto poligonal.} La cadena no se enrolla en un círculo sino en
+        un polígono, y su velocidad varía un $1-\cos(\pi/z)$: un
+        \SI{2,5}{\percent} con 14 dientes. Menos dientes, más vibración y más
+        desgaste. Por debajo de 13 dientes no conviene bajar.
+\end{itemize}
+
+% ---------------------------------------------------------------------
 \section{Dimensionado y vida}
 \label{sec:elementos_transmision:03}
-\pendiente{Pendiente de redactar.}
+\index{cadena!dimensionado}
 
+El tiro de la cadena en el ramal tenso es el par en el piñón entre su radio
+primitivo:
+
+\begin{equation}
+  F_c = \frac{2\,T_m}{d_p}
+  \label{eq:tiro_cadena}
+\end{equation}
+
+La comprobación estática es contra la carga de rotura de catálogo, con un
+coeficiente de seguridad alto (de 6 a 10) porque la cadena trabaja a fatiga, con
+choques y con desgaste. La vida real depende de la velocidad, la lubricación y el
+número de dientes, y se toma de las tablas de potencia del fabricante
+\parencite{budynas_shigley_2020,norton_machinedesign_2019}.
+
+Para el coche del equipo, con los datos de la hoja \parencite{fusal_calcs_2026} y
+el script \texttt{traccion.py} (anexo \ref{ch:codigo}):
+
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Magnitud} & \textbf{Valor} \\
+\midrule
+Paso & \SI{15,875}{\milli\meter} ($5/8$ de pulgada) \\
+Piñón / corona & 14 / 55 dientes \\
+Carga de rotura de la cadena & \SI{26,5}{\kilo\newton} \\
+Tiro con \SI{136,4}{\newton\meter} & \SI{3,8}{\kilo\newton} \\
+Coeficiente de seguridad a rotura & \num{6,9} \\
+Velocidad de cadena a \SI{5600}{\rpm} & \SI{20,9}{\meter\per\second} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{clave}
+El coeficiente de seguridad de la cadena está calculado con el par de la hoja. Si
+el motor real da más par a bajas vueltas, el tiro sube en proporción y el
+coeficiente baja. Con \SI{273}{\newton\meter} (el par que haría falta para
+llegar al agarre) sería de \num{3,4}, bajo para una cadena.
+\end{clave}
+
+% ---------------------------------------------------------------------
 \section{Tensado y alineación}
 \label{sec:elementos_transmision:04}
-\pendiente{Pendiente de redactar.}
+\index{cadena!tensado}\index{alineación}
 
+Una cadena floja salta de dientes en las transiciones de par (acelerar, soltar,
+regenerar) y una cadena tensa carga los rodamientos y se come los dientes. La
+regla habitual es una flecha en el centro del ramal libre de un
+\SIrange{2}{3}{\percent} de la distancia entre centros, medida en el punto más
+tenso de la corona (las coronas nunca son perfectamente concéntricas).
+
+El tensado se hace moviendo el motor o el diferencial con excéntricas o
+correderas, nunca con un tensor de patín en un coche de competición si se puede
+evitar. La alineación de piñón y corona se comprueba con una regla apoyada en las
+dos caras: el desalineado angular y el desplazamiento lateral se comen la cadena
+y las coronas en pocas horas.
+
+% ---------------------------------------------------------------------
 \section{Rendimiento y pérdidas}
 \label{sec:elementos_transmision:05}
-\pendiente{Pendiente de redactar.}
+\index{rendimiento de transmisión}
+
+El rendimiento total es el producto de los de cada elemento. La hoja del equipo
+toma \num{0,98} para la cadena y \num{0,97} para el diferencial y los rodamientos,
+\num{0,951} en total \parencite{fusal_calcs_2026}. Un \SI{5}{\percent} de
+\SI{80}{\kilo\watt} son \SI{4}{\kilo\watt} de calor en la cadena y el
+diferencial a plena potencia, y en endurance cada punto de rendimiento es energía
+de batería (capítulo \ref{ch:eficiencia_energetica}).
+
+La cadena pierde más rendimiento sucia, seca o desalineada que por diseño. Una
+cadena bien engrasada y alineada está en el rango alto; una cadena seca y llena de
+arena puede perder varios puntos.
 
 % ---------------------------------------------------------------------
 %  Cierre del capítulo: los cuatro recuadros son obligatorios.
 % ---------------------------------------------------------------------
 
-\begin{caso}
-\redactar{Qué hicimos nosotros: decisión tomada, datos de partida, resultado en pista y qué haríamos distinto.}
+\begin{caso}[la cadena 5/8 y su coeficiente]
+La hoja del equipo dimensiona la cadena de paso $5/8$ de pulgada con un
+coeficiente de seguridad a rotura de \num{6,9}, calculado con el par de la hoja y
+el diámetro aproximado $z\,p/\pi$ \parencite{fusal_calcs_2026}. El cálculo está
+bien planteado, pero depende de un par que hay que confirmar. Además, el
+presupuesto de 2025 incluye cadena 520, coronas de 38 dientes y piñones JT 1269
+de 14 a 17 dientes: 38/14 da $i=\num{2,71}$, no la $55/14$ de la hoja. Hay que
+aclarar qué relación lleva el coche.
+
+\medskip
+\pendientedato[referencia comercial de la cadena y de las coronas, carga de rotura
+de catálogo y par máximo real del motor para recalcular el coeficiente]
 \end{caso}
 
 \begin{ojo}
 \begin{itemize}
-  \item \redactar{Error que repetimos cada temporada en este tema.}
+  \item Usar $z\,p/\pi$ como diámetro primitivo en piñones pequeños.
+  \item Dimensionar la cadena con el par nominal y no con el pico.
+  \item Tensar sin girar la corona para buscar el punto más tenso.
+  \item Olvidar engrasar la cadena entre tandas.
 \end{itemize}
 \end{ojo}
 
 \begin{entregable}
-\redactar{Qué produce el lector al terminar: plantilla, hoja de cálculo, checklist o apartado del informe.}
+\begin{enumerate}
+  \item La hoja de dimensionado de la cadena con el par máximo real.
+  \item El procedimiento de tensado y alineación con sus valores.
+  \item El presupuesto de rendimiento de la transmisión.
+\end{enumerate}
 \end{entregable}
 
 \begin{juez}
 \begin{enumerate}
-  \item \redactar{Pregunta tipo del design event sobre este capítulo.}
+  \item ¿Por qué cadena y no correa?
+  \item ¿Qué coeficiente de seguridad tiene la cadena y con qué par?
+  \item ¿Cómo tensáis y con qué flecha?
+  \item ¿Qué rendimiento tiene vuestra transmisión? ¿Lo habéis medido?
 \end{enumerate}
 \end{juez}

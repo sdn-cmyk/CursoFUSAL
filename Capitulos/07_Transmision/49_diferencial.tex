@@ -1,56 +1,141 @@
 % !TeX root = ../../main.tex
 % =====================================================================
 %  Diferencial
-%  Responsable: 
-%  Última revisión: 
+%  Responsable:
+%  Última revisión:
 % =====================================================================
 \chapter{Diferencial}
 \label{ch:diferencial}
 
 \begin{objetivos}
-  \item \redactar{Objetivo de aprendizaje 1 --- concreto y comprobable.}
-  \item \redactar{Objetivo 2.}
-  \item \redactar{Objetivo 3.}
+  \item Distinguir diferencial abierto, bloqueado, autoblocante y vectorización.
+  \item Explicar su efecto sobre la tracción y el balance del coche.
+  \item Elegir y ajustar un autoblocante con criterio.
+  \item Planificar su mantenimiento.
 \end{objetivos}
 
-\fichasesion{90 min}{\redactar{capítulos previos}}{\redactar{material}}
+\fichasesion{60 minutos}{Capítulos \ref{ch:regimen_estacionario} y
+\ref{ch:arquitectura_transmision}}%
+{Un diferencial desmontado y su manual}
 
+% ---------------------------------------------------------------------
 \section{Bloqueo, autoblocante y vectorización de par}
 \label{sec:diferencial:01}
-\pendiente{Pendiente de redactar.}
+\index{diferencial}\index{autoblocante}
 
+En curva la rueda exterior recorre más camino que la interior. El diferencial
+permite esa diferencia de velocidad. Lo que distingue a cada tipo es cómo reparte
+el par:
+
+\begin{description}
+  \item[Abierto.] Reparte el par a partes iguales. Si una rueda pierde agarre
+        (la interior en una salida de curva con transferencia lateral), la otra
+        no puede recibir más par del que soporta la que patina.
+  \item[Bloqueado (eje rígido).] Las dos ruedas giran igual. Toda la tracción
+        posible, pero el coche se resiste a girar.
+  \item[Autoblocante (LSD).] Abierto hasta cierta diferencia de par entre ruedas,
+        y a partir de ahí transmite par a la rueda lenta. Los de discos de
+        fricción (tipo Salisbury) se caracterizan por la precarga y por las rampas
+        de aceleración y de retención; los Torsen, por el cociente de par
+        (\emph{torque bias ratio}).
+  \item[Vectorización por control.] Con dos o más motores, el reparto lo decide
+        el software rueda a rueda.
+\end{description}
+
+Para el cociente de par de un autoblocante se usa
+
+\begin{equation}
+  \mathit{TBR} = \frac{T_{\text{alta}}}{T_{\text{baja}}}
+  \label{eq:tbr}
+\end{equation}
+
+el cociente entre el par de la rueda que más recibe y el de la que menos. Un
+abierto tiene $\mathit{TBR}=1$; un bloqueado, infinito.
+
+% ---------------------------------------------------------------------
 \section{Efecto sobre el comportamiento del coche}
 \label{sec:diferencial:02}
-\pendiente{Pendiente de redactar.}
+\index{diferencial!efecto en el balance}
 
+El par que el diferencial manda a la rueda exterior genera un momento de guiñada:
+
+\begin{itemize}
+  \item \textbf{Acelerando a la salida} (rampa de aceleración), el par hacia la
+        rueda exterior empuja el morro hacia dentro: ayuda a girar, aunque mucho
+        bloqueo termina provocando sobreviraje de potencia.
+  \item \textbf{Soltando y frenando con regeneración} (rampa de retención), el
+        bloqueo estabiliza el coche pero añade subviraje en la entrada.
+  \item \textbf{En el vértice}, a velocidad casi constante, un diferencial con
+        mucha precarga se opone al giro y da subviraje.
+\end{itemize}
+
+En curvas lentas y cerradas, que son la mayoría en Formula Student, la
+transferencia lateral descarga mucho la rueda interior. Con diferencial abierto
+esa rueda patina a la salida y limita la tracción de todo el eje. Es la razón de
+que casi todos los equipos con motor central usen autoblocante.
+
+% ---------------------------------------------------------------------
 \section{Selección y ajuste}
 \label{sec:diferencial:03}
-\pendiente{Pendiente de redactar.}
+\index{diferencial!ajuste}
 
+El diferencial se elige por el par de entrada que aguanta, su masa, su
+ajustabilidad y su facilidad de montaje en el soporte. El ajuste (precarga y
+rampas, o TBR) se hace en pista, siguiendo el método del capítulo
+\ref{ch:puesta_a_punto}: un cambio cada vez, con el mismo piloto, mirando el
+deslizamiento de la rueda interior y el ángulo de volante en la salida de las
+curvas lentas.
+
+Con frenada regenerativa en el eje trasero, la rampa de retención afecta también a
+la estabilidad en frenada: hay que ajustar diferencial y regeneración juntos.
+
+% ---------------------------------------------------------------------
 \section{Mantenimiento}
 \label{sec:diferencial:04}
-\pendiente{Pendiente de redactar.}
+\index{diferencial!mantenimiento}
+
+Un autoblocante de discos pierde precarga con el desgaste. Se comprueba midiendo
+el par necesario para hacer girar una rueda con la otra frenada (par de
+despegue), al principio de temporada y tras cada bloque de kilómetros. Además: el
+nivel y el tipo de aceite, las juntas, los rodamientos del soporte y el apriete de
+la corona.
 
 % ---------------------------------------------------------------------
 %  Cierre del capítulo: los cuatro recuadros son obligatorios.
 % ---------------------------------------------------------------------
 
-\begin{caso}
-\redactar{Qué hicimos nosotros: decisión tomada, datos de partida, resultado en pista y qué haríamos distinto.}
+\begin{caso}[el diferencial del coche]
+La hoja del equipo trata el diferencial como una reducción de relación 1 con
+rendimiento \num{0,97} junto con los rodamientos \parencite{fusal_calcs_2026}. El
+modelo y el ajuste del diferencial no están documentados en ella.
+
+\medskip
+\pendientedato[tipo y modelo del diferencial, precarga y rampas (o TBR), par de
+despegue medido y criterio de revisión]
 \end{caso}
 
 \begin{ojo}
 \begin{itemize}
-  \item \redactar{Error que repetimos cada temporada en este tema.}
+  \item Montar un autoblocante y no ajustarlo nunca.
+  \item Ajustar el diferencial sin tener en cuenta la regeneración.
+  \item Confundir el subviraje que da la precarga con un problema de suspensión.
+  \item No medir el par de despegue y no saber cuánto se ha desgastado.
 \end{itemize}
 \end{ojo}
 
 \begin{entregable}
-\redactar{Qué produce el lector al terminar: plantilla, hoja de cálculo, checklist o apartado del informe.}
+\begin{enumerate}
+  \item La justificación del tipo de diferencial.
+  \item La hoja de ajuste con precarga, rampas y su efecto observado en pista.
+  \item El procedimiento de medida del par de despegue.
+\end{enumerate}
 \end{entregable}
 
 \begin{juez}
 \begin{enumerate}
-  \item \redactar{Pregunta tipo del design event sobre este capítulo.}
+  \item ¿Qué diferencial lleváis y por qué?
+  \item ¿Cómo afecta al balance en entrada, vértice y salida?
+  \item ¿Cómo lo habéis ajustado y con qué datos?
+  \item ¿Cómo interactúa con la frenada regenerativa?
 \end{enumerate}
 \end{juez}

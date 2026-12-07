@@ -1,60 +1,161 @@
 % !TeX root = ../../main.tex
 % =====================================================================
 %  Planificación, riesgo y fiabilidad
-%  Responsable: 
-%  Última revisión: 
+%  Responsable:
+%  Última revisión:
 % =====================================================================
 \chapter{Planificación, riesgo y fiabilidad}
 \label{ch:planificacion_fiabilidad}
 
 \begin{objetivos}
-  \item \redactar{Objetivo de aprendizaje 1 --- concreto y comprobable.}
-  \item \redactar{Objetivo 2.}
-  \item \redactar{Objetivo 3.}
+  \item Construir el calendario de temporada hacia atrás desde la competición.
+  \item Fijar hitos de congelación y respetarlos.
+  \item Analizar riesgos con un AMFE sencillo.
+  \item Planificar kilómetros de ensayo, repuestos y logística de competición.
 \end{objetivos}
 
-\fichasesion{90 min}{\redactar{capítulos previos}}{\redactar{material}}
+\fichasesion{90 minutos}{Capítulo \ref{ch:proceso_diseno}}%
+{Calendario de la competición y la hoja de planificación del equipo}
 
+Un coche rápido que no termina el endurance pierde contra uno más lento que sí
+termina: endurance y eficiencia son 425 de los 1000 puntos (capítulo
+\ref{ch:formula_student}). La fiabilidad no se diseña al final; se planifica
+desde el principio, con tiempo de pista.
+
+% ---------------------------------------------------------------------
 \section{Calendario de temporada y ruta crítica}
 \label{sec:planificacion_fiabilidad:01}
-\pendiente{Pendiente de redactar.}
+\index{calendario de temporada}\index{ruta crítica}
 
+El calendario se construye \textbf{hacia atrás}: se parte de la competición, se
+reserva el tiempo de ensayos y se ve cuándo tiene que estar fabricado, comprado y
+diseñado cada sistema. La ruta crítica es la cadena de tareas sin holgura: casi
+siempre pasa por el chasis (porque todo se monta en él) y por los componentes de
+plazo largo (motor, inversor, batería).
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Fase} & \textbf{Orientación} \\
+\midrule
+Concepto y objetivos & Inicio de temporada \\
+Diseño de detalle y congelación & Hasta mitad de temporada \\
+Fabricación y compras & Solapado con el diseño del resto \\
+Montaje y primer arranque & Con margen antes de la competición \\
+Ensayos y puesta a punto & El máximo tiempo posible \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\pendientedato[calendario real de la temporada 2026--27 con las fechas de la
+competición, de las entregas de documentación y de los hitos internos]
+
+% ---------------------------------------------------------------------
 \section{Hitos de congelación}
 \label{sec:planificacion_fiabilidad:02}
-\pendiente{Pendiente de redactar.}
+\index{congelación del diseño}
 
+Un diseño congelado no se cambia salvo por seguridad o por un fallo demostrado.
+Los hitos típicos, en orden:
+
+\begin{enumerate}
+  \item \textbf{Puntos duros de suspensión} y posición del piloto: de ellos
+        depende el chasis.
+  \item \textbf{Chasis}: de él depende casi todo lo demás.
+  \item \textbf{Sistemas que cuelgan del chasis}: soportes, transmisión,
+        refrigeración, alta tensión.
+  \item \textbf{Carrocería y aerodinámica}.
+\end{enumerate}
+
+Cada hito tiene una revisión de diseño con el checklist del anexo
+\ref{ch:checklists} y un registro de decisión (anexo \ref{ch:plantillas}).
+
+% ---------------------------------------------------------------------
 \section{Análisis de riesgos y AMFE}
 \label{sec:planificacion_fiabilidad:03}
-\pendiente{Pendiente de redactar.}
+\index{AMFE}\index{análisis de riesgos}
 
+El AMFE (análisis modal de fallos y efectos) recorre cada componente preguntando
+cómo puede fallar, qué pasa si falla y por qué podría fallar, y puntúa:
+
+\begin{equation}
+  \mathit{NPR} = S \times O \times D
+  \label{eq:npr}
+\end{equation}
+
+con $S$ la gravedad, $O$ la probabilidad de ocurrencia y $D$ la dificultad de
+detectarlo antes de que ocurra, cada uno de 1 a 10. Se actúa primero sobre los de
+mayor número de prioridad de riesgo (NPR) y sobre cualquiera con gravedad máxima
+(seguridad del piloto), tenga el NPR que tenga.
+
+\begin{center}
+\begin{tabular}{@{}p{0.17\linewidth}p{0.2\linewidth}p{0.17\linewidth}ccc r@{}}
+\toprule
+\textbf{Componente} & \textbf{Modo de fallo} & \textbf{Efecto} & $S$ & $O$ & $D$ & NPR \\
+\midrule
+Cadena & Salta de dientes & Coche parado & 6 & 4 & 4 & 96 \\
+Palier & Rotura a fatiga & Coche parado & 6 & 2 & 7 & 84 \\
+Racor de agua & Fuga & Derrateo / abandono & 7 & 3 & 5 & 105 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Las puntuaciones de la tabla son \textbf{ILUSTRATIVAS}: el AMFE real lo hace cada
+grupo con su sistema.
+
+% ---------------------------------------------------------------------
 \section{Plan de fiabilidad y kilometraje}
 \label{sec:planificacion_fiabilidad:04}
-\pendiente{Pendiente de redactar.}
+\index{fiabilidad}\index{kilometraje}
 
+El objetivo mínimo razonable es rodar varias veces la distancia del endurance
+antes de la competición, en tandas de duración parecida, con cambio de piloto y
+con el coche en su configuración de carrera. Cada fallo se registra (parte de
+ensayo, anexo \ref{ch:plantillas}), se analiza su causa raíz y se corrige antes
+de seguir rodando. Los componentes con vida limitada (cadena, pastillas,
+neumáticos, juntas) llevan un contador de kilómetros.
+
+% ---------------------------------------------------------------------
 \section{Repuestos y logística de competición}
 \label{sec:planificacion_fiabilidad:05}
-\pendiente{Pendiente de redactar.}
+\index{repuestos}\index{logística}
+
+La lista de repuestos sale del AMFE: lo que puede romperse y deja el coche parado,
+y lo que no se puede reparar en el circuito. Además, herramientas específicas,
+consumibles (líquidos, bridas, cinta, fijador de roscas) y la documentación
+(planos, pares, hojas de puesta a punto) en papel y en local, sin depender de
+conexión.
 
 % ---------------------------------------------------------------------
 %  Cierre del capítulo: los cuatro recuadros son obligatorios.
 % ---------------------------------------------------------------------
 
 \begin{caso}
-\redactar{Qué hicimos nosotros: decisión tomada, datos de partida, resultado en pista y qué haríamos distinto.}
+\pendientedato[calendario de la temporada pasada frente al real: qué hitos se
+cumplieron, cuánto se rodó antes de la competición y qué fallos aparecieron]
 \end{caso}
 
 \begin{ojo}
 \begin{itemize}
-  \item \redactar{Error que repetimos cada temporada en este tema.}
+  \item Planificar hacia delante y descubrir que no queda tiempo de ensayos.
+  \item Reabrir un diseño congelado por una mejora pequeña.
+  \item Hacer el AMFE para el informe y no usarlo para la lista de repuestos.
+  \item Llegar a la competición sin haber rodado la distancia del endurance.
 \end{itemize}
 \end{ojo}
 
 \begin{entregable}
-\redactar{Qué produce el lector al terminar: plantilla, hoja de cálculo, checklist o apartado del informe.}
+\begin{enumerate}
+  \item El calendario de la sección con hitos de congelación y ruta crítica.
+  \item El AMFE del subsistema.
+  \item La lista de repuestos y herramientas de competición.
+\end{enumerate}
 \end{entregable}
 
 \begin{juez}
 \begin{enumerate}
-  \item \redactar{Pregunta tipo del design event sobre este capítulo.}
+  \item ¿Cuántos kilómetros habéis hecho con el coche?
+  \item ¿Cuál es el componente con más riesgo y qué habéis hecho?
+  \item ¿Qué ha fallado en los ensayos y cómo lo habéis corregido?
 \end{enumerate}
 \end{juez}

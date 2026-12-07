@@ -1,60 +1,160 @@
 % !TeX root = ../../main.tex
 % =====================================================================
 %  Coste real, compras y patrocinios
-%  Responsable: 
-%  Última revisión: 
+%  Responsable:
+%  Última revisión:
 % =====================================================================
 \chapter{Coste real, compras y patrocinios}
 \label{ch:coste_real_compras}
 
 \begin{objetivos}
-  \item \redactar{Objetivo de aprendizaje 1 --- concreto y comprobable.}
-  \item \redactar{Objetivo 2.}
-  \item \redactar{Objetivo 3.}
+  \item Hacer y seguir el presupuesto real de la sección.
+  \item Decidir con criterio entre fabricar y comprar.
+  \item Gestionar patrocinios en especie y plazos de entrega.
+  \item Tratar con proveedores de forma profesional.
 \end{objetivos}
 
-\fichasesion{90 min}{\redactar{capítulos previos}}{\redactar{material}}
+\fichasesion{60 minutos}{Capítulo \ref{ch:proceso_diseno}}%
+{El presupuesto del equipo y el calendario de temporada}
 
+El capítulo anterior trataba del coste según el reglamento. Este trata del dinero
+de verdad: el que el equipo tiene, el que gasta y el tiempo que tarda en llegar lo
+que compra.
+
+% ---------------------------------------------------------------------
 \section{Presupuesto del equipo}
 \label{sec:coste_real_compras:01}
-\pendiente{Pendiente de redactar.}
+\index{presupuesto}
 
+El presupuesto se hace por sistemas, con tres columnas que no se mezclan: lo
+\textbf{imprescindible} para que el coche ruede y pase la revisión técnica, lo que
+\textbf{mejora} prestaciones y lo \textbf{deseable}. Cada línea lleva cantidad,
+precio unitario, proveedor, enlace o referencia y prioridad.
+
+El presupuesto de 2025 del equipo sigue esa estructura (hojas por área y
+columna de prioridad). Sus totales:
+
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Área} & \textbf{Total presupuestado} \\
+\midrule
+Drivetrain (frenos, dirección, cadena, palieres, bujes) & \SI{3184}{\EUR} \\
+Powertrain, baja tensión & \SI{1389}{\EUR} \\
+Powertrain, alta tensión & \SI{7897}{\EUR} \\
+Carrocería y equipamiento de piloto & \SI{3219}{\EUR} \\
+Informática y telemetría & \SI{168}{\EUR} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Dos lecturas útiles. La alta tensión se lleva la mayor parte, y de ella casi
+\SI{5850}{\EUR} son una sola fuente de alimentación de ensayo: las herramientas y
+equipos de banco son caros y conviene pedirlos prestados o patrocinados. Y las
+mangueras y abrazaderas de refrigeración ya figuran como patrocinio.
+
+\pendientedato[presupuesto de la temporada 2026--27 y gasto real por sistema al
+cierre de 2025]
+
+% ---------------------------------------------------------------------
 \section{Fabricar o comprar}
 \label{sec:coste_real_compras:02}
-\pendiente{Pendiente de redactar.}
+\index{fabricar o comprar}
 
+Preguntas para decidir:
+
+\begin{enumerate}
+  \item ¿Existe una pieza comercial que cumpla? (Pinzas de freno, bombas,
+        cadenas, juntas.) Si existe, casi siempre es más barata, más fiable y
+        llega antes que una propia.
+  \item ¿La pieza propia aporta algo medible ---masa, rigidez, integración---
+        que justifique el riesgo y el tiempo?
+  \item ¿Tenemos los medios para fabricarla bien, o dependemos de un
+        patrocinador con su propia cola de trabajo?
+  \item ¿Se puede defender en el Design Event? Una pieza propia que no se sabe
+        justificar resta.
+\end{enumerate}
+
+El presupuesto de 2025 es un buen ejemplo de compra con criterio: pinzas de freno
+de moto, palieres y bujes de turismo, cremallera comercial. Lo propio se reserva
+para lo que no existe en el mercado: chasis, trapecios, manguetas, soportes.
+
+% ---------------------------------------------------------------------
 \section{Patrocinio en especie}
 \label{sec:coste_real_compras:03}
-\pendiente{Pendiente de redactar.}
+\index{patrocinio}
 
+Muchas piezas llegan como patrocinio en especie: material, mecanizado, corte,
+tratamientos. Tiene tres costes ocultos:
+
+\begin{itemize}
+  \item \textbf{Plazo.} La pieza patrocinada entra en la cola del taller cuando
+        hay hueco, no cuando la necesita el equipo.
+  \item \textbf{Especificación.} Hay que entregar planos completos y claros
+        (capítulo \ref{ch:fabricacion_i}); el patrocinador no va a adivinar.
+  \item \textbf{Contrapartida.} Logo, informe, visita, redes. Hay que cumplirla:
+        es lo que hace que el patrocinio se repita al año siguiente.
+\end{itemize}
+
+% ---------------------------------------------------------------------
 \section{Plazos de entrega y su impacto en el calendario}
 \label{sec:coste_real_compras:04}
-\pendiente{Pendiente de redactar.}
+\index{plazo de entrega}
 
+El plazo de entrega de una pieza es parte de su diseño. Los rodamientos
+especiales, las juntas, los motores y la electrónica de potencia pueden tardar
+semanas o meses, y una pieza que llega tarde retrasa todo lo que va detrás. Las
+compras de plazo largo se lanzan en cuanto se congela el diseño de su sistema
+(capítulo \ref{ch:planificacion_fiabilidad}), y su fecha de llegada entra en el
+calendario como un hito más.
+
+% ---------------------------------------------------------------------
 \section{Trato con proveedores}
 \label{sec:coste_real_compras:05}
-\pendiente{Pendiente de redactar.}
+\index{proveedores}
+
+\begin{itemize}
+  \item Un único interlocutor por proveedor y por temporada.
+  \item Peticiones por escrito, con plano, material, cantidad, fecha deseada y
+        persona de contacto.
+  \item Confirmar la recepción y revisar la pieza nada más llegar, no cuando se va
+        a montar.
+  \item Agradecer y enseñar el resultado: una foto de la pieza en el coche vale
+        más que un correo.
+\end{itemize}
 
 % ---------------------------------------------------------------------
 %  Cierre del capítulo: los cuatro recuadros son obligatorios.
 % ---------------------------------------------------------------------
 
-\begin{caso}
-\redactar{Qué hicimos nosotros: decisión tomada, datos de partida, resultado en pista y qué haríamos distinto.}
+\begin{caso}[el presupuesto de 2025]
+El presupuesto de 2025 separa áreas, prioriza y compara proveedores (hay una
+columna de tienda alternativa con su precio, que en drivetrain baja el total de
+\SI{3318}{} a \SI{3184}{\EUR}). Le falta lo que se ve en el capítulo: la
+columna de plazo de entrega y el seguimiento de lo realmente gastado.
 \end{caso}
 
 \begin{ojo}
 \begin{itemize}
-  \item \redactar{Error que repetimos cada temporada en este tema.}
+  \item Diseñar a medida lo que se puede comprar.
+  \item Contar con una pieza patrocinada sin fecha comprometida.
+  \item Lanzar las compras de plazo largo después de congelar el coche entero.
+  \item No cumplir la contrapartida con el patrocinador.
 \end{itemize}
 \end{ojo}
 
 \begin{entregable}
-\redactar{Qué produce el lector al terminar: plantilla, hoja de cálculo, checklist o apartado del informe.}
+\begin{enumerate}
+  \item El presupuesto de la sección con prioridades y plazos de entrega.
+  \item La decisión de fabricar o comprar de cada pieza del subsistema.
+  \item La lista de compras de plazo largo con su fecha límite de pedido.
+\end{enumerate}
 \end{entregable}
 
 \begin{juez}
 \begin{enumerate}
-  \item \redactar{Pregunta tipo del design event sobre este capítulo.}
+  \item ¿Por qué esta pieza es propia y esa comprada?
+  \item ¿Cuánto os ha costado realmente el coche?
+  \item ¿Qué haríais distinto con el doble de presupuesto?
 \end{enumerate}
 \end{juez}

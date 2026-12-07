@@ -19,17 +19,17 @@
 {Todo el bloque de suspensión}{Superficie plana, básculas por rueda, medidor de
 caída, cuerdas o placas de alineación, llave dinamométrica y el coche}
 
-Este capítulo es el que convierte todo lo anterior en un coche que va como está
-calculado. Es también el menos glamuroso y el que más veces se salta, y por eso
-tantos equipos ruedan con un coche que no se parece a su hoja de cálculo.
+Este capítulo es el que convierte todo lo anterior en un coche que se comporta
+como está calculado. Es también el que con más frecuencia se omite, y de ahí que
+tantos equipos rueden con un coche que no corresponde a su hoja de cálculo.
 
 \begin{clave}
 Todo lo escrito en los siete capítulos anteriores describe un coche
-\emph{nominal}. El coche real tiene tolerancias de mecanizado, deformaciones de
-soldadura, ajustes que se han movido y alguien que apretó a ojo. La diferencia
-entre los dos es exactamente el error con el que se van a interpretar todos los
-datos de pista. Medir esa diferencia no es burocracia: es lo que hace utilizable
-la telemetría.
+\emph{nominal}. El coche real acumula tolerancias de mecanizado, deformaciones
+de soldadura, ajustes que se han desplazado y aprietes sin control de par. La
+diferencia entre ambos es exactamente el error con el que se van a interpretar
+todos los datos de pista. Medir esa diferencia no es un trámite: es lo que hace
+utilizable la telemetría.
 \end{clave}
 
 % ---------------------------------------------------------------------
@@ -95,11 +95,11 @@ repetirlo todo. El orden que funciona:
 
 \begin{clave}
 El paso que más se salta y más se paga es el \textbf{reparto de pesos en
-diagonal}. Un coche con la diagonal descuadrada se comporta distinto girando a
-izquierdas que a derechas, y esa asimetría vuelve loco a cualquiera que intente
-ajustar el balance: se toca la barra, mejora en una dirección y empeora en la
-otra. Antes de tocar un solo reglaje de balance, la diagonal tiene que estar
-cuadrada y anotada.
+diagonal}. Un coche con la diagonal descuadrada se comporta de forma distinta
+girando a izquierdas que a derechas, y esa asimetría hace inviable el ajuste del
+balance: cada cambio de barra mejora una dirección y empeora la otra. Antes de
+modificar cualquier reglaje de balance, la diagonal tiene que estar cuadrada y
+anotada.
 \end{clave}
 
 % ---------------------------------------------------------------------
@@ -156,9 +156,10 @@ kilómetros} para manguetas, balancines y anclajes mecanizados, y a inspeccionar
 o retirar al alcanzarla. Y obliga a llevar la cuenta: sin un registro de
 kilómetros por pieza, esa vida no significa nada.
 
-El problema se multiplica con las piezas heredadas de temporadas anteriores, que
-llegan con un daño acumulado que nadie ha contabilizado. Una pieza sin historial
-es una pieza nueva o es chatarra; no hay término medio razonable.
+El problema se agrava con las piezas heredadas de temporadas anteriores, que
+llegan con un daño acumulado que nadie ha contabilizado. Ante una pieza sin
+historial solo caben dos decisiones defendibles: tratarla como nueva, si consta
+que no ha rodado, o retirarla.
 \end{ojo}
 
 % ---------------------------------------------------------------------
@@ -168,9 +169,10 @@ es una pieza nueva o es chatarra; no hay término medio razonable.
 
 \subsection{Por qué una lista y no la memoria}
 
-Porque a las tres de la mañana, con el coche a medio montar y la furgoneta
-cargando, la memoria falla. Una lista escrita no depende de quién esté despierto,
-y además se puede mejorar cada vez que algo sale mal.
+Porque las comprobaciones previas a un rodaje se hacen casi siempre con prisa,
+con el coche a medio montar y con parte del equipo cansada, que es justo cuando
+la memoria falla. Una lista escrita no depende de quién esté presente, y además
+se puede ampliar cada vez que algo sale mal.
 
 \begin{center}
 \begin{tabularx}{\textwidth}{@{}lX@{}}
@@ -231,8 +233,8 @@ reversible a lo menos: (1) presiones ---bajar delante o subir detrás---;
 (4) geometría. Tenerlo decidido de antemano evita improvisar con prisa.
 
 \medskip
-\otrodia[Falta la hoja de cotas del coche montado frente a las nominales, la
-tabla de pares real, y el registro de kilómetros por pieza.]
+\pendientedato[la hoja de cotas del coche montado frente a las nominales, la
+tabla de pares real y el registro de kilómetros por pieza]
 \end{caso}
 
 \begin{ojo}
@@ -246,7 +248,8 @@ tabla de pares real, y el registro de kilómetros por pieza.]
         asimétrico.
   \item No repetir las medidas después de ajustar: cada paso mueve los
         anteriores.
-  \item Apretar a ojo por ir con prisa. Es exactamente cuando se rompe algo.
+  \item Apretar sin llave dinamométrica por falta de tiempo, que es justo la
+        circunstancia en la que aparecen los fallos.
   \item Rodar sin anotar los reglajes de la sesión. Los datos quedan huérfanos.
   \item No llevar la cuenta de kilómetros de las piezas de aluminio.
   \item Cambiar dos cosas entre tandas y no poder atribuir la mejora.

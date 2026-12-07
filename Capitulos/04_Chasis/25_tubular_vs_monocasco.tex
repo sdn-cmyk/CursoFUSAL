@@ -1,60 +1,452 @@
 % !TeX root = ../../main.tex
 % =====================================================================
 %  Tubular frente a monocasco
-%  Responsable: 
-%  Última revisión: 
+%  Responsable:
+%  Última revisión:
 % =====================================================================
 \chapter{Tubular frente a monocasco}
 \label{ch:tubular_vs_monocasco}
 
 \begin{objetivos}
-  \item \redactar{Objetivo de aprendizaje 1 --- concreto y comprobable.}
-  \item \redactar{Objetivo 2.}
-  \item \redactar{Objetivo 3.}
+  \item Comparar un chasis tubular, un monocasco y un híbrido con criterios
+        explícitos en lugar de con preferencias.
+  \item Estimar masa, coste y horas de cada opción con órdenes de magnitud
+        defendibles, y saber qué dato falta para afinarlas.
+  \item Evaluar con honestidad la capacidad real del equipo: instalaciones,
+        experiencia y tiempo.
+  \item Construir y defender una matriz de decisión ponderada, y comprobar
+        si la decisión aguanta un cambio de pesos.
+  \item Reconocer las soluciones híbridas más habituales y los puntos del
+        reglamento que las complican.
 \end{objetivos}
 
-\fichasesion{90 min}{\redactar{capítulos previos}}{\redactar{material}}
+\fichasesion{60 minutos}{Capítulo \ref{ch:chasis_reglamento}}%
+{Datos del chasis del coche anterior (masa, horas, coste) y la hoja de la
+matriz de decisión}
 
+La pregunta «¿tubular o monocasco?» suele plantearse como una discusión de
+prestaciones, y casi nunca lo es. Un monocasco de fibra de carbono bien hecho
+tiene el potencial de ser más ligero y más rígido que un tubular de acero bien
+hecho, y casi nadie lo discute. Lo que sí se discute, o debería discutirse, es otra
+cosa: \emph{si este equipo, con estas instalaciones y con este calendario, es
+capaz de fabricar bien un monocasco}.
+
+\begin{clave}
+Tubular o monocasco no es una decisión sobre el coche: es una decisión sobre
+el \textbf{equipo}. El mejor chasis es el que se puede fabricar, ensayar y
+documentar bien \emph{este año}. Un monocasco mal curado, con insertos que
+arrancan o con probetas sin hacer, es peor que un tubular correcto en masa,
+en seguridad y en puntos.
+\end{clave}
+
+% ---------------------------------------------------------------------
 \section{Criterios de comparación}
 \label{sec:tubular_vs_monocasco:01}
-\pendiente{Pendiente de redactar.}
+\index{chasis tubular}\index{monocasco}
 
+\subsection{Cómo funciona cada uno}
+
+Conviene empezar por el mecanismo, porque de él salen casi todas las
+diferencias. En un chasis tubular, los tubos forman triángulos y trabajan
+casi solo a tracción y compresión, con las cargas aplicadas en los nodos.
+En un monocasco, las placas y láminas trabajan sobre todo a \emph{cortante}, y
+la estructura es un cajón cerrado cuya rigidez a torsión viene de la propia
+forma \parencite{seward_racecardesign_2014}. De ahí tres consecuencias:
+
+\begin{itemize}
+  \item El tubular es \textbf{fácil de analizar}: vigas y barras, con una hoja de
+        cálculo y un FEA sencillo (capítulo \ref{ch:elementos_finitos}). El
+        monocasco necesita elementos lámina con material ortótropo, y sus
+        resultados se verifican con ensayos, no con una malla.
+  \item El tubular es \textbf{fácil de modificar}: se corta un tubo y se suelda
+        otro. El monocasco, una vez curado, no se toca sin consecuencias
+        estructurales.
+  \item El monocasco tiene \textbf{puntos duros difíciles}: una lámina fina es
+        mala para resistir cargas concentradas, y las uniones de suspensión
+        exigen insertos metálicos \parencite{seward_racecardesign_2014}.
+\end{itemize}
+
+\subsection{La lista de criterios}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+\textbf{Criterio} & \textbf{Qué se mide} & \textbf{Por qué importa} \\
+\midrule
+Masa & Chasis desnudo con soportes, en \si{\kilogram} & Es lo único que
+  puntúa directamente en prestaciones \\
+Rigidez torsional por masa & \si{\newton\meter\per\degree\per\kilogram} &
+  Lo que se consigue con cada kilogramo; capítulo \ref{ch:rigidez_torsional} \\
+Coste total & Material, utillaje, consumibles y ensayos & Presupuesto cerrado,
+  y contribuye al evento de costes \\
+Horas de trabajo & Horas-persona de fabricación, no de diseño & Es el recurso
+  más escaso de un equipo universitario \\
+Riesgo de fabricación & Probabilidad de rehacer pieza o llegar tarde & Una
+  pieza rehecha en mayo es un coche sin rodar \\
+Reparabilidad & Qué pasa tras un golpe o un fallo de soldadura & Lo que se
+  rompe en pista, hay que arreglarlo esa semana \\
+Ensayos y documentación & Qué exige el reglamento para aceptarlo &
+  Más trabajo que no se ve en el taller \\
+Flexibilidad & Capacidad de mover puntos duros tarde en el proyecto & El diseño
+  de suspensión casi siempre cambia después del chasis \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Lo que el reglamento añade al monocasco}
+
+Este criterio se olvida porque no se ve hasta tarde. Un chasis tubular de acero
+se justifica con una tabla de tubos (capítulo \ref{ch:chasis_reglamento}). Un
+monocasco necesita demostrar la equivalencia de cada panel estructural con
+tubos de acero:
+
+\begin{itemize}
+  \item El cálculo de rigidez a flexión (EI) de un panel plano en torno a su
+        eje neutro, con las herramientas del SES (T3.5).
+  \item La \textbf{documentación completa} del laminado: tipo de material,
+        gramaje de las telas, resina, orientaciones, capas, núcleo, adhesivo y
+        secuencia, junto con los datos de ensayo de flexión en tres puntos y de
+        cortante (T3.5.2).
+  \item \textbf{Probetas} de 275\,$\times$\,500\,mm ensayadas a flexión en tres
+        puntos, con el mismo diseño y fabricación que la pieza real
+        (T3.6.1), y un ensayo de referencia de un tubo de acero que debe
+        coincidir al menos un \SI{85}{\percent} con su valor teórico (T3.6.3).
+  \item \textbf{Límites de diseño}: fibras paralelas como mucho el
+        \SI{50}{\percent} del peso de fibra (T3.5.3), y ninguna fibra
+        unidireccional en la capa exterior visible (T3.5.7).
+\end{itemize}
+
+Todo esto se trata en el capítulo \ref{ch:materiales_compuestos}. Aquí solo hay
+que retener su coste: son probetas, consumibles, una prensa y semanas de
+calendario \emph{antes} de poder fabricar la pieza definitiva.
+
+% ---------------------------------------------------------------------
 \section{Peso, coste y horas de trabajo}
 \label{sec:tubular_vs_monocasco:02}
-\pendiente{Pendiente de redactar.}
+\index{masa del chasis}
 
+\subsection{Un orden de magnitud para cada opción}
+
+Los números exactos de cada equipo dependen de cada coche, y por eso la tabla de
+abajo no trae cifras absolutas, sino la forma en que cada tarea \emph{escala}.
+Lo que no se debe hacer es dejar esta tabla vacía: hay que rellenarla con las
+horas y los costes reales del coche anterior, y aunque salgan pocos datos, lo que
+salga vale más que una opinión.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+\textbf{Tarea} & \textbf{Tubular} & \textbf{Monocasco} \\
+\midrule
+Preparación del utillaje & Mesa y plantillas de posicionado & Plug o molde, hechos
+  o mecanizados, y desmoldeante \\
+Material & Tubo, que se compra a precio de catálogo & Tejido, núcleo, resina,
+  vacío, consumibles, a menudo con desperdicio importante \\
+Mano de obra principal & Corte y soldadura & Laminado capa a capa y vacío \\
+Curado & No hay & Ciclo de temperatura (horno, o autoclave si hay) \\
+Uniones & Soldadura & Pegado, insertos y remaches \\
+Control de calidad & Medir y comprobar soldaduras & Probetas, ultrasonidos o
+  inspección visual, pesar cada capa \\
+Si algo sale mal & Se corta y se vuelve a soldar & Se rehace la pieza entera \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Cómo estimar la masa}
+
+El \textbf{chasis tubular} se estima sumando la masa de cada tubo
+\begin{equation}
+  m_{\text{chasis}} \approx (1+f)\sum_i \mu_i\, L_i, \qquad
+  \mu_i = \rho\, A_i
+  \label{eq:masa_tubular}
+\end{equation}
+con $\mu_i$ la masa por metro del tubo (por ejemplo, $\SI{0.94}{\kilogram\per\meter}$
+para el de \SI{25.4}{\milli\meter} y \SI{1.6}{\milli\meter}, tabla
+\ref{tab:tubos_candidatos}), $L_i$ su longitud y $f$ un coeficiente que recoge
+placas de anclaje, casquillos, cordones, soportes y pintura. El valor de $f$ no se
+inventa: se \emph{calibra} con el coche anterior, dividiendo su masa real entre
+la suma de tubos de su CAD. Una vez calibrado, vale para el siguiente.
+
+La masa de un monocasco no se estima así, porque depende del laminado, de la
+superficie y de los insertos. Se estima por \textbf{superficie y gramaje},
+$m \approx \sum_k A_k\,(\sum_j \rho_j t_j)$ más los insertos, el adhesivo y los
+herrajes, y se compara con el cálculo del equipo de composites
+(capítulo \ref{ch:materiales_compuestos}).
+
+\begin{ojo}
+\textbf{Comparar masas de chasis desnudos que no son comparables.} La masa del
+chasis cambia mucho según lo que se cuente: soportes y pintura, el
+fondo plano, el mamparo cortafuegos, los insertos, el soporte del asiento. La
+comparación solo vale con la \emph{misma lista de lo que entra}, y la lista hay
+que escribirla. Una diferencia de tres kilogramos entre dos chasis puede ser
+solo una diferencia de contabilidad.
+\end{ojo}
+
+\subsection{Cómo estimar las horas}
+
+Las horas se estiman por tareas, sumando lo que costó de verdad la última vez, y
+no por intuición. Un método sencillo:
+
+\begin{enumerate}
+  \item Lista las tareas de la tabla anterior para cada opción.
+  \item Anota las horas \emph{reales} del coche anterior para cada una (si se
+        apuntaron; por eso se apuntan).
+  \item Multiplica por 1,5 el total si la tarea la hace gente con menos
+        experiencia que la última vez, y por 2 si es la primera vez que el
+        equipo la hace.
+  \item Compara el total con las horas-persona disponibles hasta el último día
+        de fabricación.
+\end{enumerate}
+
+Los factores de 1,5 y 2 no son una ley física: son lo que suele pasar y se ajustan
+con la experiencia del equipo. Lo que importa es que el cálculo \emph{exista}.
+
+% ---------------------------------------------------------------------
 \section{Capacidad real del equipo}
 \label{sec:tubular_vs_monocasco:03}
-\pendiente{Pendiente de redactar.}
+\index{capacidad del equipo}
 
+\subsection{Las preguntas que hay que contestar}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}Xl@{}}
+\toprule
+\textbf{Pregunta} & \textbf{Si la respuesta es no} \\
+\midrule
+¿Hay alguien en el equipo que haya laminado una pieza estructural antes, y que
+  esté todo el año? & Riesgo muy alto \\
+¿Se dispone de horno, o de acceso a un horno, con el ciclo que pide el
+  preimpregnado? & No se puede curar bien \\
+¿Hay vacío y consumibles de calidad, y presupuesto para repetir una pieza? &
+  Una sola oportunidad \\
+¿Hay un plan de ensayos de probetas, con prensa, y plazos? & No hay
+  documentación aceptable \\
+¿Hay un soldador con TIG o MIG decente, mesa plana y utillaje, para el tubular?
+  & Mismo problema, en el otro lado \\
+¿El calendario permite fabricar una pieza de prueba antes de la definitiva? &
+  Se aprende con la pieza buena \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{clave}
+La regla de decisión más útil es esta: \textbf{elige el proceso que hayáis hecho
+ya con buenos resultados, o el que podáis hacer antes con una pieza de prueba y
+con alguien que sepa}. No es ambición lo que falta en un primer monocasco, sino
+sitio para equivocarse. Incluso en la Fórmula 1 se encarga a menudo a empresas
+especializadas, y lo que hacen bien algunos equipos de Formula Student es el
+resultado de varias temporadas de práctica
+\parencite{seward_racecardesign_2014}.
+\end{clave}
+
+\subsection{Cuando la decisión no depende de la técnica}
+
+Hay factores que no salen en ninguna fila de una tabla de ingeniería, pero que
+deciden:
+
+\begin{itemize}
+  \item \textbf{Transmisión de conocimiento.} Un chasis tubular lo soldará
+        mañana un novato con un curso; un monocasco requiere pasar la
+        experiencia de una promoción a la siguiente. Si cada año cambia la mitad
+        del equipo, la decisión pesa más.
+  \item \textbf{Patrocinio.} Un taller de soldadura que regala tubo y horas de
+        corte puede ser más valioso que cualquier ahorro de masa.
+  \item \textbf{Plan a varias temporadas.} Hacer el primer monocasco con un
+        tubular de repuesto, o fabricar este año el utillaje que se amortiza el
+        próximo, es una decisión de estrategia, no de ingeniería.
+\end{itemize}
+
+% ---------------------------------------------------------------------
 \section{Matriz de decisión}
 \label{sec:tubular_vs_monocasco:04}
-\pendiente{Pendiente de redactar.}
+\index{matriz de decisión}
 
+\subsection{Cómo se construye}
+
+Una matriz de decisión ponderada obliga a escribir lo que normalmente se
+discute en voz alta:
+
+\begin{enumerate}
+  \item \textbf{Criterios}: los de la sección \ref{sec:tubular_vs_monocasco:01}
+        (o los que el equipo acuerde), cada uno medible.
+  \item \textbf{Pesos}: lo que importa cada uno, que suman \num{100}. Se fijan
+        \emph{antes} de puntuar las opciones, para que no se ajusten al resultado
+        que gusta.
+  \item \textbf{Puntuaciones}: de 1 a 5 para cada opción en cada criterio, con
+        una línea de justificación por nota.
+  \item \textbf{Total}: suma de peso por puntuación, dividida entre 100.
+  \item \textbf{Sensibilidad}: repetir con unos pesos razonablemente distintos.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{Ejemplo de matriz de decisión. Los pesos y las notas son
+\emph{ilustrativos} (no son los del equipo): sirven para ver el mecanismo. Las
+columnas son la puntuación de 1 a 5, y el último renglón, el total ponderado.}
+\label{tab:matriz_decision}
+\begin{tabularx}{\textwidth}{@{}Xrccc@{}}
+\toprule
+\textbf{Criterio} & \textbf{Peso} & \textbf{Tubular} & \textbf{Tubular con
+  paneles} & \textbf{Monocasco} \\
+\midrule
+Masa & 20 & 2 & 3 & 5 \\
+Rigidez torsional por masa & 15 & 3 & 4 & 5 \\
+Coste total & 15 & 5 & 4 & 2 \\
+Horas de trabajo & 15 & 5 & 4 & 2 \\
+Riesgo de fabricación & 15 & 5 & 4 & 2 \\
+Reparabilidad & 10 & 5 & 4 & 2 \\
+Ensayos y documentación & 10 & 5 & 4 & 2 \\
+\midrule
+\textbf{Total ponderado} & 100 & \textbf{4,10} & 3,80 & 3,05 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{La parte que importa: cambiar los pesos}
+
+Si cambias los pesos a los de un equipo con experiencia en materiales compuestos
+---masa 25, rigidez 20, coste 10, horas 10, riesgo 10, reparabilidad 10,
+documentación 15---, los totales pasan a \num{3.85}, \num{3.75} y \num{3.35}. El
+orden no cambia, pero el hueco entre el primero y el último baja de
+\num{1.05} a \num{0.50}.
+
+\begin{clave}
+Una matriz no sirve para decidir: sirve para \textbf{enseñar qué hay que creer
+para que la decisión cambie}. Si el orden se mantiene con pesos razonablemente
+distintos, la decisión es robusta. Si el hueco entre opciones es del orden de la
+incertidumbre de las notas (digamos, \num{0.5} puntos), es un empate, y entonces
+la decisión la toman las preguntas de la sección
+\ref{sec:tubular_vs_monocasco:03}, no la matriz.
+\end{clave}
+
+\begin{ojo}
+\begin{itemize}
+  \item Ajustar los pesos \emph{después} de ver el resultado hasta que salga la
+        opción que se quería.
+  \item Dar la misma nota a criterios correlacionados (coste y horas casi
+        siempre lo están) y contarlos dos veces.
+  \item Puntuar el chasis que se desearía fabricar, no el que se sabe fabricar.
+  \item Llevar la matriz al design event sin las notas justificadas: la primera
+        pregunta del juez será «¿por qué un 4?».
+\end{itemize}
+\end{ojo}
+
+% ---------------------------------------------------------------------
 \section{Soluciones híbridas}
 \label{sec:tubular_vs_monocasco:05}
-\pendiente{Pendiente de redactar.}
+\index{chasis híbrido}\index{piel trabajante}
+
+Entre los dos extremos hay soluciones intermedias que merecen una opción propia
+en la matriz. Las tres más habituales son:
+
+\begin{table}[htbp]
+\centering
+\caption{Soluciones híbridas habituales y lo que complican.}
+\label{tab:hibridos}
+\small
+\newcolumntype{R}{>{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.1cm}RR>{\raggedright\arraybackslash}p{3cm}@{}}
+\toprule
+\textbf{Solución} & \textbf{Qué se gana} & \textbf{Qué complica} & \textbf{Reglamento} \\
+\midrule
+Tubular con \textbf{piel trabajante}: paneles de aluminio, nido de abeja o
+  fibra pegados a los tubos & Sustituye diagonales y sube la rigidez sin
+  añadir tubos & El pegado exige preparación de superficie y control; el panel
+  se convierte en parte estructural & Si el panel cuenta como estructura:
+  equivalencia y ensayos (T3.5, T3.6) \\
+\textbf{Monocasco delantero} y subchasis tubular trasero & Cabina rígida y
+  ligera, y un trasero fácil de modificar para motor y transmisión & Dos piezas
+  y la unión entre ellas & Uniones atornilladas con 30 kN por punto (T3.16.1) \\
+\textbf{Tubular con suelo y paneles laterales} no estructurales & Mejor
+  aerodinámica y protección contra suciedad, sin cargar el SES & El panel no
+  puede contarse como rigidez & Ninguno si no cuenta; todos si cuenta \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{La piel trabajante}
+
+El mecanismo es el de la triangulación del capítulo \ref{ch:chasis_reglamento}.
+Un cuadrado de tubo sin diagonal es un mecanismo; con una diagonal es una
+estructura. \textcite{seward_racecardesign_2014} lo muestra con un ejemplo: un
+cuadrado de \SI{500}{\milli\meter} cargado con \SI{1}{\kilo\newton} en una esquina
+deforma \SI{7}{\milli\meter} sin diagonal, y \SI{0.024}{\milli\meter} con ella;
+si se sustituye la diagonal por una chapa de aluminio de \SI{1}{\milli\meter}
+pegada a los tubos, la deformación y la tensión máxima son del mismo orden que
+con diagonal. Una chapa pegada puede, por tanto, hacer de diagonal.
+
+Lo difícil es el pegado. Se necesita una unión estructural de calidad, con buena
+preparación de las superficies, condiciones de curado adecuadas y un adhesivo
+estructural, a menudo con remaches o tornillos autorroscantes como refuerzo
+\parencite{seward_racecardesign_2014}. Para el reglamento, los valores del
+adhesivo se reducen a la mitad (T3.2.8), y esa reducción entra en el cálculo.
+
+\begin{ojo}
+La piel trabajante \textbf{no se puede usar a medias}. Un panel pegado cuya
+rigidez ``se tiene en cuenta en el FEA'' pero no se declara en el SES es un
+panel que, en la revisión técnica, no existe como estructura, y un FEA con una
+rigidez que el coche no puede justificar es un modelo equivocado. Se declara o
+se descuenta: no hay término medio.
+\end{ojo}
 
 % ---------------------------------------------------------------------
 %  Cierre del capítulo: los cuatro recuadros son obligatorios.
 % ---------------------------------------------------------------------
 
-\begin{caso}
-\redactar{Qué hicimos nosotros: decisión tomada, datos de partida, resultado en pista y qué haríamos distinto.}
+\begin{caso}[Un tubular de acero E355 de 49,1 kg]
+Nuestro coche es un tubular espacial de acero E355. Con soportes y pintura, el
+chasis desnudo pesa \SI{49.1}{\kilogram}, que son el \SI{16.4}{\percent} de los
+\SI{300}{\kilogram} del coche sin piloto, y la rigidez torsional del modelo es de
+\SI{1273.8}{\newton\meter\per\degree}: unos \SI{26}{\newton\meter\per\degree\per\kilogram}.
+
+Esos tres números, \SI{49.1}{\kilogram}, \SI{16.4}{\percent} y
+\SI{26}{\newton\meter\per\degree\per\kilogram}, son la base contra la que
+cualquier propuesta de monocasco, de híbrido o de rediseño tiene que competir
+\emph{en la misma contabilidad}. No se trata de decir que el tubular es mejor,
+sino de que cualquier alternativa tiene que superar esos valores
+con las horas y las instalaciones que de verdad hay.
+
+\medskip
+\pendientedato[la lista de lo que entra en los 49,1 kg, las horas de
+fabricación del chasis y su coste, y la razón por la que se eligió tubular, para
+dejarla escrita antes de que la conozca solo quien estuvo]
 \end{caso}
 
 \begin{ojo}
 \begin{itemize}
-  \item \redactar{Error que repetimos cada temporada en este tema.}
+  \item Decidir por el aspecto de los renders y no por la capacidad real del
+        taller.
+  \item Comparar la masa de un chasis con la de otro contando cosas distintas.
+  \item Saltar de un tubular sin experiencia en composites a un monocasco
+        completo, sin ninguna pieza de prueba.
+  \item Dejar para el final las probetas del monocasco, que son lo que más
+        calendario consume.
+  \item No apuntar las horas de fabricación, de modo que el año siguiente no hay
+        con qué estimar.
+  \item Declarar o descontar la piel trabajante a medias.
 \end{itemize}
 \end{ojo}
 
 \begin{entregable}
-\redactar{Qué produce el lector al terminar: plantilla, hoja de cálculo, checklist o apartado del informe.}
+\begin{enumerate}
+  \item La \textbf{matriz de decisión} con pesos fijados antes de puntuar, cada
+        nota justificada en una línea, y la prueba de sensibilidad.
+  \item La \textbf{tabla de tareas con horas reales} del coche anterior y la
+        estimación para la opción elegida.
+  \item Un \textbf{acta de decisión} de una página: qué se eligió, qué se
+        descartó y qué tendría que ocurrir para cambiar de opinión.
+\end{enumerate}
 \end{entregable}
 
 \begin{juez}
 \begin{enumerate}
-  \item \redactar{Pregunta tipo del design event sobre este capítulo.}
+  \item ¿Por qué un tubular y no un monocasco (o al revés)?
+  \item ¿Cuántas horas costó fabricar el chasis y cuánto pesa en total?
+  \item ¿Qué os haría cambiar de opinión?
+  \item ¿Quién del equipo ha hecho antes este proceso?
+  \item ¿Cómo habéis comparado vuestro chasis con otras opciones? ¿En igualdad
+        de condiciones?
+  \item ¿Contáis alguna piel pegada como parte de la estructura? ¿Dónde está en el
+        SES?
 \end{enumerate}
 \end{juez}

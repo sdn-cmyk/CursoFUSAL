@@ -10,7 +10,7 @@
 
 Convenio de ejes: sistema SAE (\(x\) hacia delante, \(y\) hacia la derecha del
 piloto, \(z\) hacia abajo), salvo indicación expresa en el capítulo
-correspondiente. \pendiente{Confirma el convenio que usa el equipo y elimina esta nota.}
+correspondiente.
 
 \section*{Dinámica vehicular}
 
@@ -153,6 +153,29 @@ $\rdin$  & Radio dinámico del neumático  & \si{\milli\meter} \\
 \bottomrule
 \end{longtable}
 
+\section*{Chasis y estructuras}
+
+\begin{longtable}{@{}p{2.2cm}p{8.5cm}p{2.5cm}@{}}
+\toprule
+\textbf{Símbolo} & \textbf{Magnitud} & \textbf{Unidad} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Símbolo} & \textbf{Magnitud} & \textbf{Unidad} \\
+\midrule
+\endhead
+$\Kchas$   & Rigidez torsional del chasis                          & \si{\newton\meter\per\degree} \\
+$\Krollf$  & Rigidez a balanceo del eje delantero                  & \si{\newton\meter\per\degree} \\
+$\Krollr$  & Rigidez a balanceo del eje trasero                    & \si{\newton\meter\per\degree} \\
+$\etarep$  & Eficacia del reparto de balanceo (fracción que conserva el chasis) & --- \\
+$P_{cr}$   & Carga crítica de pandeo de Euler de un tubo           & \si{\newton} \\
+$\eta_s$   & Eficiencia de carrera del atenuador                   & --- \\
+$\sigma_c$ & Resistencia a aplastamiento del núcleo del atenuador  & \si{\mega\pascal} \\
+$E_x$      & Módulo en el plano de un laminado                     & \si{\giga\pascal} \\
+$T_g$      & Temperatura de transición vítrea de la resina         & \si{\celsius} \\
+\bottomrule
+\end{longtable}
+
 \section*{Acrónimos}
 
 \begin{longtable}{@{}p{2.6cm}p{10.5cm}@{}}
@@ -164,22 +187,33 @@ $\rdin$  & Radio dinámico del neumático  & \si{\milli\meter} \\
 \textbf{Acrónimo} & \textbf{Significado} \\
 \midrule
 \endhead
+AIP    & \textit{Anti-Intrusion Plate}, placa antiintrusión \\
 AMFE   & Análisis Modal de Fallos y Efectos (FMEA) \\
+ASES   & \textit{Accumulator Structural Equivalency Spreadsheet}, hoja de equivalencia del acumulador (eléctricos) \\
+BMS    & \textit{Battery Management System}, sistema de gestión de la batería \\
 BOM    & \textit{Bill of Materials}, lista de materiales \\
-CFD    & \textit{Computational Fluid Dynamics} \\
+CAN    & \textit{Controller Area Network}, bus de comunicaciones del coche \\
 CdG    & Centro de gravedad \\
+CFD    & \textit{Computational Fluid Dynamics} \\
 CoP    & \textit{Centre of Pressure}, centro de presiones \\
+DFA    & \textit{Design for Assembly} \\
 DFM    & \textit{Design for Manufacturing} \\
+ESF    & \textit{Electrical System Form}, formulario del sistema eléctrico \\
 FEA    & \textit{Finite Element Analysis} \\
 GGV    & Envolvente de aceleraciones frente a velocidad \\
+IA     & \textit{Impact Attenuator}, atenuador de impactos \\
 IAD    & \textit{Impact Attenuator Data}, informe del atenuador de impactos \\
 KPI    & \textit{Kingpin Inclination}, inclinación del eje de pivote \\
 LLTD   & \textit{Lateral Load Transfer Distribution} \\
 LMTD   & \textit{Log Mean Temperature Difference} \\
+MEF    & Método de los elementos finitos (equivale a FEA) \\
 MMM    & \textit{Milliken Moment Method} \\
 NTU    & \textit{Number of Transfer Units} \\
+SAE    & \textit{Society of Automotive Engineers}; da nombre al convenio de ejes \\
+SE3D   & \textit{Structural Equivalency 3D Model}, modelo 3D de equivalencia estructural \\
 SES    & \textit{Structural Equivalency Spreadsheet} \\
 TTC    & \textit{Tire Test Consortium} \\
+UD     & Fibra unidireccional \\
 YMD    & \textit{Yaw Moment Diagram} \\
 \bottomrule
 \end{longtable}

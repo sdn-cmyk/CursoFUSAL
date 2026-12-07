@@ -16,16 +16,13 @@
 % Texto guía dentro de los recuadros: qué hay que escribir ahí. Bórralo al redactar.
 \newcommand{\redactar}[1]{\textcolor{fusalGris}{\itshape #1}}
 
-% Hueco que solo se puede rellenar con datos nuestros, y que hoy no están.
-% Va en primera persona a propósito: es una nota para quien lo lea dentro de
-% unos meses, no un TODO de plantilla. Con argumento opcional se añade en una
-% línea qué es lo que falta.
-%   \otrodia
-%   \otrodia[Falta la rigidez a balanceo total, muelles y barras, en rueda.]
-\newcommand{\otrodia}[1][]{%
-  \redactar{No me da tiempo, o me faltan ganas ahora mismo. Espero que cuando
-  lo vuelvas a leer ya esté anotado.%
-  \if\relax\detokenize{#1}\relax\else\ #1\fi}}
+% Dato que solo puede aportar el equipo y que todavía no existe. Se marca así,
+% y no con prosa, para que se distinga del texto ya redactado y para poder
+% listar de una vez todo lo que queda por medir.
+%   \pendientedato[la rigidez a balanceo total, muelles y barras, en rueda]
+\newcommand{\pendientedato}[1][]{%
+  \redactar{Pendiente de anotar%
+  \if\relax\detokenize{#1}\relax.\else: #1.\fi}}
 
 % --- Dinámica vehicular ----------------------------------------------
 \newcommand{\Fz}{F_z}                       % carga vertical
@@ -100,3 +97,9 @@
 \newcommand{\itot}{i_{\mathrm{tot}}}        % relación total
 \newcommand{\Tmot}{T_{\mathrm{mot}}}
 \newcommand{\rdin}{r_{\mathrm{din}}}        % radio dinámico
+
+% --- Chasis y estructuras ---------------------------------------------
+\newcommand{\Kchas}{K_{\mathrm{ch}}}                   % rigidez torsional del chasis
+\newcommand{\Krollf}{K_{\phi,\mathrm{f}}}              % rigidez a balanceo, eje delantero
+\newcommand{\Krollr}{K_{\phi,\mathrm{r}}}              % rigidez a balanceo, eje trasero
+\newcommand{\etarep}{\eta_{K}}                         % eficacia del reparto de balanceo

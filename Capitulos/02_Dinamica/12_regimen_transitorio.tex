@@ -1,56 +1,320 @@
 % !TeX root = ../../main.tex
 % =====================================================================
 %  Comportamiento transitorio
-%  Responsable: 
-%  Última revisión: 
+%  Responsable:
+%  Última revisión:
 % =====================================================================
 \chapter{Comportamiento transitorio}
 \label{ch:regimen_transitorio}
 
 \begin{objetivos}
-  \item \redactar{Objetivo de aprendizaje 1 --- concreto y comprobable.}
-  \item \redactar{Objetivo 2.}
-  \item \redactar{Objetivo 3.}
+  \item Explicar qué añade el transitorio al régimen estacionario y por qué un
+        coche con el mismo $\Kus$ puede comportarse de forma muy distinta al
+        entrar en una curva.
+  \item Estimar el momento de inercia de guiñada y medirlo con un péndulo bifilar.
+  \item Calcular con el modelo bicicleta la frecuencia natural, el amortiguamiento
+        y el tiempo de respuesta en guiñada.
+  \item Identificar los retardos que no están en el modelo lineal (neumático,
+        dirección, suspensión) y su orden de magnitud.
+  \item Razonar el compromiso entre agilidad y estabilidad con números.
 \end{objetivos}
 
-\fichasesion{90 min}{\redactar{capítulos previos}}{\redactar{material}}
+\fichasesion{90 minutos}{Capítulos \ref{ch:neumatico} y
+\ref{ch:regimen_estacionario}}%
+{El script \texttt{Codigo/dinamica/transitorio.py} y, si se puede, dos
+cuerdas, una báscula y un cronómetro}
 
+El capítulo \ref{ch:regimen_estacionario} estudió el coche en una curva de radio
+constante, con todo estabilizado. Pero un autocross de Formula Student casi no
+tiene curvas así: es una sucesión de eslálones, horquillas y cambios de dirección
+en los que el coche nunca llega a asentarse. Lo que decide el tiempo ahí es
+\emph{cuánto tarda} el coche en responder al volante, y si lo hace con limpieza o
+con oscilaciones. Eso es el comportamiento transitorio.
+\textcite{milliken_rcvd_1995} desarrolla el tema en profundidad; aquí se toma lo
+mínimo para decidir.
+
+% ---------------------------------------------------------------------
 \section{Inercia de guiñada y su medida}
 \label{sec:regimen_transitorio:01}
-\pendiente{Pendiente de redactar.}
+\index{inercia de guiñada}\index{péndulo bifilar}
 
+\subsection{Qué es y de qué depende}
+
+El momento de inercia de guiñada $I_z$ es la resistencia del coche a empezar o
+dejar de girar sobre su eje vertical. Depende de la masa y, sobre todo, de lo
+lejos del centro de gravedad que esté: $I_z=\sum m_i r_i^2$. Una batería en el
+centro del coche apenas contribuye; un alerón delantero colgado por delante del
+morro contribuye muchísimo para lo poco que pesa.
+
+Se suele expresar con el \textbf{índice dinámico}
+
+\begin{equation}
+  k_d = \frac{I_z}{m\,a\,b}
+  \label{eq:indice_dinamico}
+\end{equation}
+
+donde $a$ y $b$ son las distancias del centro de gravedad a los ejes delantero y
+trasero. Con $k_d = 1$ el coche se comporta como dos masas concentradas sobre los
+ejes. Un monoplaza compacto queda algo por debajo de 1; uno con mucho
+voladizo, por encima. A falta de medida, $I_z \approx m\,a\,b$ es una estimación
+razonable: con los \SI{375}{\kilogram} del coche con piloto, el reparto
+\num{40}/\num{60} y la batalla de \SI{1530}{\milli\meter}, sale
+$I_z\approx\SI{211}{\kilogram\meter\squared}$.
+
+\subsection{Cómo se mide: el péndulo bifilar}
+
+El coche (o el chasis con sus masas principales) se cuelga de dos cables
+verticales de longitud $L_c$, separados una distancia $d$ y simétricos respecto
+del centro de gravedad. Se le da un pequeño giro alrededor del eje vertical y se
+cronometra el periodo $T$ de oscilación:
+
+\begin{equation}
+  I_z = \frac{m\,g\,d^2\,T^2}{16\,\pi^2\,L_c}
+  \label{eq:bifilar}
+\end{equation}
+
+\begin{itemize}
+  \item Se cronometran \num{10} o \num{20} oscilaciones y se divide: el error de
+        arranque y parada del cronómetro se reparte.
+  \item La amplitud tiene que ser pequeña (unos pocos grados) y el coche no debe
+        balancearse como un péndulo simple: si lo hace, se repite.
+  \item El resultado incluye la inercia de lo que cuelga con el coche (útiles,
+        cables). Se calcula aparte y se resta.
+\end{itemize}
+
+\begin{ojo}
+Medir $I_z$ sin piloto y usarlo con piloto. El piloto está cerca del centro de
+gravedad, así que su aportación es menor de lo que parece, pero no es cero: se
+añade con su masa y la distancia de su centro de gravedad al del coche
+(teorema de Steiner).
+\end{ojo}
+
+% ---------------------------------------------------------------------
 \section{Respuesta a escalón de volante}
 \label{sec:regimen_transitorio:02}
-\pendiente{Pendiente de redactar.}
+\index{escalón de volante}\index{modelo bicicleta}
 
+\subsection{El modelo bicicleta}
+
+El modelo más sencillo que tiene transitorio es el \textbf{modelo bicicleta}:
+las dos ruedas de cada eje se juntan en una, la velocidad $V$ es constante, y las
+incógnitas son el ángulo de deriva del coche $\beta$ y la velocidad de guiñada
+$r$. Con neumáticos lineales de rigidez de eje $C_f$ y $C_r$ y ángulo de rueda
+$\delta$:
+
+\begin{align}
+  m\,V\,(\dot\beta + r) &= C_f\Big(\delta-\beta-\frac{a\,r}{V}\Big)
+                          + C_r\Big(-\beta+\frac{b\,r}{V}\Big) \notag\\
+  I_z\,\dot r &= a\,C_f\Big(\delta-\beta-\frac{a\,r}{V}\Big)
+                 - b\,C_r\Big(-\beta+\frac{b\,r}{V}\Big)
+  \label{eq:bicicleta}
+\end{align}
+
+Es un sistema lineal de segundo orden, y como tal tiene una frecuencia natural
+$\omega_n$ y un amortiguamiento $\zeta$ que dependen de la velocidad. El script
+\texttt{transitorio.py} lo resuelve con la masa, el reparto y la batalla del
+coche, la rigidez de deriva de las curvas sintéticas del capítulo
+\ref{ch:neumatico} interpolada a la carga de cada rueda, y la $I_z$ estimada:
+
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$V$ (\si{\kilo\meter\per\hour}) & $\omega_n$ (\si{\hertz}) & $\zeta$ &
+  $r/\delta$ (\si{\per\second}) & $t_{63}$ (\si{\milli\second}) \\
+\midrule
+30 & 8,4 & 1,01 & 5,5 & 18 \\
+60 & 4,2 & 1,02 & 11,3 & 38 \\
+90 & 2,7 & 1,05 & 17,9 & 62 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+donde $t_{63}$ es el tiempo que tarda la guiñada en llegar al
+\SI{63}{\percent} de su valor final tras un escalón de volante.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[cursoplot, height=5.6cm, width=0.80\linewidth,
+  xlabel={tiempo (\si{\second})}, ylabel={$r/r_{\text{estac.}}$},
+  xmin=0, xmax=0.4, ymin=0, ymax=1.1,
+  legend style={at={(0.97,0.05)},anchor=south east}]
+\addplot[curvaA] table[x=t,y=r30] {Codigo/dinamica/transitorio_escalon.dat};
+  \addlegendentry{\SI{30}{\kilo\meter\per\hour}}
+\addplot[curvaB] table[x=t,y=r60] {Codigo/dinamica/transitorio_escalon.dat};
+  \addlegendentry{\SI{60}{\kilo\meter\per\hour}}
+\addplot[curvaC] table[x=t,y=r90] {Codigo/dinamica/transitorio_escalon.dat};
+  \addlegendentry{\SI{90}{\kilo\meter\per\hour}}
+\draw[cursomarca] (axis cs:0,0.632) -- (axis cs:0.4,0.632);
+\node[cursonota,anchor=south east] at (axis cs:0.39,0.64) {\scriptsize \SI{63}{\percent}};
+\end{axis}
+\end{tikzpicture}
+\caption[Respuesta de guiñada a un escalón de volante]{Velocidad de guiñada,
+normalizada con su valor estacionario, tras un escalón de volante, según el
+modelo bicicleta lineal. Cuanto más rápido va el coche, más tarda en responder.
+Datos de \texttt{Codigo/dinamica/transitorio.py}, con neumático sintético e
+$I_z$ estimada.}
+\label{fig:transitorio:escalon}
+\end{figure}
+
+\subsection{Lo que dicen y lo que no dicen estos números}
+
+Dos lecturas, una fiable y otra no. La fiable: la respuesta se hace \textbf{más
+lenta al aumentar la velocidad}, aproximadamente en proporción a ella, y la
+ganancia $r/\delta$ crece: a más velocidad, menos volante para la misma guiñada.
+La no fiable: los valores absolutos. Un tiempo de respuesta de
+\SI{38}{\milli\second} a \SI{60}{\kilo\meter\per\hour} es el del modelo sin
+retardos; el coche real tarda bastante más por lo que cuenta el apartado
+siguiente.
+
+Con estos neumáticos sintéticos y el reparto \num{40}/\num{60}, el modelo da un
+$\Kus$ ligeramente negativo (\SI{-0,12}{\degree\per\gacc}): sobrevirador en la zona
+lineal. La velocidad crítica por encima de la cual el coche sería inestable sale
+de unos \SI{300}{\kilo\meter\per\hour}, muy lejos de cualquier evento, de modo
+que no es un problema de estabilidad; sí es una pista de por qué el reparto de
+transferencias y la caída del capítulo \ref{ch:regimen_estacionario} tienen que
+llevar el coche hacia el subviraje.
+
+% ---------------------------------------------------------------------
 \section{Retardos y amortiguamiento}
 \label{sec:regimen_transitorio:03}
-\pendiente{Pendiente de redactar.}
+\index{longitud de relajación}
 
+El modelo lineal supone que el neumático genera su fuerza en el mismo instante en
+que aparece el ángulo de deriva. No es así, y en un coche ligero los retardos que
+el modelo ignora son del mismo orden que los que calcula.
+
+\begin{description}[leftmargin=0pt,labelsep=0pt,style=nextline]
+  \item[Longitud de relajación del neumático] La carcasa tiene que deformarse
+    antes de dar fuerza: el neumático necesita recorrer una distancia
+    $\sigma$ ---del orden de la mitad de la huella a la longitud de la huella---
+    para llegar al \SI{63}{\percent} de su fuerza. El retardo es
+    $\tau=\sigma/V$, de unas decenas de milisegundos a baja velocidad
+    \parencite{pacejka_tirevehicle_2012}.
+  \item[Elasticidad de la dirección] Holguras y rigidez finita de columna,
+    cremallera, bieletas y anclajes: el piloto gira el volante y una parte del
+    giro se pierde en deformar el sistema (capítulo \ref{ch:direccion}).
+  \item[Balanceo] Al entrar en la curva la carrocería balancea, y mientras lo
+    hace la transferencia de carga todavía no se ha establecido. La velocidad
+    del balanceo la fijan los amortiguadores (capítulo
+    \ref{ch:muelles_amortiguadores}): por eso el ajuste de rebote y compresión
+    a baja velocidad cambia la entrada en curva sin cambiar el comportamiento
+    estacionario.
+  \item[Piloto] Sus tiempos de reacción, de \SI{0,1}{} a \SI{0,3}{\second},
+    son mayores que todos los anteriores. Un coche cuya respuesta es mucho más
+    rápida que el piloto no se percibe como más ágil.
+\end{description}
+
+\begin{clave}
+El amortiguamiento de la guiñada no lo pone un amortiguador: lo ponen los
+neumáticos, a través de los términos en $r/V$ de la ecuación
+\eqref{eq:bicicleta}. Por eso baja con la velocidad, y por eso un coche nervioso
+a alta velocidad se corrige con rigidez de deriva atrás (presión, caída,
+reparto de transferencias), no con los amortiguadores.
+\end{clave}
+
+% ---------------------------------------------------------------------
 \section{Agilidad frente a estabilidad}
 \label{sec:regimen_transitorio:04}
-\pendiente{Pendiente de redactar.}
+\index{agilidad}\index{estabilidad}
+
+\subsection{Las palancas}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+\textbf{Palanca} & \textbf{Más ágil} & \textbf{Precio} \\
+\midrule
+$I_z$ menor & Masas concentradas cerca del centro de gravedad & Packaging \\
+Reparto hacia atrás & Menos inercia en el eje que guía & Tendencia sobreviradora \\
+Rigidez de deriva delantera & Respuesta más rápida al volante & Subviraje en el límite si se pasa \\
+Dirección más directa & Menos volante para la misma guiñada & Coche nervioso, más esfuerzo \\
+Batalla más corta & Menos inercia, giro más cerrado & Menos estabilidad y menos espacio \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+La figura \ref{fig:transitorio:iz} muestra la palanca más directa: el tiempo de
+respuesta crece casi linealmente con $I_z$. Un \SI{20}{\percent} menos de inercia
+da un \SI{20}{\percent} menos de tiempo de respuesta, y se consigue sobre todo no
+colgando masas en los extremos del coche: alerones ligeros, radiadores y
+baterías hacia el centro.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[cursoplot, height=5.2cm, width=0.72\linewidth,
+  xlabel={$I_z$ (\si{\kilogram\meter\squared})},
+  ylabel={$t_{63}$ a \SI{60}{\kilo\meter\per\hour} (\si{\milli\second})},
+  xmin=120, xmax=300, ymin=20, ymax=60]
+\addplot[curvaA,mark=*,mark size=1.2pt] table[x=iz,y=t63] {Codigo/dinamica/transitorio_iz.dat};
+\end{axis}
+\end{tikzpicture}
+\caption[Tiempo de respuesta frente a inercia de guiñada]{Tiempo de respuesta de
+la guiñada frente al momento de inercia, a \SI{60}{\kilo\meter\per\hour}.}
+\label{fig:transitorio:iz}
+\end{figure}
+
+\subsection{Cómo se mide en pista}
+
+Las tres maniobras clásicas, de menos a más instrumentación:
+
+\begin{enumerate}
+  \item \textbf{Eslalon cronometrado} con conos a separación fija: integra todo y
+        se mide con un cronómetro. Sirve para comparar configuraciones con el
+        método A--B--A del capítulo \ref{ch:ensayo_adquisicion_datos}.
+  \item \textbf{Escalón de volante}: a velocidad constante se gira el volante de
+        golpe a un ángulo fijo. Hace falta medir volante y guiñada (IMU).
+  \item \textbf{Barrido sinusoidal} de volante a frecuencia creciente: da la
+        función de transferencia completa, pero exige un piloto muy
+        constante.
+\end{enumerate}
 
 % ---------------------------------------------------------------------
 %  Cierre del capítulo: los cuatro recuadros son obligatorios.
 % ---------------------------------------------------------------------
 
-\begin{caso}
-\redactar{Qué hicimos nosotros: decisión tomada, datos de partida, resultado en pista y qué haríamos distinto.}
+\begin{caso}[sin medir todavía]
+No hay ni $I_z$ medida ni ensayo transitorio. El modelo de este capítulo usa el
+reparto y la batalla reales del coche \parencite{fusal_calcs_2026}, la inercia
+estimada como $m\,a\,b$ y un neumático sintético, así que solo sirve para ordenar
+tendencias. Lo que sí dice con claridad es que, con un reparto
+\num{40}/\num{60}, el coche tiende al sobreviraje en la zona lineal si nada lo
+corrige, y que cada masa que se cuelga lejos del centro se paga en respuesta.
+
+\medskip
+\pendientedato[la $I_z$ medida con el péndulo bifilar, la rigidez de deriva real
+del neumático y un ensayo de escalón de volante o, como mínimo, un eslalon
+cronometrado con dos configuraciones]
 \end{caso}
 
 \begin{ojo}
 \begin{itemize}
-  \item \redactar{Error que repetimos cada temporada en este tema.}
+  \item Creer que un $\Kus$ bueno garantiza un coche agradable en el autocross.
+  \item Ajustar el transitorio con los muelles y el estacionario con los
+        amortiguadores: es al revés.
+  \item Colgar peso en los extremos del coche sin contar su efecto en $I_z$.
+  \item Comparar tiempos de respuesta del modelo con los del coche sin añadir los
+        retardos del neumático y de la dirección.
 \end{itemize}
 \end{ojo}
 
 \begin{entregable}
-\redactar{Qué produce el lector al terminar: plantilla, hoja de cálculo, checklist o apartado del informe.}
+\begin{enumerate}
+  \item La $I_z$ del coche: estimada al principio y medida con el péndulo cuando
+        exista el chasis.
+  \item La tabla de $\omega_n$, $\zeta$ y $t_{63}$ a tres velocidades con los
+        datos propios.
+  \item Un ensayo de eslalon A--B--A que compare dos ajustes de amortiguación.
+\end{enumerate}
 \end{entregable}
 
 \begin{juez}
 \begin{enumerate}
-  \item \redactar{Pregunta tipo del design event sobre este capítulo.}
+  \item ¿Cuál es el momento de inercia de guiñada del coche? ¿Cómo lo sabéis?
+  \item ¿Cómo responde el coche a un golpe de volante? ¿Lo habéis medido?
+  \item ¿Por qué el coche es más nervioso a alta velocidad?
+  \item ¿Qué habéis hecho para mejorar la entrada en curva?
+  \item ¿Qué papel tienen los amortiguadores en el transitorio?
 \end{enumerate}
 \end{juez}

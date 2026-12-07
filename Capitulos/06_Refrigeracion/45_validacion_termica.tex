@@ -1,60 +1,239 @@
 % !TeX root = ../../main.tex
 % =====================================================================
 %  Validación térmica
-%  Responsable: 
-%  Última revisión: 
+%  Responsable:
+%  Última revisión:
 % =====================================================================
 \chapter{Validación térmica}
 \label{ch:validacion_termica}
 
 \begin{objetivos}
-  \item \redactar{Objetivo de aprendizaje 1 --- concreto y comprobable.}
-  \item \redactar{Objetivo 2.}
-  \item \redactar{Objetivo 3.}
+  \item Instrumentar el sistema de refrigeración con lo mínimo para obtener el
+        $\UA$ real y el balance de energía.
+  \item Planificar un ensayo estacionario y uno de endurance.
+  \item Correlacionar el modelo con las medidas y corregirlo sin hacer trampas.
 \end{objetivos}
 
-\fichasesion{90 min}{\redactar{capítulos previos}}{\redactar{material}}
+\fichasesion{120 minutos}{Capítulos \ref{ch:ensayo_adquisicion_datos} y
+\ref{ch:balance_termico} a \ref{ch:lado_liquido}}%
+{Sensores de temperatura y caudal, el sistema de adquisición y el modelo del
+equipo}
 
+Hasta que el coche ruede, todo lo de esta parte es predicción. Este capítulo
+define cómo comprobarla. Sigue el método general del capítulo
+\ref{ch:ensayo_adquisicion_datos}: hipótesis, plan, medida y correlación.
+
+% ---------------------------------------------------------------------
 \section{Instrumentación y colocación de sensores}
 \label{sec:validacion_termica:01}
-\pendiente{Pendiente de redactar.}
+\index{instrumentación térmica}
 
+Para cerrar el balance de un radiador hacen falta cuatro medidas por circuito:
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Medida} & \textbf{Dónde} & \textbf{Para qué} \\
+\midrule
+$T_{w,\text{ent}}$ & Manguera, justo antes del radiador & Calor y LMTD \\
+$T_{w,\text{sal}}$ & Manguera, justo después del radiador & Calor y LMTD \\
+$\dot V_w$ & Caudalímetro en la rama fría & Calor: $\Qdot = \rho\,\dot V_w c_p\,\Delta T_w$ \\
+$T_{a,\text{ent}}$ & Delante de la cara del radiador, a la sombra & Salto agua--aire \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Y, si se puede, la temperatura del aire a la salida (para el balance del lado del
+aire), la temperatura de entrada a cada componente (es el criterio de la
+controladora) y las temperaturas internas que den el motor y la controladora por
+CAN. Las de devanado y de semiconductor son las que limitan de verdad.
+
+Detalles que estropean la medida si se descuidan:
+
+\begin{itemize}
+  \item El salto de temperatura del agua en el radiador es pequeño (unos pocos
+        grados con caudales de \SI{20}{} a \SI{25}{\liter\per\minute}). Un error de
+        \SI{0,5}{\kelvin} en cada sensor es un error grande en el calor. Hay que
+        \textbf{calibrar los dos sensores juntos}, en el mismo baño, y usar la
+        diferencia.
+  \item El sensor tiene que estar \textbf{en contacto con el fluido}, no pegado por
+        fuera de la manguera.
+  \item El sensor de aire de entrada \textbf{no} puede ver la salida del radiador
+        ni el sol.
+\end{itemize}
+
+\pendientedato[sensores y caudalímetros disponibles en el equipo y canales libres
+en el sistema de adquisición]
+
+% ---------------------------------------------------------------------
 \section{Ensayo estacionario}
 \label{sec:validacion_termica:02}
-\pendiente{Pendiente de redactar.}
+\index{ensayo estacionario térmico}
 
+El ensayo estacionario da el $\UA$ del radiador montado, sin la incertidumbre del
+ciclo. Se mantiene una carga térmica constante hasta que todas las temperaturas se
+estabilizan (varias constantes de tiempo: en el circuito del motor, unos
+\SI{240}{\second} cada una) y se despeja:
+
+\begin{equation}
+  \Qdot = \rho\,\dot V_w\,c_p\,(T_{w,\text{ent}} - T_{w,\text{sal}}), \qquad
+  \UA_{\text{medido}} = \frac{\Qdot}{F\,\LMTD}
+  \label{eq:ua_medido}
+\end{equation}
+
+Opciones para la carga constante, de más a menos controlada:
+
+\begin{enumerate}
+  \item El circuito en banco con un calentador eléctrico de potencia conocida en
+        lugar del motor. Permite barrer caudal de agua, tensión de ventilador y
+        temperatura de entrada.
+  \item El coche parado con el motor frenado contra un banco de rodillos.
+  \item El coche en pista a velocidad constante en una recta larga.
+\end{enumerate}
+
+Con el coche parado y el ventilador solo se valida, además, el punto de operación
+del aire sin presión dinámica (capítulo \ref{ch:lado_aire}).
+
+% ---------------------------------------------------------------------
 \section{Ensayo de endurance}
 \label{sec:validacion_termica:03}
-\pendiente{Pendiente de redactar.}
+\index{ensayo de endurance}
 
+El ensayo de endurance comprueba lo que de verdad importa: que el coche termina
+\SI{22}{\kilo\meter} sin que ninguna temperatura llegue a su límite. Se rueda una
+tanda de duración y ritmo parecidos a los de la prueba, con cambio de piloto
+incluido (la parada sin ventilador es un caso crítico), y se registra todo.
+
+Lo que hay que mirar en los datos:
+
+\begin{itemize}
+  \item la \textbf{temperatura máxima} de cada circuito y si se ha estabilizado o
+        sigue subiendo al final;
+  \item la \textbf{temperatura media} de cada vuelta frente al modelo;
+  \item el \textbf{rizado} dentro de cada vuelta, que dice si la masa térmica del
+        modelo es correcta;
+  \item el \textbf{derrateo} de motor o controladora: si alguno ha recortado
+        potencia por temperatura, el ensayo ha fallado aunque el coche haya
+        terminado.
+\end{itemize}
+
+% ---------------------------------------------------------------------
 \section{Correlación modelo-realidad}
 \label{sec:validacion_termica:04}
-\pendiente{Pendiente de redactar.}
+\index{correlación}
 
+El equipo tiene dos modelos del mismo sistema: el de régimen y ciclo
+(\texttt{Modelo\_v2}) y uno transitorio en Simulink con tres nodos (metal, agua
+caliente y agua fría) que usa las tablas del primero
+\parencite{fusal_modelo_refrigeracion}. Antes de comparar con el coche, se
+comprobó que concuerdan entre sí:
+
+\begin{itemize}
+  \item La conductancia tabulada frente a la resuelta exactamente: error máximo
+        \SI{1,1}{\percent} (criterio $<\SI{3}{\percent}$).
+  \item El régimen permanente con el ciclo congelado en su media frente a la raíz
+        analítica $\Qdot_{\text{rad}}(T)=\Qdot_{\text{gen}}$: error
+        \SI{-0,005}{\kelvin} (criterio $<\SI{0,3}{\kelvin}$).
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\linewidth]{refrigeracion/refri_validacion_simulink.png}
+\caption[Validación del modelo Simulink]{Comparación entre el modelo transitorio
+de Simulink y el modelo de ciclo en el endurance completo
+\parencite{fusal_modelo_refrigeracion}.}
+\label{fig:refri_validacion_simulink}
+\end{figure}
+
+Los transitorios no coinciden, y las dos causas están identificadas: el modelo de
+ciclo concentra toda la masa térmica en el agua y amortigua de más el rizado de
+cada vuelta, y su vector de tiempo no suma la parada de cambio de piloto (el
+endurance dura \SI{1393}{\second} en lugar de \SI{1573}{}). Es un buen ejemplo de
+por qué se comparan modelos entre sí antes de compararlos con la realidad.
+
+Con datos de pista, la correlación se hace en este orden:
+
+\begin{enumerate}
+  \item \textbf{$\UA$ del ensayo estacionario} frente al del modelo en las mismas
+        condiciones. Si difieren, el problema está en el radiador o en el aire.
+  \item \textbf{Calor generado} en endurance (balance de energía del agua) frente
+        a los mapas de pérdidas. Si difieren, el problema está en la carga.
+  \item \textbf{Temperaturas en el tiempo} solo después de los dos anteriores.
+\end{enumerate}
+
+% ---------------------------------------------------------------------
 \section{Corrección del modelo}
 \label{sec:validacion_termica:05}
-\pendiente{Pendiente de redactar.}
+\index{corrección del modelo}
+
+Si el modelo no coincide con la medida, se corrige \textbf{el parámetro que está
+peor medido}, uno cada vez y con justificación física. No se ajusta un factor
+global hasta que cuadre. En este modelo, los candidatos por orden de
+incertidumbre son:
+
+\begin{enumerate}
+  \item las \textbf{pérdidas de la controladora DTI}, que solo están acotadas
+        entre \SI{480}{} y \SI{1136}{\watt} de media porque no hay un mapa medido
+        como el de la W90 (figura~\ref{fig:refri_inversores});
+  \item el \textbf{caudal de aire}, por las fugas y el reparto en la cara;
+  \item la \textbf{conductancia de la camisa del motor} al agua
+        (\SI{800}{\watt\per\kelvin} supuestos), que solo afecta a la temperatura
+        del metal;
+  \item la masa térmica del núcleo, que hoy no se cuenta.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\linewidth]{refrigeracion/refri_inversores.png}
+\caption[Comparación de controladoras]{Calor al refrigerante y temperatura en
+endurance con la W90 y con la DTI, con las dos cotas de pérdidas de la DTI
+\parencite{fusal_modelo_refrigeracion}.}
+\label{fig:refri_inversores}
+\end{figure}
+
+Cada corrección se apunta con su fecha, el dato que la justifica y la diferencia
+que elimina, y se vuelve a pasar el test de regresión del modelo.
 
 % ---------------------------------------------------------------------
 %  Cierre del capítulo: los cuatro recuadros son obligatorios.
 % ---------------------------------------------------------------------
 
-\begin{caso}
-\redactar{Qué hicimos nosotros: decisión tomada, datos de partida, resultado en pista y qué haríamos distinto.}
+\begin{caso}[un modelo validado contra sí mismo]
+A fecha de redacción, el modelo de refrigeración está verificado: tiene test de
+regresión, dos implementaciones que concuerdan entre sí y una documentación con
+todas las hipótesis. Pero no está validado contra el coche. Los números de los
+capítulos \ref{ch:balance_termico} a \ref{ch:lado_liquido} son predicciones
+hasta que se haga el ensayo estacionario y el de endurance de este capítulo.
+
+\medskip
+\pendientedato[resultados del primer ensayo térmico: $\UA$ medido, temperaturas
+máximas en endurance y diferencia frente al modelo]
 \end{caso}
 
 \begin{ojo}
 \begin{itemize}
-  \item \redactar{Error que repetimos cada temporada en este tema.}
+  \item Medir el salto de temperatura del agua con dos sensores sin calibrar
+        juntos.
+  \item Pegar termopares por fuera de la manguera.
+  \item Ajustar un factor global hasta que la curva cuadre.
+  \item Dar el ensayo por bueno porque el coche terminó, sin mirar si hubo
+        derrateo.
 \end{itemize}
 \end{ojo}
 
 \begin{entregable}
-\redactar{Qué produce el lector al terminar: plantilla, hoja de cálculo, checklist o apartado del informe.}
+\begin{enumerate}
+  \item El plan de instrumentación térmica con sensores, posiciones y canales.
+  \item El procedimiento del ensayo estacionario y del de endurance.
+  \item El informe de correlación con el $\UA$ medido y las correcciones hechas.
+\end{enumerate}
 \end{entregable}
 
 \begin{juez}
 \begin{enumerate}
-  \item \redactar{Pregunta tipo del design event sobre este capítulo.}
+  \item ¿Habéis validado el modelo de refrigeración? ¿Cómo?
+  \item ¿Cuál es la incertidumbre de vuestro calor medido?
+  \item ¿Qué temperatura máxima visteis en el ensayo de endurance?
+  \item ¿Qué parte del modelo os da menos confianza?
 \end{enumerate}
 \end{juez}

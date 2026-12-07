@@ -1,56 +1,170 @@
 % !TeX root = ../../main.tex
 % =====================================================================
 %  Palieres y juntas homocinéticas
-%  Responsable: 
-%  Última revisión: 
+%  Responsable:
+%  Última revisión:
 % =====================================================================
 \chapter{Palieres y juntas homocinéticas}
 \label{ch:palieres_juntas}
 
 \begin{objetivos}
-  \item \redactar{Objetivo de aprendizaje 1 --- concreto y comprobable.}
-  \item \redactar{Objetivo 2.}
-  \item \redactar{Objetivo 3.}
+  \item Determinar el par de diseño de un palier a partir del motor y del agarre.
+  \item Dimensionar un palier tubular a torsión estática y a fatiga.
+  \item Elegir juntas por ángulo de trabajo y desplazamiento axial.
+  \item Montar y proteger palieres y juntas.
 \end{objetivos}
 
-\fichasesion{90 min}{\redactar{capítulos previos}}{\redactar{material}}
+\fichasesion{90 minutos}{Capítulos \ref{ch:mecanica_aplicada} y
+\ref{ch:diferencial}}%
+{La hoja de cálculo del equipo y el CAD de la suspensión trasera}
 
+% ---------------------------------------------------------------------
 \section{Par transmisible y dimensionado}
 \label{sec:palieres_juntas:01}
-\pendiente{Pendiente de redactar.}
+\index{palier}
 
+El par de diseño de un palier no es único. Hay tres candidatos y manda el menor
+de los que se pueden dar a la vez:
+
+\begin{enumerate}
+  \item \textbf{El par del motor en el eje}, $T_m\,i$. Con diferencial abierto,
+        cada palier recibe la mitad; con autoblocante o bloqueado, uno solo
+        puede llevarlo casi entero si la otra rueda está descargada.
+  \item \textbf{El agarre de una rueda}, $F_{x,\text{rueda}}\,r$. Ninguna rueda
+        puede devolver más par del que admite su neumático.
+  \item \textbf{Los picos dinámicos}: el golpe de par al pasar de soltar a
+        acelerar con holgura en la transmisión, la rueda que patina y vuelve a
+        agarrar, o un pico de regeneración. Se cubren con un factor de servicio.
+\end{enumerate}
+
+Para un tubo de diámetros $D$ y $d$:
+
+\begin{equation}
+  \tau = \frac{T}{W_t}, \qquad W_t = \frac{\pi\,(D^4-d^4)}{16\,D}, \qquad
+  n = \frac{0,577\,S_y}{\tau}
+  \label{eq:palier}
+\end{equation}
+
+El cálculo de la hoja del equipo, con un tubo de acero de
+\SI{30}{} $\times$ \SI{2}{\milli\meter} y $S_y=\SI{750}{\mega\pascal}$, y sus
+variantes con el script \texttt{traccion.py} (anexo \ref{ch:codigo}):
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Hipótesis de par} & $T$ [\si{\newton\meter}] & $\tau$ [\si{\mega\pascal}] & $n$ \\
+\midrule
+Todo el par del eje en un palier (hoja) & 536 & 232 & \num{1,87} \\
+Agarre de una rueda, $\mu=\num{1,4}$ con transferencia & 509 & 220 & \num{1,96} \\
+Mitad del par del eje (diferencial abierto) & 268 & 116 & \num{3,73} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+La hipótesis de la hoja es conservadora para un diferencial abierto y razonable
+para un autoblocante. Lo que falta es la comprobación a fatiga y el factor de
+servicio por picos.
+
+% ---------------------------------------------------------------------
 \section{Ángulos de trabajo y desplazamiento axial}
 \label{sec:palieres_juntas:02}
-\pendiente{Pendiente de redactar.}
+\index{junta homocinética}\index{trípode}
 
+El palier une el diferencial (en el chasis) con el buje (en la mangueta, que se
+mueve con la suspensión). Al moverse la rueda cambian el ángulo y la longitud del
+palier. Las juntas resuelven las dos cosas:
+
+\begin{itemize}
+  \item \textbf{Junta de bolas (Rzeppa)}: homocinética hasta ángulos grandes, sin
+        desplazamiento axial. Va en el lado de rueda.
+  \item \textbf{Trípode}: homocinética a ángulos moderados y con desplazamiento
+        axial (deslizante). Va en el lado del diferencial y absorbe el cambio de
+        longitud.
+\end{itemize}
+
+El ángulo máximo y el recorrido axial salen de la cinemática de la suspensión
+trasera (capítulo \ref{ch:cinematica_suspension}): se barren bache y rebote
+completos y se miden ángulo y longitud del palier en cada posición. El ángulo de
+trabajo en el punto de diseño debe ser pequeño, porque es donde el coche pasa la
+mayor parte del tiempo.
+
+% ---------------------------------------------------------------------
 \section{Fatiga y concentración de tensiones}
 \label{sec:palieres_juntas:03}
-\pendiente{Pendiente de redactar.}
+\index{fatiga!palier}
 
+El palier trabaja a torsión alternante y con picos. Los puntos débiles no están
+en el tubo liso sino en las transiciones: estrías, soldaduras de las puntas,
+cambios de sección y gargantas de circlip. Ahí el factor de concentración de
+tensiones puede ser de 2 a 3. La comprobación a fatiga sigue el método general
+del capítulo \ref{ch:mecanica_aplicada}, con el espectro de par del ciclo de
+endurance \parencite{budynas_shigley_2020}.
+
+Si el palier es de tubo con puntas soldadas, la soldadura es la zona crítica y el
+tratamiento térmico posterior (o su ausencia) cambia la resistencia del material
+de base (capítulo \ref{ch:fabricacion_ii}).
+
+\pendientedato[geometría de las puntas del palier, tipo de unión al tubo y
+cálculo a fatiga con el espectro de par del ciclo de endurance]
+
+% ---------------------------------------------------------------------
 \section{Montaje y protección}
 \label{sec:palieres_juntas:04}
-\pendiente{Pendiente de redactar.}
+\index{palier!montaje}
+
+\begin{itemize}
+  \item Fuelles en buen estado y bien sujetos: una junta sin grasa dura una
+        tanda.
+  \item Comprobar en el coche montado, con la suspensión en sus topes, que el
+        trípode no se sale ni hace tope.
+  \item Frenar las fijaciones axiales y marcar los tornillos (capítulo
+        \ref{ch:dfm_dfa}).
+  \item Resguardos donde el reglamento los pida (capítulo
+        \ref{ch:soportes_seguridad}).
+\end{itemize}
 
 % ---------------------------------------------------------------------
 %  Cierre del capítulo: los cuatro recuadros son obligatorios.
 % ---------------------------------------------------------------------
 
-\begin{caso}
-\redactar{Qué hicimos nosotros: decisión tomada, datos de partida, resultado en pista y qué haríamos distinto.}
+\begin{caso}[tubo de 30 por 2]
+La hoja del equipo dimensiona los palieres con un tubo de acero de
+\SI{30}{\milli\meter} y \SI{2}{\milli\meter} de pared, \SI{400}{\milli\meter} de
+largo y $S_y=\SI{750}{\mega\pascal}$, con un coeficiente de seguridad a torsión
+de \num{1,87} con todo el par del eje en un palier \parencite{fusal_calcs_2026}.
+La hoja también calcula la sección, el módulo resistente y el momento polar,
+pero no la fatiga ni el ángulo de giro. El presupuesto de 2025, en cambio,
+contempla palieres comerciales de turismo (Mini R50 y BMW E46) y una junta
+cardan telescópica: hay que aclarar si el cálculo corresponde al palier que se
+monta.
+
+\medskip
+\pendientedato[material concreto del tubo, tipo de juntas, ángulo máximo y
+recorrido axial en la cinemática trasera]
 \end{caso}
 
 \begin{ojo}
 \begin{itemize}
-  \item \redactar{Error que repetimos cada temporada en este tema.}
+  \item Dimensionar el tubo y olvidar las puntas y las estrías.
+  \item Usar el par medio en lugar del pico con factor de servicio.
+  \item Comprobar el trípode solo con el coche en estático.
+  \item Rodar con un fuelle roto.
 \end{itemize}
 \end{ojo}
 
 \begin{entregable}
-\redactar{Qué produce el lector al terminar: plantilla, hoja de cálculo, checklist o apartado del informe.}
+\begin{enumerate}
+  \item El cálculo del palier con las tres hipótesis de par y la fatiga.
+  \item La tabla de ángulos y recorridos axiales de las juntas.
+  \item La ficha de montaje con pares de apriete y frenado.
+\end{enumerate}
 \end{entregable}
 
 \begin{juez}
 \begin{enumerate}
-  \item \redactar{Pregunta tipo del design event sobre este capítulo.}
+  \item ¿Con qué par habéis dimensionado los palieres y por qué ese?
+  \item ¿Dónde está el punto crítico del palier?
+  \item ¿Qué ángulo de trabajo máximo tienen las juntas?
+  \item ¿Habéis tenido algún fallo? ¿Qué hicisteis?
 \end{enumerate}
 \end{juez}

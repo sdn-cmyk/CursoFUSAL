@@ -1,60 +1,179 @@
 % !TeX root = ../../main.tex
 % =====================================================================
 %  El evento de costes
-%  Responsable: 
-%  Última revisión: 
+%  Responsable:
+%  Última revisión:
 % =====================================================================
 \chapter{El evento de costes}
 \label{ch:evento_costes}
 
 \begin{objetivos}
-  \item \redactar{Objetivo de aprendizaje 1 --- concreto y comprobable.}
-  \item \redactar{Objetivo 2.}
-  \item \redactar{Objetivo 3.}
+  \item Conocer la estructura del informe de costes y cómo se puntúa.
+  \item Construir la lista de materiales (BOM) y costear piezas con las tablas
+        oficiales.
+  \item Costear los procesos de fabricación de una pieza propia.
+  \item Preparar el \emph{Real Case Scenario} y evitar las penalizaciones
+        habituales.
 \end{objetivos}
 
-\fichasesion{90 min}{\redactar{capítulos previos}}{\redactar{material}}
+\fichasesion{90 minutos}{Capítulo \ref{ch:formula_student}}%
+{El reglamento de costes vigente, las tablas oficiales y el CAD del coche}
 
+La prueba de \emph{Cost and Manufacturing} vale 100 puntos
+(capítulo \ref{ch:formula_student}). No premia el coche barato: premia saber
+cuánto cuesta lo que se ha hecho, por qué, y cómo se fabricaría en serie. Para el
+grupo de mecánica es, sobre todo, un trabajo de documentación que se hace mucho
+mejor durante la temporada que la semana antes de la entrega.
+
+% ---------------------------------------------------------------------
 \section{Estructura del informe de costes}
 \label{sec:evento_costes:01}
-\pendiente{Pendiente de redactar.}
+\index{informe de costes}
 
+El informe se organiza por sistemas (chasis, suspensión, frenos, dirección,
+transmisión, sistema de tracción, electrónica, carrocería\ldots) y, dentro de
+cada uno, por conjuntos y piezas. Para cada pieza se declara el material, los
+procesos, la tornillería y, si es comprada, su precio. El total es el coste del
+coche según las reglas de la competición, que no coincide con lo que ha gastado
+el equipo.
+
+\begin{regla}[documentos y puntuación, FS Rules 2026 v1.0]
+\begin{itemize}
+  \item \textbf{Tres documentos} (S3.3.1): la BOM, que incluye la CCBOM y se
+        sube en línea; un fichero de material de apoyo en PDF; y un fichero de
+        explicación de costes y emisiones, también en PDF. Un registro de cambios
+        se puede presentar aparte (S3.3.2).
+  \item \textbf{CCBOM} (S3.5): en 2026 se exige para el motor y el sistema de
+        tracción. Recoge procesos, utillaje, costes reales en euros y huella de
+        carbono en \si{\kilogram} de CO$_2$ equivalente, de la cuna a la puerta
+        de fábrica y sin contar el desarrollo.
+  \item \textbf{Coherencia} (S3.3.6): lo que se presenta en la prueba tiene que
+        coincidir con lo entregado; si no, la parte de discusión de la BOM puntúa
+        cero.
+  \item \textbf{Reparto de los 100 puntos} (S3.8.2): discusión de la BOM, 50;
+        comprensión del coste, 25; \emph{Real Case}, 25. Quien no llega a la
+        final tiene un techo de 80 puntos (S3.8.5).
+  \item \textbf{Plazos}: los fija el manual de la competición (A5.1.1). Cada
+        entrega tarde cuesta 10 puntos de penalización (A5.4.1), y si pasan más
+        de 24 horas el equipo puede quedar fuera (A5.4.2).
+\end{itemize}
+\end{regla}
+
+La mitad de la nota sale, por tanto, de defender la BOM: saber explicar con
+detalle cualquier línea que el juez elija al azar.
+
+% ---------------------------------------------------------------------
 \section{BOM y tablas de coste}
 \label{sec:evento_costes:02}
-\pendiente{Pendiente de redactar.}
+\index{BOM}\index{lista de materiales}
 
+La \textbf{lista de materiales} (BOM) sale del árbol del CAD
+(capítulo \ref{ch:herramientas_cad_datos}). Si el árbol está bien organizado y
+las piezas bien nombradas, la BOM se exporta casi sola; si no, es una semana de
+trabajo manual. Por eso la norma de nombres de piezas se fija al principio de
+temporada.
+
+Los costes no se inventan: la competición publica tablas de materiales, procesos,
+tornillería y piezas comerciales con sus precios, y hay que usarlas. Solo cuando
+algo no está en las tablas se justifica con una factura o un presupuesto.
+
+\begin{clave}
+Cada pieza del coche tiene que poder encontrarse en tres sitios con el mismo
+nombre: el CAD, la BOM del informe y la pieza física con su etiqueta. Los jueces
+eligen piezas al azar y las buscan.
+\end{clave}
+
+% ---------------------------------------------------------------------
 \section{Costeo de procesos de fabricación}
 \label{sec:evento_costes:03}
-\pendiente{Pendiente de redactar.}
+\index{costeo de procesos}
 
+Una pieza propia se costea como la suma de material y procesos:
+
+\begin{equation}
+  C = C_{\text{material}} + \sum_k n_k\,c_k + C_{\text{tornillería}}
+  \label{eq:coste_pieza}
+\end{equation}
+
+donde $n_k$ es la cantidad de cada proceso (minutos de mecanizado, centímetros
+de soldadura, número de taladros, metros de corte) y $c_k$ su coste unitario de
+tabla. El material se costea por masa o volumen de bruto, no de pieza acabada:
+de una barra de aluminio mecanizada al \SI{20}{\percent} se paga el
+\SI{100}{\percent}.
+
+Ejemplo de estructura para una mangueta mecanizada:
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Concepto} & \textbf{Cantidad} & \textbf{Fuente del precio} \\
+\midrule
+Material: tocho de aluminio & masa de bruto & tabla de materiales \\
+Fresado de 3 o 5 ejes & minutos & tabla de procesos \\
+Taladros y roscas & unidades & tabla de procesos \\
+Tratamiento térmico & masa & tabla de procesos \\
+Tornillería & unidades & tabla de tornillería \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ---------------------------------------------------------------------
 \section{Real Case Scenario}
 \label{sec:evento_costes:04}
-\pendiente{Pendiente de redactar.}
+\index{Real Case Scenario}
 
+En la prueba los jueces plantean un supuesto real ---cambiar un proceso, fabricar
+una serie mayor, sustituir un material--- y el equipo tiene que razonar el
+efecto en coste, plazo y fabricación. No hay respuesta única: se valora el método.
+La preparación consiste en tener a mano, para los sistemas principales, qué
+procesos alternativos hay, cómo escala su coste con la serie y qué cambia en el
+diseño (capítulos \ref{ch:fabricacion_i} a \ref{ch:dfm_dfa}).
+\pendiente{Copiar el enunciado del Real Case Scenario de la edición vigente cuando
+se publique.}
+
+% ---------------------------------------------------------------------
 \section{Errores que penalizan}
 \label{sec:evento_costes:05}
-\pendiente{Pendiente de redactar.}
+\index{informe de costes!penalizaciones}
+
+\begin{itemize}
+  \item Piezas que están en el coche y no en el informe (o al revés).
+  \item Costes que no salen de las tablas oficiales sin justificar.
+  \item Tornillería olvidada: es muchísima y se nota.
+  \item Procesos imposibles para la geometría declarada.
+  \item Entregas fuera de plazo o en un formato distinto del pedido.
+\end{itemize}
 
 % ---------------------------------------------------------------------
 %  Cierre del capítulo: los cuatro recuadros son obligatorios.
 % ---------------------------------------------------------------------
 
 \begin{caso}
-\redactar{Qué hicimos nosotros: decisión tomada, datos de partida, resultado en pista y qué haríamos distinto.}
+\pendientedato[resultado del equipo en la prueba de costes de la última
+competición, comentarios de los jueces y qué partes del informe se reaprovechan]
 \end{caso}
 
 \begin{ojo}
 \begin{itemize}
-  \item \redactar{Error que repetimos cada temporada en este tema.}
+  \item Empezar el informe de costes después de fabricar el coche.
+  \item Confundir el coste de reglamento con lo que ha gastado el equipo.
+  \item Nombrar las piezas distinto en CAD, BOM y taller.
+  \item Dejar la tornillería para el final.
 \end{itemize}
 \end{ojo}
 
 \begin{entregable}
-\redactar{Qué produce el lector al terminar: plantilla, hoja de cálculo, checklist o apartado del informe.}
+\begin{enumerate}
+  \item La BOM del subsistema exportada del CAD.
+  \item El costeo completo de tres piezas propias con material y procesos.
+  \item Una ficha de alternativas de fabricación para el Real Case Scenario.
+\end{enumerate}
 \end{entregable}
 
 \begin{juez}
 \begin{enumerate}
-  \item \redactar{Pregunta tipo del design event sobre este capítulo.}
+  \item ¿Cuánto cuesta esta pieza y cómo lo habéis calculado?
+  \item ¿Cómo la fabricaríais si hubiera que hacer mil?
+  \item ¿Dónde está esta pieza en vuestro informe?
 \end{enumerate}
 \end{juez}

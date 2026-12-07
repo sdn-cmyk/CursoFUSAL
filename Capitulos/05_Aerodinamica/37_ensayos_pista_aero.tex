@@ -1,60 +1,210 @@
 % !TeX root = ../../main.tex
 % =====================================================================
 %  Ensayos aerodinámicos en pista
-%  Responsable: 
-%  Última revisión: 
+%  Responsable:
+%  Última revisión:
 % =====================================================================
 \chapter{Ensayos aerodinámicos en pista}
 \label{ch:ensayos_pista_aero}
 
 \begin{objetivos}
-  \item \redactar{Objetivo de aprendizaje 1 --- concreto y comprobable.}
-  \item \redactar{Objetivo 2.}
-  \item \redactar{Objetivo 3.}
+  \item Visualizar el flujo sobre el coche con hilos de lana y saber leerlos.
+  \item Medir presiones en un alerón y convertirlas en $\Cp$.
+  \item Obtener $\CdA$ y la resistencia a la rodadura con un ensayo de
+        deceleración libre.
+  \item Medir la carga aerodinámica por eje con el recorrido de suspensión.
+  \item Analizar los resultados con su incertidumbre y compararlos con el CFD.
 \end{objetivos}
 
-\fichasesion{90 min}{\redactar{capítulos previos}}{\redactar{material}}
+\fichasesion{90 minutos}{Capítulos \ref{ch:ensayo_adquisicion_datos} y
+\ref{ch:cfd_validacion}}%
+{El script \texttt{Codigo/aero/coastdown.py}, lana, cinta y una recta larga}
 
+Un equipo de Formula Student casi nunca tiene acceso a un túnel de viento, pero sí
+a una pista. Y la pista, bien usada, da lo que más falta: la confirmación de que la
+aerodinámica hace en el coche real lo que dice el CFD. Ninguno de los ensayos de
+este capítulo es caro; todos exigen método.
+
+% ---------------------------------------------------------------------
 \section{Hilos de lana y visualización}
 \label{sec:ensayos_pista_aero:01}
-\pendiente{Pendiente de redactar.}
+\index{hilos de lana}\index{visualización de flujo}
 
+Trozos de lana de unos \SI{50}{\milli\meter}, pegados por un extremo en una
+cuadrícula sobre la superficie, se orientan con el flujo local. Una cámara montada
+en el coche los graba en marcha.
+
+\begin{itemize}
+  \item \textbf{Flujo pegado}: los hilos están quietos y alineados.
+  \item \textbf{Flujo a punto de desprenderse}: los hilos vibran.
+  \item \textbf{Flujo desprendido}: los hilos se agitan sin dirección o apuntan
+        hacia delante.
+\end{itemize}
+
+Es el ensayo más barato y el que más enseña: confirma o desmiente en un minuto si el
+flap trasero está desprendido, que es justo lo que peor predice el CFD. La pintura de
+visualización (aceite con pigmento) da una imagen más detallada de las líneas de
+corriente de superficie, a cambio de ensuciar.
+
+% ---------------------------------------------------------------------
 \section{Tomas de presión}
 \label{sec:ensayos_pista_aero:02}
-\pendiente{Pendiente de redactar.}
+\index{tomas de presión}
 
+Pequeños orificios perpendiculares a la superficie, conectados con tubo a
+sensores de presión, miden la presión local. Con una referencia de presión
+estática (por ejemplo, un tubo de Pitot en una zona sin perturbar) y la velocidad
+del coche:
+
+\begin{equation}
+  \Cp = \frac{p - p_\infty}{\tfrac12\,\rho\,V^2}
+  \label{eq:cp_pista}
+\end{equation}
+
+Una fila de tomas a lo largo de la cuerda de un alerón da la distribución de $\Cp$,
+que se compara directamente con la del CFD. Los puntos críticos son la referencia
+(si es mala, todo está desplazado), la longitud de los tubos (retrasan la señal) y
+la temperatura de los sensores.
+
+% ---------------------------------------------------------------------
 \section{Coastdown y rectas instrumentadas}
 \label{sec:ensayos_pista_aero:03}
-\pendiente{Pendiente de redactar.}
+\index{coastdown}
 
+\subsection{Deceleración libre}
+
+En una recta llana, el coche se lleva a velocidad alta y se deja rodar sin tracción
+ni frenos. Decelera por la resistencia aerodinámica y la de rodadura:
+
+\begin{equation}
+  m_{eq}\,\deriv{v}{t} = -\Big(F_0 + \tfrac12\,\rho\,\CdA\,v^2\Big)
+  \label{eq:coastdown}
+\end{equation}
+
+donde $m_{eq}$ es la masa equivalente (masa más la inercia de las ruedas y de la
+transmisión reducida a la rueda) y $F_0$ la resistencia a la rodadura. Al
+representar la deceleración frente a $v^2$, los puntos caen en una recta: la
+pendiente da $\CdA$ y la ordenada, $F_0$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[cursoplot, height=5.2cm, width=0.78\linewidth,
+  xlabel={tiempo (\si{\second})}, ylabel={velocidad (\si{\kilo\meter\per\hour})},
+  xmin=0, xmax=52, ymin=15, ymax=105,
+  legend style={at={(0.97,0.97)},anchor=north east}]
+\addplot[only marks,mark=*,mark size=0.6pt,fusalGris] table[x=t,y=v] {Codigo/aero/coastdown.dat};
+  \addlegendentry{medida (sintética, con ruido)}
+\addplot[curvaB] table[x=t,y=va] {Codigo/aero/coastdown.dat};
+  \addlegendentry{ajuste}
+\end{axis}
+\end{tikzpicture}
+\caption[Ensayo de deceleración libre]{Ensayo de deceleración libre sintético
+($\CdA=\SI{0,66}{\meter\squared}$, rodadura del \SI{2}{\percent}) y su ajuste. El
+método recupera $\CdA=\SI{0,664}{\meter\squared}$ con ruido de
+$\pm\SI{0,15}{\kilo\meter\per\hour}$. Datos de \texttt{Codigo/aero/coastdown.py}.}
+\label{fig:aero:coastdown}
+\end{figure}
+
+\begin{ojo}
+\textbf{El viento.} Un viento de \SI{2}{\meter\per\second} cambia la velocidad
+relativa del aire lo suficiente para falsear $\CdA$. Las pasadas se hacen
+\emph{siempre} en los dos sentidos de la recta y se promedian, y se descarta el día
+si el viento es racheado.
+\end{ojo}
+
+\subsection{Recta a velocidad constante}
+
+A velocidad constante, la carga aerodinámica comprime la suspensión. Con potenciómetros
+en los amortiguadores y la rigidez en rueda $\Kw$ conocida (capítulo
+\ref{ch:muelles_amortiguadores}), la carga de cada eje es
+
+\begin{equation}
+  L_{eje} = \Kw\,\big(\Delta z_{izq} + \Delta z_{der}\big)
+  \label{eq:carga_suspension}
+\end{equation}
+
+con $\Delta z$ la compresión respecto de la medida a velocidad muy baja. Repetido
+a tres o cuatro velocidades, la carga tiene que crecer con $V^2$: si no lo hace,
+algo falla (rozamiento en la suspensión, topes, cambio de altura que cambia la
+carga).
+
+% ---------------------------------------------------------------------
 \section{Células de carga y altura de paso}
 \label{sec:ensayos_pista_aero:04}
-\pendiente{Pendiente de redactar.}
+\index{células de carga}\index{altura de paso}
 
+Dos medidas complementan las anteriores cuando hay medios:
+
+\begin{itemize}
+  \item \textbf{Células de carga} en los soportes de un alerón miden directamente
+        su carga y su resistencia, sin depender de la suspensión. Son la forma más
+        limpia de validar el CFD de un elemento.
+  \item \textbf{Sensores de altura} (láser o ultrasonidos) bajo el coche miden la
+        altura real de paso. Es imprescindible para todo lo que trabaje en
+        efecto suelo, porque la carga depende de ella (capítulo
+        \ref{ch:interaccion_aero_suspension}).
+\end{itemize}
+
+% ---------------------------------------------------------------------
 \section{Análisis de resultados}
 \label{sec:ensayos_pista_aero:05}
-\pendiente{Pendiente de redactar.}
+
+\begin{enumerate}
+  \item \textbf{Repetibilidad}: al menos tres pasadas en cada sentido. La
+        dispersión entre ellas es la incertidumbre del ensayo
+        (capítulo \ref{ch:ensayo_adquisicion_datos}).
+  \item \textbf{Corrección de condiciones}: densidad del aire del día (presión y
+        temperatura), que cambia un \SIrange{5}{10}{\percent} entre un día frío y
+        uno caluroso.
+  \item \textbf{Comparación con el CFD} a la misma velocidad, altura y
+        configuración: si la diferencia es mayor que la suma de las dos
+        incertidumbres, se busca la causa con el procedimiento del capítulo
+        \ref{ch:cfd_validacion}.
+  \item \textbf{Resultado}: $\ClA$, $\CdA$ y balance medidos, que sustituyen a los
+        supuestos en el simulador de vuelta.
+\end{enumerate}
 
 % ---------------------------------------------------------------------
 %  Cierre del capítulo: los cuatro recuadros son obligatorios.
 % ---------------------------------------------------------------------
 
-\begin{caso}
-\redactar{Qué hicimos nosotros: decisión tomada, datos de partida, resultado en pista y qué haríamos distinto.}
+\begin{caso}[primer ensayo: deceleración libre]
+No hay todavía ensayos aerodinámicos en pista. El primero que conviene hacer es el
+de deceleración libre, porque no necesita sensores nuevos: la velocidad del motor
+circula ya por el bus CAN (capítulo \ref{ch:ensayo_adquisicion_datos}). Da el
+$\CdA$ que hoy tiene dos valores contradictorios en la hoja de cálculo
+(\SI{0,66}{} y \SI{1,2}{\meter\squared}).
+
+\medskip
+\pendientedato[el $\CdA$ y la $F_0$ medidos con y sin alerones, la compresión de
+la suspensión a tres velocidades y una sesión de hilos de lana en el alerón
+trasero]
 \end{caso}
 
 \begin{ojo}
 \begin{itemize}
-  \item \redactar{Error que repetimos cada temporada en este tema.}
+  \item Hacer el coastdown en un solo sentido.
+  \item Derivar la velocidad sin suavizar: la deceleración sale ruido puro.
+  \item Olvidar la inercia de las ruedas en la masa equivalente.
+  \item Medir carga con la suspensión sin calibrar su cero a velocidad baja.
+  \item No anotar la temperatura y la presión del día.
 \end{itemize}
 \end{ojo}
 
 \begin{entregable}
-\redactar{Qué produce el lector al terminar: plantilla, hoja de cálculo, checklist o apartado del informe.}
+\begin{enumerate}
+  \item El procedimiento de coastdown del equipo, probado con el script sintético.
+  \item El $\CdA$ medido, con su incertidumbre, que se lleva al simulador.
+  \item El vídeo de hilos de lana del alerón trasero con el ángulo de flap anotado.
+\end{enumerate}
 \end{entregable}
 
 \begin{juez}
 \begin{enumerate}
-  \item \redactar{Pregunta tipo del design event sobre este capítulo.}
+  \item ¿Habéis medido la carga aerodinámica en el coche? ¿Cómo?
+  \item ¿Coincide con el CFD? ¿En cuánto?
+  \item ¿Cómo sabéis que el flap no está desprendido?
+  \item ¿Cuál es vuestro $\CdA$ medido?
 \end{enumerate}
 \end{juez}

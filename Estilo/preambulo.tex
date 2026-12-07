@@ -73,12 +73,58 @@
 \usepackage{titlesec}
 \titleformat{\chapter}[hang]
   {\normalfont\sffamily\huge\bfseries\color{fusalPrim}}
-  {\thechapter\hspace{10pt}\textcolor{fusalGris}{\textbar}\hspace{10pt}}{0pt}{\huge}
+  {\thechapter\hspace{10pt}\textcolor{fusalGris}{\textbar}\hspace{10pt}}{0pt}{\manchacapitulo\huge}
 \titlespacing*{\chapter}{0pt}{-15pt}{28pt}
 \titleformat{\section}
   {\normalfont\sffamily\Large\bfseries\color{fusalPrim}}{\thesection}{1em}{}
 \titleformat{\subsection}
   {\normalfont\sffamily\large\bfseries\color{fusalGris}}{\thesubsection}{1em}{}
+\titleformat{\part}[display]
+  {\normalfont\sffamily\bfseries\filcenter\color{fusalPrim}}
+  {\Large\textcolor{fusalGris}{\partname~\thepart}}{18pt}{\manchaparte\Huge}
+
+% ---- Manchas de café (paquete coffeestains) -------------------------
+% Se activan con \cafetrue en main.tex: dos en la portada, dos en cada
+% portadilla de parte, una en la página de créditos y una en la primera
+% página de uno de cada tres capítulos (en las esquinas, para no tapar
+% texto). Con \cafefalse el libro sale limpio. Son dibujos TikZ
+% superpuestos (overlay): necesitan dos compilaciones para colocarse.
+% Para una mancha suelta en cualquier página:
+%   \coffeestainA{opacidad}{escala}{ángulo}{desplaz. x}{desplaz. y}
+% (también B, C y D; el desplazamiento es desde el centro de la página).
+\newif\ifcafe
+\usepackage{coffeestains}
+\newcommand{\manchaparte}{%
+  \ifcafe
+    \ifodd\value{part}%
+      \coffeestainA{0.35}{0.75}{\the\numexpr 37*\value{part}\relax}{4.5cm}{-8cm}%
+      \coffeestainD{0.20}{0.40}{\the\numexpr 71*\value{part}\relax}{-6.5cm}{11cm}%
+    \else
+      \coffeestainC{0.30}{0.65}{\the\numexpr -53*\value{part}\relax}{-4.5cm}{7cm}%
+      \coffeestainB{0.25}{0.55}{\the\numexpr 29*\value{part}\relax}{6cm}{-11.5cm}%
+    \fi
+  \fi}
+% Una de cada tres aperturas de capítulo, rotando modelo, esquina y giro.
+\newcommand{\manchacapitulo}{%
+  \ifcafe\ifnum\value{chapter}>0
+    \pgfmathtruncatemacro{\cafemod}{mod(\value{chapter},12)}%
+    \ifcase\cafemod\relax
+    \or \coffeestainA{0.22}{0.55}{\the\numexpr 23*\value{chapter}\relax}{8.5cm}{12.8cm}%
+    \or\or
+    \or \coffeestainB{0.22}{0.55}{\the\numexpr 41*\value{chapter}\relax}{-8.5cm}{-12.5cm}%
+    \or\or
+    \or \coffeestainC{0.20}{0.50}{\the\numexpr 59*\value{chapter}\relax}{8.5cm}{-12.5cm}%
+    \or\or
+    \or \coffeestainD{0.25}{0.45}{\the\numexpr 67*\value{chapter}\relax}{-8.5cm}{12.8cm}%
+    \fi
+  \fi\fi}
+\newcommand{\manchacreditos}{%
+  \ifcafe\coffeestainC{0.25}{0.6}{140}{6.5cm}{11cm}\fi}
+\newcommand{\manchaportada}{%
+  \ifcafe
+    \coffeestainB{0.35}{0.8}{25}{7cm}{-13.5cm}%
+    \coffeestainD{0.22}{0.45}{-40}{-7.5cm}{12.5cm}%
+  \fi}
 
 % ---- Índices ---------------------------------------------------------
 \usepackage{makeidx}

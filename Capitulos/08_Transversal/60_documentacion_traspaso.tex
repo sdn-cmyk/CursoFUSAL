@@ -1,60 +1,138 @@
 % !TeX root = ../../main.tex
 % =====================================================================
 %  Documentación y traspaso
-%  Responsable: 
-%  Última revisión: 
+%  Responsable:
+%  Última revisión:
 % =====================================================================
 \chapter{Documentación y traspaso}
 \label{ch:documentacion_traspaso}
 
 \begin{objetivos}
-  \item \redactar{Objetivo de aprendizaje 1 --- concreto y comprobable.}
-  \item \redactar{Objetivo 2.}
-  \item \redactar{Objetivo 3.}
+  \item Decidir qué se documenta y dónde se guarda.
+  \item Mantener el handbook del equipo y los registros de decisión.
+  \item Preparar el documento de traspaso de un puesto.
+  \item Hacer un debrief de fin de temporada útil.
 \end{objetivos}
 
-\fichasesion{90 min}{\redactar{capítulos previos}}{\redactar{material}}
+\fichasesion{60 minutos}{Capítulos \ref{ch:proceso_diseno} y
+\ref{ch:herramientas_cad_datos}}%
+{La estructura de carpetas del equipo y las plantillas del anexo
+\ref{ch:plantillas}}
 
+Un equipo de Formula Student renueva buena parte de sus miembros cada año. Lo que
+no está escrito se pierde, y el equipo siguiente vuelve a cometer los mismos
+errores. Este curso es, en sí mismo, un intento de que eso no pase.
+
+% ---------------------------------------------------------------------
 \section{Qué se documenta y dónde}
 \label{sec:documentacion_traspaso:01}
-\pendiente{Pendiente de redactar.}
+\index{documentación}
 
+\begin{center}
+\begin{tabular}{@{}p{0.3\linewidth}p{0.6\linewidth}@{}}
+\toprule
+\textbf{Qué} & \textbf{Dónde} \\
+\midrule
+CAD y planos & Repositorio de CAD con la norma de nombres
+(capítulo \ref{ch:herramientas_cad_datos}) \\
+Cálculos y modelos & Carpeta de la temporada por sistema, con su
+\texttt{README} y la versión usada en cada decisión \\
+Datos de ensayo & Carpeta de ensayos, un directorio por sesión con su parte \\
+Decisiones & Registro de decisión (anexo \ref{ch:plantillas}) \\
+Lecciones y procedimientos & Handbook del equipo y este curso \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+La regla: \textbf{un dato, un sitio}. Si la masa del coche está en cinco
+documentos, habrá cinco masas distintas.
+
+% ---------------------------------------------------------------------
 \section{El handbook del equipo}
 \label{sec:documentacion_traspaso:02}
-\pendiente{Pendiente de redactar.}
+\index{handbook}
 
+El handbook recoge cómo se hacen las cosas en el equipo: procedimientos de taller
+y de seguridad, normas de CAD, pares de apriete, procedimientos de montaje y de
+puesta a punto, contactos de proveedores. Es un documento vivo: lo actualiza quien
+cambia un procedimiento, en el momento, no al final de la temporada.
+
+% ---------------------------------------------------------------------
 \section{Registros de decisión}
 \label{sec:documentacion_traspaso:03}
-\pendiente{Pendiente de redactar.}
+\index{registro de decisión}
 
+Cada decisión de diseño importante se apunta en una página: el problema, las
+alternativas, los criterios, los datos, la decisión, quién la tomó y cuándo, y qué
+habría que cambiar para revisarla. Es la base del árbol del porqué del Design
+Event (capítulo \ref{ch:design_event}) y lo que más agradece el equipo siguiente.
+La plantilla está en el anexo \ref{ch:plantillas}.
+
+% ---------------------------------------------------------------------
 \section{Documento de traspaso}
 \label{sec:documentacion_traspaso:04}
-\pendiente{Pendiente de redactar.}
+\index{traspaso}
 
+Quien deja un puesto escribe para quien llega:
+
+\begin{enumerate}
+  \item Estado del sistema: qué está hecho, qué está validado y qué no.
+  \item Dónde está todo (rutas concretas).
+  \item Decisiones abiertas y por qué siguen abiertas.
+  \item Problemas conocidos y datos que faltan.
+  \item Contactos: proveedores, patrocinadores, profesores.
+  \item Lo que haría distinto.
+\end{enumerate}
+
+Y, si es posible, unas semanas de solape trabajando juntos.
+
+% ---------------------------------------------------------------------
 \section{Debrief de fin de temporada}
 \label{sec:documentacion_traspaso:05}
-\pendiente{Pendiente de redactar.}
+\index{debrief}
+
+Después de la competición, con todo el equipo y con datos: puntos por prueba
+frente a objetivo, fallos y su causa, qué funcionó del proceso y qué no. Termina
+con una lista corta de acciones para la temporada siguiente, con responsable. El
+acta va a la carpeta de la temporada y las lecciones al handbook y a los
+recuadros «caso» de este curso.
 
 % ---------------------------------------------------------------------
 %  Cierre del capítulo: los cuatro recuadros son obligatorios.
 % ---------------------------------------------------------------------
 
-\begin{caso}
-\redactar{Qué hicimos nosotros: decisión tomada, datos de partida, resultado en pista y qué haríamos distinto.}
+\begin{caso}[la ordenación de 2026]
+En julio de 2026 el equipo ordenó su documentación de la temporada 2025--26 por
+sistemas (refrigeración, simulaciones, etc.), con un \texttt{README} por modelo.
+El modelo de refrigeración es un buen ejemplo de lo que este capítulo pide: guía
+de uso, parámetros centralizados, test de regresión y documentación de
+hipótesis.
+
+\medskip
+\pendientedato[ubicación y estado actual del handbook del equipo y de los
+documentos de traspaso de la temporada 2025--26]
 \end{caso}
 
 \begin{ojo}
 \begin{itemize}
-  \item \redactar{Error que repetimos cada temporada en este tema.}
+  \item Documentar al final de la temporada, cuando ya no se acuerda nadie.
+  \item Guardar el mismo dato en varios sitios.
+  \item Irse del equipo sin documento de traspaso.
+  \item Hacer el debrief sin datos y sin acciones concretas.
 \end{itemize}
 \end{ojo}
 
 \begin{entregable}
-\redactar{Qué produce el lector al terminar: plantilla, hoja de cálculo, checklist o apartado del informe.}
+\begin{enumerate}
+  \item El documento de traspaso de tu puesto.
+  \item Tres registros de decisión de la temporada.
+  \item El acta del debrief con sus acciones.
+\end{enumerate}
 \end{entregable}
 
 \begin{juez}
 \begin{enumerate}
-  \item \redactar{Pregunta tipo del design event sobre este capítulo.}
+  \item ¿Cómo pasáis el conocimiento de un año a otro?
+  \item ¿Qué aprendisteis del coche anterior y cómo se refleja en este?
 \end{enumerate}
 \end{juez}

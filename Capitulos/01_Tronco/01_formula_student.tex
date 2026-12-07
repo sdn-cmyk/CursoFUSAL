@@ -71,8 +71,8 @@ mecánica y eléctrica, la prueba de vuelco, el ensayo de ruido o de estanqueida
 la prueba de salida del piloto (\emph{egress}) y el ensayo de frenada.
 
 \begin{clave}
-Superar la revisión técnica vale, en la práctica, los \textbf{675 puntos
-dinámicos}: sin la pegatina, todos ellos son cero. Es la actividad con mayor
+Superar la revisión técnica vale, en la práctica, todos los \textbf{puntos
+dinámicos} (675 de 1000 en el reparto de la tabla \ref{tab:reparto_puntos}): sin la pegatina, todos ellos son cero. Es la actividad con mayor
 rentabilidad por hora invertida de toda la temporada.
 \end{clave}
 
@@ -80,7 +80,7 @@ rentabilidad por hora invertida de toda la temporada.
 
 \begin{description}[leftmargin=0pt,labelsep=0pt,style=nextline]
   \item[\textit{Acceleration}] Recta de \SI{75}{\meter} desde parado. Mide
-    tracción y relación de transmisión; el aerodinámico aquí solo estorba.
+    tracción y relación de transmisión; aquí la aerodinámica casi solo estorba.
   \item[\textit{Skidpad}] Un ocho de radio constante. Mide agarre lateral
     estacionario y equilibrio del coche.
   \item[\textit{Autocross}] Una vuelta rápida a un circuito estrecho y revirado.
@@ -98,8 +98,13 @@ rentabilidad por hora invertida de toda la temporada.
 
 \begin{table}[H]
 \centering
-\caption{Reparto habitual de la puntuación. Verificar siempre contra el
-reglamento vigente: los valores cambian entre categorías y entre temporadas.}
+\caption[Reparto habitual de la puntuación]{Reparto de la puntuación para coches con piloto (combustión y
+eléctricos) en las competiciones que siguen el reparto general, por ejemplo FS
+East 2026. Formula Student Germany usa otro: \num{50} puntos en
+\textit{acceleration} y en \textit{skidpad}, \num{250} en \textit{endurance} y
+\num{75} en \textit{efficiency}, y completa los 1000 con las pruebas sin
+piloto. Verificar siempre contra el reglamento y el manual de la competición a
+la que se va.}
 \label{tab:reparto_puntos}
 \begin{tabular}{@{}llS[table-format=3.0]@{}}
 \toprule
@@ -158,7 +163,7 @@ parte de las decisiones de arquitectura del coche están ya tomadas en él.
 
 Las normas están agrupadas por secciones identificadas con letras, y cada
 artículo se cita con la letra de su sección y una numeración jerárquica (por
-ejemplo, \texttt{T 2.1.1}). Las secciones habituales son:
+ejemplo, \texttt{T2.1.1}). Las secciones habituales son:
 
 \begin{center}
 \begin{tabular}{@{}ll@{}}
@@ -181,7 +186,7 @@ D  & Eventos dinámicos \\
 En este libro, y en cualquier documento del equipo, un requisito normativo se
 cita \emph{siempre} con su artículo y la versión del reglamento:
 «\textit{la distancia mínima entre el casco y la línea que une los arcos es de
-\SI{50}{\milli\meter} (T 1.4.2, FS Rules 2025 v1.1)}». Sin artículo no es un
+\SI{50}{\milli\meter} (T4.3.1, FS Rules 2026 v1.0)}». Sin artículo no es un
 requisito: es una opinión.
 \end{regla}
 
@@ -194,7 +199,7 @@ requisito: es una opinión.
   \item \textbf{Extrae los artículos de tu subsistema a una tabla de
         trazabilidad} con cuatro columnas: artículo, qué exige, cómo lo
         cumplimos, dónde se demuestra. Esa tabla es simultáneamente la
-        preparación de la revisión técnica y media memoria de diseño.
+        preparación de la revisión técnica y media defensa del evento de diseño.
   \item \textbf{Distingue lo obligatorio de lo recomendado.} El reglamento usa un
         lenguaje deliberadamente preciso; una frase con «\textit{must}» o
         «\textit{shall}» no admite interpretación.
@@ -242,8 +247,7 @@ SES & Justificación de equivalencia estructural del chasis & & \\
 IAD & Diseño y ensayo del atenuador de impactos & & \\
 ESF & Formulario del sistema eléctrico (vehículos eléctricos) & & \\
 Cost Report y BOM & Coste completo del vehículo & & \\
-Engineering Design Report & Memoria de diseño & & \\
-Design Spec Sheet & Ficha resumen de características & & \\
+TVSD & \emph{Technical Vehicle Spec Document}: ficha técnica con tres vistas acotadas del coche; desde 2026 sustituye a la memoria de diseño y a la hoja de especificaciones & & \\
 Business Plan & Documentación del evento de negocio & & \\
 Vídeo de estado del vehículo & Prueba de que el coche rueda & & \\
 \bottomrule

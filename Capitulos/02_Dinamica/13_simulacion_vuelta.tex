@@ -1,60 +1,304 @@
 % !TeX root = ../../main.tex
 % =====================================================================
 %  Simulación de vuelta
-%  Responsable: 
-%  Última revisión: 
+%  Responsable:
+%  Última revisión:
 % =====================================================================
 \chapter{Simulación de vuelta}
 \label{ch:simulacion_vuelta}
 
 \begin{objetivos}
-  \item \redactar{Objetivo de aprendizaje 1 --- concreto y comprobable.}
-  \item \redactar{Objetivo 2.}
-  \item \redactar{Objetivo 3.}
+  \item Explicar cómo funciona un simulador cuasi-estacionario de masa puntual y
+        cuándo hace falta algo más.
+  \item Construir y leer un diagrama GGV.
+  \item Montar un circuito representativo de los eventos de Formula Student.
+  \item Obtener las sensibilidades del tiempo de vuelta a masa, aerodinámica,
+        agarre y motor, que son las que deciden entre subsistemas.
+  \item Reconocer los resultados de un simulador que no hay que creerse.
 \end{objetivos}
 
-\fichasesion{90 min}{\redactar{capítulos previos}}{\redactar{material}}
+\fichasesion{90 minutos}{Capítulos \ref{ch:coche_como_sistema},
+\ref{ch:modelado_neumatico} y \ref{ch:regimen_estacionario}}%
+{El script \texttt{Codigo/dinamica/simulacion\_vuelta.py} y, si se tiene, una
+licencia de OptimumLap o equivalente}
 
+El capítulo \ref{ch:coche_como_sistema} presentó la simulación de vuelta como el
+árbitro entre subsistemas: la herramienta que traduce «\SI{10}{\kilogram} más» o
+«\SI{0,5}{\meter\squared} más de $\ClA$» a segundos y, por tanto, a puntos. Este
+capítulo explica cómo se construye una y, sobre todo, qué se le puede preguntar.
+
+\begin{clave}
+Un simulador de vuelta se usa para \textbf{comparar}, no para predecir. Su
+resultado útil no es «el coche hace \SI{55,7}{\second}», sino «esta opción es
+\SI{0,4}{\second} más rápida que aquella». Esa diferencia se mantiene aunque el
+agarre o la potencia supuestos estén algo equivocados, porque el error afecta a
+las dos opciones por igual.
+\end{clave}
+
+% ---------------------------------------------------------------------
 \section{Modelos cuasi-estacionarios y transitorios}
 \label{sec:simulacion_vuelta:01}
-\pendiente{Pendiente de redactar.}
+\index{simulación de vuelta}\index{masa puntual}
 
+\subsection{El método de las tres pasadas}
+
+El simulador más sencillo que da sensibilidades útiles trata el coche como una
+\textbf{masa puntual} que en cada punto del circuito está en equilibrio
+(cuasi-estacionario). El algoritmo tiene tres pasadas:
+
+\begin{enumerate}
+  \item \textbf{Velocidad límite en curva.} En cada punto de radio $R$, la
+        velocidad máxima es la que agota el agarre lateral, contando la carga
+        aerodinámica:
+\end{enumerate}
+\begin{equation}
+  \frac{m\,V^2}{R} = \mu\Big(m\,g + \tfrac12\rho\,\ClA\,V^2\Big)
+  \;\Rightarrow\;
+  V_{\max} = \sqrt{\frac{\mu\,m\,g}{m/R - \tfrac12\mu\,\rho\,\ClA}}
+  \label{eq:v_curva}
+\end{equation}
+\begin{enumerate}[resume]
+  \item \textbf{Pasada hacia delante.} Desde cada vértice se acelera con la fuerza
+        disponible: la menor entre lo que da el motor (par y potencia) y lo que
+        admite el agarre del eje motriz, descontando la parte del agarre que se
+        está usando en lateral (elipse de fricción) y la resistencia aerodinámica
+        y de rodadura.
+  \item \textbf{Pasada hacia atrás.} Desde cada vértice, recorriendo el circuito
+        al revés, se calcula a qué velocidad hay que llegar para poder frenar a
+        tiempo con el agarre de las cuatro ruedas.
+\end{enumerate}
+
+La velocidad en cada punto es la menor de las tres, y el tiempo de vuelta es la
+integral de $\dif s/V$. Es lo que hace \texttt{simulacion\_vuelta.py}, en un
+centenar de líneas, y lo que hacen en esencia los programas comerciales de
+masa puntual como OptimumLap.
+
+\subsection{Cuándo hace falta más}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+\textbf{Modelo} & \textbf{Qué añade} & \textbf{Para qué preguntas} \\
+\midrule
+Masa puntual & Agarre, aerodinámica, motor, masa & Masa, $\ClA$, $\CdA$,
+  relación de transmisión, potencia \\
+Con transferencia de carga & Cuatro ruedas con carga distinta; sensibilidad a
+  la carga del neumático & Altura del cdg, reparto, vía, $\LLTD$ \\
+Transitorio (dinámica completa) & Guiñada, balanceo, retardos & Amortiguación,
+  respuesta, $I_z$ (capítulo \ref{ch:regimen_transitorio}) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+La regla es usar el modelo más sencillo que contenga la variable que se estudia.
+Un modelo de masa puntual no puede decir nada sobre la altura del centro de
+gravedad en curva, porque no la tiene; uno transitorio completo puede decirlo
+todo, pero necesita tantos datos que casi siempre acaba alimentado con supuestos.
+
+% ---------------------------------------------------------------------
 \section{El diagrama GGV}
 \label{sec:simulacion_vuelta:02}
-\pendiente{Pendiente de redactar.}
+\index{diagrama GGV}
 
+El diagrama GGV es la envolvente de aceleraciones que el coche puede producir a
+cada velocidad: aceleración longitudinal frente a lateral ($g$--$g$), apilada a
+lo largo del eje de velocidad ($V$). Contiene todo lo que el simulador necesita
+saber del coche, y se lee así:
+
+\begin{itemize}
+  \item La \textbf{aceleración lateral máxima} crece con la velocidad si hay
+        carga aerodinámica, y es constante sin ella.
+  \item La \textbf{aceleración longitudinal positiva} está limitada a baja
+        velocidad por el agarre del eje motriz o por el par, y a alta velocidad
+        por la potencia y la resistencia; se anula a la velocidad punta.
+  \item La \textbf{frenada} crece con la velocidad por la carga aerodinámica y la
+        resistencia, que ayuda a frenar.
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[cursoplot, height=5.4cm, width=0.75\linewidth,
+  xlabel={velocidad (\si{\kilo\meter\per\hour})},
+  ylabel={$\ay$ máxima (\si{\gacc})},
+  xmin=10, xmax=130, ymin=1.2, ymax=2.0,
+  legend style={at={(0.03,0.97)},anchor=north west}]
+\addplot[curvaA] table[x=v,y=ay_aero] {Codigo/dinamica/vuelta_ggv.dat};
+  \addlegendentry{con el paquete aerodinámico}
+\addplot[curvaAux] table[x=v,y=ay_sin] {Codigo/dinamica/vuelta_ggv.dat};
+  \addlegendentry{sin carga aerodinámica}
+\end{axis}
+\end{tikzpicture}
+\caption[Aceleración lateral máxima frente a velocidad]{Corte lateral del
+diagrama GGV: aceleración lateral máxima frente a velocidad, con el agarre
+supuesto $\mu=\num{1,4}$ y el $\ClA$ de la hoja de cálculo del equipo. Datos de
+\texttt{Codigo/dinamica/simulacion\_vuelta.py}.}
+\label{fig:simulacion:ggv}
+\end{figure}
+
+% ---------------------------------------------------------------------
 \section{Construcción del circuito}
 \label{sec:simulacion_vuelta:03}
-\pendiente{Pendiente de redactar.}
+\index{circuito}
 
+El circuito es la entrada que más se descuida. Un trazado con rectas largas
+premia la potencia y castiga la carga aerodinámica; uno muy revirado hace lo
+contrario. Las conclusiones de una simulación valen \emph{para el circuito que se
+ha simulado}.
+
+\begin{itemize}
+  \item \textbf{Representar el evento.} Los trazados de autocross y endurance de
+        Formula Student son estrechos y revirados, con rectas cortas, horquillas
+        cerradas, eslálones y curvas de radio constante, y velocidades medias en
+        torno a los \SIrange{50}{60}{\kilo\meter\per\hour}. El reglamento de
+        pruebas dinámicas y el manual de cada competición fijan los límites del
+        trazado; hay que leerlos antes de dibujarlo.
+  \item \textbf{De dónde sacarlo.} Lo mejor es el trazado real de la competición
+        a la que se va, reconstruido a partir del plano o de un vídeo. En su
+        defecto, uno sintético con proporciones razonables, como el del script:
+        \num{30} tramos de recta y curva, unos \SI{950}{\meter}, con radios entre
+        \num{9} y \SI{40}{\meter}.
+  \item \textbf{Validarlo}: la velocidad media simulada tiene que caer en el rango
+        de los tiempos reales de los equipos en ese evento.
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[cursoplot, height=5.0cm,
+  xlabel={distancia (\si{\meter})}, ylabel={velocidad (\si{\kilo\meter\per\hour})},
+  xmin=0, xmax=950, ymin=0, ymax=110]
+\addplot[curvaA] table[x=s,y=v] {Codigo/dinamica/vuelta_perfil.dat};
+\end{axis}
+\end{tikzpicture}
+\caption[Perfil de velocidad en el circuito sintético]{Perfil de velocidad del
+caso base en el circuito sintético. Cada valle es un vértice de curva; la
+pendiente de subida, la aceleración disponible, y la de bajada, la frenada.}
+\label{fig:simulacion:perfil}
+\end{figure}
+
+% ---------------------------------------------------------------------
 \section{Estudios de sensibilidad}
 \label{sec:simulacion_vuelta:04}
-\pendiente{Pendiente de redactar.}
+\index{sensibilidad}
 
+Con el modelo montado, se perturba una variable cada vez y se mide el cambio de
+tiempo. Con los datos del coche \parencite{fusal_calcs_2026} y el agarre supuesto
+$\mu=\num{1,4}$, el simulador da sobre el circuito sintético:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}Xrl@{}}
+\toprule
+\textbf{Variable} & \textbf{Sensibilidad} & \textbf{Unidades} \\
+\midrule
+Masa & $+\num{0,014}$ & \si{\second} por \si{\kilogram} \\
+Carga aerodinámica $\ClA$ & $-\num{0,97}$ & \si{\second} por \si{\meter\squared} \\
+Resistencia $\CdA$ & $+\num{0,39}$ & \si{\second} por \si{\meter\squared} \\
+Agarre $\mu$ & $-\num{1,74}$ & \si{\second} por \num{0,1} de $\mu$ \\
+Par motor & $-\num{0,030}$ & \si{\second} por \si{\newton\meter} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{clave}
+Lo que dice la tabla, convertido a decisiones: \SI{10}{\kilogram} cuestan
+\SI{0,14}{\second} por vuelta; \num{0,1} de agarre vale \SI{1,7}{\second}, más
+que cien kilogramos. \textbf{El neumático manda sobre todo lo demás}, y por eso el
+capítulo \ref{ch:modelado_neumatico} insiste en medir el agarre real antes de
+afinar ninguna otra cosa. Las \num{22} vueltas de un endurance multiplican cada
+una de estas cifras por \num{22}.
+\end{clave}
+
+Las mismas sensibilidades alimentan los capítulos \ref{ch:merece_la_pena_aero}
+(¿compensa el paquete aerodinámico?), \ref{ch:relacion_transmision} (¿qué
+relación de transmisión?) y \ref{ch:eficiencia_energetica} (¿cuánta energía
+gasta una vuelta?).
+
+% ---------------------------------------------------------------------
 \section{Limitaciones y errores típicos}
 \label{sec:simulacion_vuelta:05}
-\pendiente{Pendiente de redactar.}
+
+\begin{itemize}
+  \item \textbf{El agarre es un supuesto.} Todos los tiempos escalan con $\mu$. El
+        valor \num{1,4} de este capítulo es coherente con el skidpad del
+        capítulo \ref{ch:modelado_neumatico}, pero no está medido.
+  \item \textbf{La curva del motor manda en la aceleración.} El simulador usa el
+        par de la hoja del equipo, \SI{136,4}{\newton\meter}, que sale de dividir
+        la potencia de pico entre la velocidad máxima del motor. Con ese par el
+        coche está limitado por par en toda la gama y la potencia casi nunca
+        limita. Si el motor real da más par a bajas vueltas, como es habitual, el
+        coche acelera bastante más de lo simulado. Hay que meter la curva de par
+        medida.
+  \item \textbf{Sin transferencia de carga} no hay efecto de la altura del
+        centro de gravedad ni del reparto en curva.
+  \item \textbf{Sin límites térmicos ni de batería}: el simulador puede pedir
+        \SI{80}{\kilo\watt} toda la vuelta aunque el acumulador o la refrigeración no
+        lo permitan (capítulos \ref{ch:balance_termico} y
+        \ref{ch:eficiencia_energetica}).
+  \item \textbf{El piloto es perfecto}: frena en el último metro y apura cada
+        vértice. Un piloto real va más lento, y más lento en las configuraciones
+        difíciles de conducir.
+\end{itemize}
 
 % ---------------------------------------------------------------------
 %  Cierre del capítulo: los cuatro recuadros son obligatorios.
 % ---------------------------------------------------------------------
 
-\begin{caso}
-\redactar{Qué hicimos nosotros: decisión tomada, datos de partida, resultado en pista y qué haríamos distinto.}
+\begin{caso}[el simulador del equipo]
+Con los datos de la hoja de cálculo (masa con piloto \SI{375}{\kilogram}, motor
+de \SI{80}{\kilo\watt} limitado a \SI{5600}{\rpm}, cadena 14/55, paquete
+aerodinámico de \SI{400}{\newton} de carga y \SI{200}{\newton} de resistencia a
+\SI{80}{\kilo\meter\per\hour}) y $\mu=\num{1,4}$, el script da:
+
+\begin{itemize}
+  \item vuelta del circuito sintético de \SI{949}{\meter} en
+        \SI{55,7}{\second}, a \SI{61}{\kilo\meter\per\hour} de media;
+  \item aceleración de \SI{75}{\meter} en \SI{5,3}{\second}, limitada por el par;
+  \item skidpad (radio \SI{9,125}{\meter}) en \SI{5,05}{\second};
+  \item velocidad punta por limitador de \SI{128}{\kilo\meter\per\hour}.
+\end{itemize}
+
+La hoja de cálculo da \SI{3,83}{\second} en la aceleración porque usa como fuerza
+de tracción el agarre del eje trasero (\SI{4194}{\newton}), que es casi el doble
+de lo que el par declarado puede poner en la rueda (unos \SI{2130}{\newton}).
+Las dos cifras no pueden ser ciertas a la vez: o el par real es mayor que el de
+la hoja, o la aceleración real será más lenta. Es la primera cosa que hay que
+aclarar con la curva medida del motor.
+
+\medskip
+\pendientedato[la curva de par medida del motor con el inversor montado, el
+trazado real de la competición y el $\mu$ medido en el skidpad, para volver a
+correr el simulador]
 \end{caso}
 
 \begin{ojo}
 \begin{itemize}
-  \item \redactar{Error que repetimos cada temporada en este tema.}
+  \item Dar como resultado un tiempo absoluto y defenderlo ante un juez.
+  \item Usar el $\mu$ del banco de neumáticos sin escalar.
+  \item Simular un circuito que no se parece al de la competición.
+  \item Meter la potencia máxima como si fuera constante en toda la gama.
+  \item No validar el simulador con la primera medida de pista disponible
+        (skidpad y aceleración).
 \end{itemize}
 \end{ojo}
 
 \begin{entregable}
-\redactar{Qué produce el lector al terminar: plantilla, hoja de cálculo, checklist o apartado del informe.}
+\begin{enumerate}
+  \item El simulador del equipo con los datos del coche y un circuito
+        documentado.
+  \item La tabla de sensibilidades actualizada, que se lleva al design event.
+  \item La comparación entre tiempos simulados y medidos de skidpad y
+        aceleración, en cuanto existan.
+\end{enumerate}
 \end{entregable}
 
 \begin{juez}
 \begin{enumerate}
-  \item \redactar{Pregunta tipo del design event sobre este capítulo.}
+  \item ¿Cuántos segundos por vuelta vale un kilogramo en vuestro coche?
+  \item ¿Cómo habéis decidido el paquete aerodinámico y la relación de
+        transmisión?
+  \item ¿Qué modelo de neumático usa vuestro simulador y de dónde sale el agarre?
+  \item ¿Habéis comparado la simulación con algún dato de pista?
+  \item ¿Qué circuito habéis simulado y por qué es representativo?
 \end{enumerate}
 \end{juez}

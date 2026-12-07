@@ -1,60 +1,733 @@
 % !TeX root = ../../main.tex
 % =====================================================================
 %  El chasis y el reglamento
-%  Responsable: 
-%  Última revisión: 
+%  Responsable: Spas Dimitrov Naydov
+%  Última revisión: 08/09/2026
 % =====================================================================
 \chapter{El chasis y el reglamento}
 \label{ch:chasis_reglamento}
 
 \begin{objetivos}
-  \item \redactar{Objetivo de aprendizaje 1 --- concreto y comprobable.}
-  \item \redactar{Objetivo 2.}
-  \item \redactar{Objetivo 3.}
+  \item Definir los requerimientos para la estructura del chasis de un
+        vehículo de competición.
+  \item Conocer los elementos de seguridad de choque y el artículo del
+        reglamento que regula cada uno.
+  \item Distinguir los métodos de análisis de una estructura de chasis
+        ---cálculo a mano, vigas y láminas--- y saber cuándo usar cada uno.
+  \item Dominar los conceptos básicos de los dos tipos de estructura, tubular y
+        monocasco.
+  \item Especificar las cargas que afectan a la estructura, tanto las que salen
+        de la dinámica del coche como las que impone el reglamento.
 \end{objetivos}
 
-\fichasesion{90 min}{\redactar{capítulos previos}}{\redactar{material}}
+\fichasesion{90 minutos}{Capítulos \ref{ch:mecanica_aplicada},
+\ref{ch:elementos_finitos} y \ref{ch:casos_carga}}%
+{Reglamento de la temporada impreso, el SES en blanco, la plantilla del piloto
+en el CAD y un trozo de tubo con calibre}
 
+En este capítulo asentaremos los conceptos relacionados con la parte más
+estructural del monoplaza, que da la estabilidad y es el puente de unión de
+todos los elementos que deben colaborar. Se ilustrará también cómo establecer
+los casos de carga provenientes de la suspensión y qué hay que tener en cuenta
+en el aspecto de la seguridad del piloto y de los sistemas más críticos
+descritos en la normativa. Esto hace que el chasis se tenga que cerrar en las
+fases finales del proyecto, para una mejor integración en el ensamblaje, ya que
+es lo más flexible y permite dar el espacio necesario en caso de que hiciera
+falta algún ajuste fuera del presupuesto de masas.
+
+\begin{clave}
+El chasis se \emph{cierra} al final, pero se \emph{comprueba contra el
+reglamento} desde el primer boceto. Un chasis que se descubre fuera de normas
+en el mes del SES no se corrige con un retoque: obliga a mover arcos, y con
+ellos el piloto, los anclajes de suspensión y medio coche. La hoja de
+comprobación de este capítulo (el entregable) se abre el primer día y se rellena
+en cada iteración de la geometría.
+\end{clave}
+
+% ---------------------------------------------------------------------
 \section{Estructura primaria: arcos, mamparo y triangulaciones}
 \label{sec:chasis_reglamento:01}
-\pendiente{Pendiente de redactar.}
+\index{estructura primaria}\index{arco principal}\index{arco delantero}
 
+\subsection{Dos tipos de estructura}
+
+El chasis puede estar formado por dos estructuras principales que la norma
+trata de manera similar en concepto, pero en el reglamento viene especificada
+una serie de cálculos y restricciones diferentes por su manufactura:
+\begin{enumerate}
+  \item\textbf{Estructura espacial de tubos.} Como bien se define a sí mismo,
+    es una estructura formada por tubos del material seleccionado formando
+    triángulos a través de la unión de los mismos en sus extremos,
+    definiéndose así los nodos. En el plano tridimensional se busca la unión
+    de estos triángulos formando tetraedros para dar la estabilidad necesaria,
+    generar que la estructura se someta a la carga a través de los nodos y
+    guíe la fuerza por el eje neutro de la barra hacia el resto de nodos.
+
+  \item\textbf{Monocasco.} Formado en este caso a través de placas y
+    revestimientos para albergar el espacio cerrado requerido. Los más
+    modernos están formados por materiales compuestos con fibra de vidrio,
+    carbono o kevlar con una matriz epoxi según finalidad, esfuerzos,
+    presupuesto y manufactura. El reglamento lo define simplemente como un
+    chasis hecho de material compuesto (T1.1.10).
+\end{enumerate}
+Entre ambos existe un tercer caso que conviene nombrar: el \emph{chasis de piel
+trabajante}, un entramado tubular en el que algunos miembros se sustituyen o se
+complementan con una chapa unida estructuralmente a los tubos
+\parencite{seward_racecardesign_2014}. Se compara con los otros dos en el
+capítulo \ref{ch:tubular_vs_monocasco}.
+
+Un concepto clave en el estudio de la dinámica del vehículo es la rigidez
+torsional del chasis, es decir, cuánto se opone la estructura al giro respecto
+al eje longitudinal del vehículo. Esto, como se observa desde la definición,
+afecta directamente a la transferencia de carga transversal y hay que abrir un
+capítulo entero para definirlo bien (capítulo \ref{ch:rigidez_torsional}).
+
+\subsection{Los elementos de la estructura primaria}
+
+El reglamento no pide «un chasis resistente»: pide un conjunto concreto de
+elementos, cada uno con su artículo. Se llama \textbf{estructura primaria} a
+los arcos, sus arriostramientos y soportes, las estructuras de impacto, la placa
+antiintrusión, el mamparo delantero con su soporte y todo miembro que lleve las
+cargas del arnés hacia ellos (T1.1.12). Todo lo demás es secundario y, mientras
+no soporte nada del reglamento, tiene libertad de diseño.
+
+\begin{table}[htbp]
+\centering
+\caption{Elementos de la estructura primaria y artículos de referencia (FS
+Rules 2026). Cada elemento se comprueba contra la geometría del apartado
+\ref{sec:chasis_reglamento:03} y se justifica en el SES.}
+\label{tab:estructura_primaria}
+\begin{tabularx}{\textwidth}{@{}lXl@{}}
+\toprule
+\textbf{Elemento} & \textbf{Qué hace y qué exige de forma resumida} & \textbf{Artículo} \\
+\midrule
+Arco principal & Barra de protección al lado o justo detrás del torso. Una sola
+  pieza continua de tubo cerrado, de acero, sin cortes. Inclinación menor de
+  $10^\circ$ respecto a la vertical por encima del anclaje superior del impacto
+  lateral & T3.9 \\
+Arco delantero & Sobre las piernas, cerca del volante. Sección cerrada continua;
+  ninguna parte a más de $20^\circ$ de la vertical; seis puntos de unión
+  a la estructura & T3.10 \\
+Arriostramiento del arco principal & Barras rectas, unidas como mucho
+  \SI{160}{\milli\meter} por debajo de la cima del arco, con un ángulo incluido de
+  al menos $30^\circ$ con él & T3.11 \\
+Arriostramiento del arco delantero & Al menos dos tubos rectos separados
+  \SI{100}{\milli\meter} en el arco, unidos como mucho \SI{50}{\milli\meter} por
+  debajo de su cima, hasta la estructura delante de los pies & T3.12 \\
+Mamparo delantero & Plano que define el frente del chasis y protege los pies.
+  Es donde se apoya la placa antiintrusión & T3.13 \\
+Soporte del mamparo & Al menos tres tubos por lado (superior, inferior y
+  diagonal) hasta el arco delantero & T3.14 \\
+Estructura de impacto lateral & Al menos tres tubos de acero por lado entre los
+  dos arcos; el superior a entre \SI{240}{\milli\meter} y
+  \SI{320}{\milli\meter} del punto interior más bajo del chasis & T3.15 \\
+Atenuador y placa antiintrusión & Absorben el choque frontal y protegen al
+  piloto de la intrusión. Capítulo \ref{ch:estructuras_impacto} & T3.17 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.0058cm,y=0.0058cm,>={Latex[length=2mm]}]
+  % suelo: punto interior mas bajo del chasis
+  \draw[fusalGris,densely dotted] (-760,0) -- (1800,0);
+  % estructura de impacto lateral (entre arcos) y soporte del mamparo
+  \draw[curvaC,very thick] (0,0) -- (700,0);
+  \draw[curvaC,very thick] (-24,280) -- (653,280);
+  \draw[curvaC,very thick] (0,0) -- (653,280);
+  \draw[curvaD,very thick] (700,0) -- (1250,0);
+  \draw[curvaD,very thick] (653,280) -- (1250,300);
+  \draw[curvaD,very thick] (700,0) -- (1250,300);
+  % arco principal y su arriostramiento
+  \draw[fusalPrim,line width=2.2pt] (0,0) -- (-80,950);
+  \draw[fusalPrim,very thick] (-80,900) -- (-650,120);
+  \draw[fusalPrim,very thick] (-650,120) -- (-8,8);
+  % arco delantero y su arriostramiento
+  \draw[fusalPrim,line width=2.2pt] (700,0) -- (580,720);
+  \draw[fusalPrim,very thick] (580,690) -- (1250,330);
+  % mamparo, placa antiintrusion y atenuador
+  \draw[fusalPrim,line width=2.2pt] (1250,0) -- (1250,330);
+  \draw[fusalSec,line width=2.8pt] (1262,0) -- (1262,330);
+  \draw[fusalSec,fill=fusalSec!14] (1274,60) rectangle (1560,260);
+  % linea de referencia del casco y casco
+  \draw[fusalGris,densely dashed] (-80,950) -- node[above,sloped,cursonota,text=fusalGris,yshift=1pt] {referencia del casco} (580,720);
+  \draw[fusalGris,densely dashed,fill=fusalGris!8] (150,670) circle (150);
+  \node[cursonota,text=fusalGris] at (150,670) {casco};
+  % etiquetas
+  \node[cursonota,anchor=south,text=fusalPrim] at (-80,985) {arco principal};
+  \node[cursonota,anchor=east,text=fusalPrim] at (-330,640)
+       {arriostramiento\\arco principal};
+  \node[cursonota,anchor=south,text=fusalPrim] at (580,750) {arco delantero};
+  \node[cursonota,anchor=south west,text=fusalPrim] at (800,625)
+       {arriostramiento\\arco delantero};
+  \node[cursonota,anchor=north,text=teal!65!black] at (350,-35)
+       {estructura de impacto lateral};
+  \node[cursonota,anchor=north,text=orange!85!black] at (975,-35)
+       {soporte del mamparo};
+  \node[cursonota,anchor=south west,text=fusalPrim] at (1262,345) {mamparo};
+  \node[cursonota,anchor=north,text=fusalSec] at (1417,-35)
+       {placa (AIP) y\\atenuador (IA)};
+\end{tikzpicture}
+\caption[Estructura primaria en alzado]{Estructura primaria de un chasis
+tubular vista de lado, con las proporciones aproximadas de un monoplaza de
+Formula Student (esquema, no a escala exacta). La línea discontinua une las
+cimas de los dos arcos; el casco debe quedar al menos a \SI{50}{\milli\meter} de
+ella (T4.3.1). Los tres tubos de cada lado del impacto lateral y del soporte del
+mamparo forman dos paneles triangulados contiguos.}
+\label{fig:chasis_estructura_primaria}
+\end{figure}
+
+\begin{regla}[triangulación nodo a nodo]
+El reglamento no se conforma con que haya triángulos: define la
+\emph{triangulación nodo a nodo} (T1.1.11) como la disposición en la que una
+carga coplanar aplicada en cualquier nodo produce \emph{únicamente} esfuerzos de
+tracción o compresión en los miembros. Los arcos deben unirse al resto de la
+estructura primaria así, o con un método equivalente (T3.8.1). Un miembro que
+recibe la carga a mitad de tubo, lejos de un nodo, flecta, y eso la definición
+no lo permite.
+\end{regla}
+
+Dos precisiones de detalle que en revisión técnica se miran con lupa y en
+el CAD se olvidan:
+
+\begin{itemize}
+  \item \textbf{Radios de curvatura.} Los arcos se doblan con un radio medido en
+        el eje del tubo de al menos \emph{tres veces el diámetro exterior}, sin
+        arrugas ni fallo de pared, y el tubo doblado debe seguir cumpliendo el
+        momento de inercia mínimo (T3.8.2).
+  \item \textbf{Agujero de inspección.} Cada arco lleva un agujero de
+        \SI{4.5}{\milli\meter} en una zona recta y poco solicitada, con al menos
+        $180^\circ$ de superficie libre alrededor, para que el comisario pueda
+        medir el espesor de pared (T3.8.6).
+\end{itemize}
+
+\subsection{De dónde salen las cargas}
+
+El chasis recibe cuatro familias de cargas, y conviene tenerlas separadas porque
+vienen de sitios distintos y se justifican de formas distintas:
+
+\begin{enumerate}
+  \item \textbf{Suspensión.} Las fuerzas axiales de las seis barras de cada
+        esquina (capítulo \ref{ch:casos_carga}) entran en el chasis por los
+        anclajes y son las que dimensionan la mayor parte de los tubos. Es la
+        carga más importante y la única que depende de cómo conduzca el coche.
+  \item \textbf{Masas suspendidas.} Motor, acumulador, piloto y cableado se
+        apoyan en el chasis y se aceleran con él: en bache, en curva y en
+        frenada.
+  \item \textbf{Aerodinámica.} Se transmite por los soportes de alerones y
+        fondo, y crece con el cuadrado de la velocidad.
+  \item \textbf{El reglamento.} Hay cargas que no dependen de nuestra
+        dinámica, sino de que se haya decidido que una unión tiene que aguantar
+        un valor concreto aunque el coche nunca lo vea (tabla
+        \ref{tab:cargas_reglamento}).
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{Cargas que fija el reglamento (FS Rules 2026). Sustituyen a nuestro
+análisis donde son más altas; no lo sustituyen donde son más bajas.}
+\label{tab:cargas_reglamento}
+\begin{tabularx}{\textwidth}{@{}Xll@{}}
+\toprule
+\textbf{Qué debe aguantar} & \textbf{Valor} & \textbf{Artículo} \\
+\midrule
+Componentes críticos que enumeran T9.3.5, CV5.2.1 y EV5.5.8 (en un eléctrico,
+  sobre todo el acumulador) y sus soportes &
+  \SI{40}{\gacc} longitudinal, \SI{40}{\gacc} lateral, \SI{20}{\gacc} vertical &
+  T3.3.1 \\
+Anclajes de hombro y de cintura del arnés & \SI{13}{\kilo\newton} cada uno & T4.5.3 \\
+Anclajes del anti-submarino & \SI{6.5}{\kilo\newton} & T4.5.3 \\
+Cintura y anti-submarino a menos de \SI{100}{\milli\meter} entre sí &
+  \SI{19.5}{\kilo\newton} conjuntos & T4.5.4 \\
+Cada punto de unión atornillado de la estructura primaria a un monocasco &
+  \SI{30}{\kilo\newton} en cualquier dirección & T3.16.1 \\
+Arco delantero atornillado: seis puntos &
+  $6\times\SI{30}{\kilo\newton}=\SI{180}{\kilo\newton}$ & T3.10.5 \\
+Frenado del coche contra barrera (atenuador) &
+  media $\leq\SI{20}{\gacc}$, pico $\leq\SI{40}{\gacc}$ & T3.19.1 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{ojo}
+Las cargas de la tabla \ref{tab:cargas_reglamento} no se suman a las de
+suspensión ni se multiplican por el coeficiente de seguridad del capítulo
+\ref{ch:casos_carga}: son casos de carga \emph{independientes}, cada uno con su
+criterio de aceptación. Aplicar los \SI{40}{\gacc} del acumulador a todo el
+chasis es un error por el lado caro: solo se aplican al soporte del componente
+y a la ruta de carga hasta la estructura primaria.
+\end{ojo}
+
+% ---------------------------------------------------------------------
 \section{Plantillas y percentiles}
 \label{sec:chasis_reglamento:02}
-\pendiente{Pendiente de redactar.}
+\index{plantilla del piloto}\index{percentil}
 
+\subsection{Las plantillas del reglamento}
+
+La geometría del habitáculo no se diseña desde el piloto hacia fuera, sino
+desde las plantillas hacia dentro: el reglamento define varias figuras que
+\emph{tienen que caber} en el coche, y todo lo demás se coloca alrededor.
+
+\begin{table}[htbp]
+\centering
+\caption{Plantillas de habitáculo y qué comprueba cada una. Las dimensiones
+exactas son las de las figuras del reglamento: se modelan en el CAD a partir
+de ellas, no de esta tabla.}
+\label{tab:plantillas}
+\begin{tabularx}{\textwidth}{@{}lXl@{}}
+\toprule
+\textbf{Plantilla} & \textbf{Qué comprueba} & \textbf{Artículo} \\
+\midrule
+Abertura del habitáculo & Que la boca de entrada es suficiente: la plantilla
+  tiene que pasar en vertical hasta por debajo del miembro superior de impacto
+  lateral, pudiendo moverla adelante y atrás & T4.1.1 \\
+Sección interna & Que el espacio interior no se estrecha entre la abertura y
+  los pedales: debe pasar hasta \SI{100}{\milli\meter} detrás de la cara del
+  pedal más retrasado, con los pedales ajustables en su posición más adelantada
+  & T4.2.1 \\
+Pies y piernas & Que los pies y las piernas quedan totalmente contenidos en la
+  estructura primaria & T4.2.3 \\
+Piloto percentil 95 & Que un piloto grande cabe, con holgura al casco, y
+  que los arcos le protegen & T4.3 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{El piloto de referencia}
+
+El reglamento no usa una persona, sino una figura plana de un hombre de
+percentil 95: dos círculos de \SI{200}{\milli\meter} (la cadera y el hombro)
+unidos por una recta de \SI{490}{\milli\meter}, y un círculo de
+\SI{300}{\milli\meter} que representa la cabeza con el casco (T4.3.2 y
+T4.3.3). Se coloca con el asiento en su posición más retrasada y los pedales en
+la más adelantada, y se exige:
+
+\begin{itemize}
+  \item que la distancia desde el centro del círculo inferior hasta la cara de
+        accionamiento del pedal más retrasado sea de al menos
+        \SI{915}{\milli\meter} (T4.3.4);
+  \item que el círculo de la cabeza quede a \SI{25}{\milli\meter} del
+        reposacabezas (T4.3.4);
+  \item que el casco quede al menos a \SI{50}{\milli\meter} de la recta que une
+        las cimas de los dos arcos, y de la que va hasta el extremo inferior del
+        arriostramiento trasero del arco principal si este se prolonga hacia
+        atrás (T4.3.1).
+\end{itemize}
+
+\begin{clave}
+El percentil 95 es un \emph{caso límite}, no el piloto del equipo. Casi nadie
+del equipo lo es, y por eso hay que diseñar la \textbf{ajustabilidad}: pedalera
+y asiento regulables, o insertos de espuma intercambiables, de forma que el
+piloto de referencia quepa con holgura \emph{y} el piloto real vaya sentado en la
+posición que la ergonomía y el casco piden. Un chasis que solo funciona con la
+plantilla y deja al piloto real flotando en el asiento es un chasis mal
+resuelto. Las dimensiones del piloto real se tratan en el capítulo
+\ref{ch:ergonomia_packaging}.
+\end{clave}
+
+\subsection{Cómo se comprueba en el CAD}
+
+\begin{enumerate}
+  \item \textbf{Modela las plantillas una vez}, como bosquejos o sólidos de
+        referencia en un documento aparte, con las dimensiones de la figura del
+        reglamento de la temporada. Nunca de memoria ni de la temporada
+        anterior.
+  \item \textbf{Colócalas en la posición límite}: asiento atrás, pedales
+        adelante, y en su caso con los reglajes extremos de la pedalera.
+  \item \textbf{Mide} las distancias del reglamento (915, 50, 25 y 100) con la
+        herramienta de medición y guarda una captura en la hoja de comprobación.
+  \item \textbf{Repite tras cada cambio} de los arcos, del suelo o de la
+        pedalera: es la comprobación que más se rompe sin darse cuenta.
+  \item \textbf{Contrasta con una plantilla física} fabricada antes de soldar.
+        Un cartón rígido a escala 1:1 detecta en cinco minutos lo que el CAD
+        esconde: volante, columna, cableado, el borde de una carrocería.
+\end{enumerate}
+
+\begin{ojo}
+La plantilla pasa por \emph{la abertura del habitáculo}, no por la abertura
+teórica del CAD. Cualquier elemento que se interponga en la práctica ---volante,
+palanca, cableado del tablero, un larguero adicional para rigidizar--- cuenta.
+Consulta el artículo de la temporada para saber qué elementos pueden estar
+presentes durante la prueba y cuáles se retiran, y no lo des por sabido.
+\end{ojo}
+
+% ---------------------------------------------------------------------
 \section{Requisitos de tubos y materiales}
 \label{sec:chasis_reglamento:03}
-\pendiente{Pendiente de redactar.}
+\index{tubos mínimos}\index{acero}
 
+\subsection{Tabla de tubos mínimos}
+
+Para un chasis de acero, el reglamento no te obliga a usar un tubo concreto: te
+obliga a que cada miembro cumpla \emph{tres} condiciones a la vez ---espesor de
+pared, área de la sección y momento de inercia--- según la función que cumpla.
+Es la tabla 4 del reglamento (T3.2.1):
+
+\begin{table}[htbp]
+\centering
+\caption{Requisitos mínimos de los miembros de la estructura primaria en acero
+(FS Rules 2026, tabla 4). La última columna indica el tubo de referencia: no
+el único que vale, sino el que da exactamente esos números.}
+\label{tab:tubos_minimos}
+\begin{tabularx}{\textwidth}{@{}Xrrrl@{}}
+\toprule
+\textbf{Aplicación} & \textbf{Pared} & \textbf{Área} & \textbf{Inercia $I$} & \textbf{Referencia} \\
+\midrule
+Arcos principal y delantero; barra del arnés de hombro &
+  \SI{2.0}{\milli\meter} & \SI{173}{\milli\meter\squared} &
+  \SI{11320}{\milli\meter\tothe{4}} & $\approx 25{,}4\times 2{,}4$ \\
+Estructuras de impacto, mamparo, arriostramiento de arcos, anclajes del arnés &
+  \SI{1.2}{\milli\meter} & \SI{119}{\milli\meter\squared} &
+  \SI{8509}{\milli\meter\tothe{4}} & $25{,}4\times 1{,}6$ \\
+Soporte del mamparo; soportes del arriostramiento del arco principal &
+  \SI{1.2}{\milli\meter} & \SI{91}{\milli\meter\squared} &
+  \SI{6695}{\milli\meter\tothe{4}} & $25{,}4\times 1{,}2$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+El área y la inercia de un tubo de diámetro exterior $D$ y espesor $t$ (con
+$d = D - 2t$ el diámetro interior) son
+
+\begin{equation}
+  A = \frac{\pi}{4}\,(D^2 - d^2), \qquad
+  I = \frac{\pi}{64}\,(D^4 - d^4)
+  \label{eq:tubo_AI}
+\end{equation}
+
+y con ellas se comprueba cada candidato. La columna «Referencia» de la tabla
+\ref{tab:tubos_minimos} sale de aplicar \eqref{eq:tubo_AI}: los tubos de
+\SI{25.4}{\milli\meter} (una pulgada) de \SI{1.6}{\milli\meter} y de
+\SI{1.2}{\milli\meter} reproducen, con el redondeo del propio reglamento, el área
+y la inercia de las filas segunda y tercera, que es de donde salen los mínimos
+(con la inercia redondeada a la unidad, como hace la tabla, el tubo de
+referencia cumple). Todo lo que sigue
+puede reproducirse con el programa \texttt{Codigo/chasis/tubos\_ses.py}.
+
+\begin{table}[htbp]
+\centering
+\caption{Tubos candidatos calculados con \eqref{eq:tubo_AI}. «Arcos», «Impacto» y
+«Soporte» indican si el tubo cumple las tres condiciones de cada fila de la
+tabla \ref{tab:tubos_minimos}. La masa lineal supone acero de
+$\SI{7850}{\kilogram\per\cubic\meter}$.}
+\label{tab:tubos_candidatos}
+\begin{tabular}{@{}rrrrrccc@{}}
+\toprule
+$D$ (mm) & $t$ (mm) & $A$ (mm$^2$) & $I$ (mm$^4$) & kg/m & Arcos & Impacto & Soporte \\
+\midrule
+25,4 & 1,2 &  91,2 &  6695 & 0,72 & no & no & \textbf{sí} \\
+25,4 & 1,6 & 119,6 &  8509 & 0,94 & no & \textbf{sí} & sí \\
+25,0 & 1,5 & 110,7 &  7676 & 0,87 & no & no & sí \\
+28,0 & 1,5 & 124,9 & 10997 & 0,98 & no & sí & sí \\
+30,0 & 1,5 & 134,3 & 13674 & 1,05 & no & sí & sí \\
+35,0 & 1,2 & 127,4 & 18220 & 1,00 & no & sí & sí \\
+25,4 & 2,4 & 173,4 & 11592 & 1,36 & \textbf{sí} & sí & sí \\
+30,0 & 2,0 & 175,9 & 17329 & 1,38 & sí & sí & sí \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{clave}
+Lo que la tabla \ref{tab:tubos_candidatos} enseña es qué condición \emph{manda}.
+En las estructuras de impacto y en el soporte del mamparo manda el \textbf{área}
+(la masa por metro está fijada por ella: \SI{0.94}{\kilogram\per\meter} como
+mínimo en la segunda fila), y la inercia sobra. Entonces cuesta lo mismo en masa
+un tubo de \SI{25.4}{\milli\meter} que uno más ancho de pared más fina con el
+mismo área, y el segundo es más rígido y pandea mucho menos (la razón
+$P_{cr}\propto r_m^2$ del capítulo \ref{ch:mecanica_aplicada}). Lo frena la pared
+mínima de \SI{1.2}{\milli\meter}, el coste del tubo y lo difícil que es soldar
+paredes tan finas sin quemarlas. En los arcos, en cambio, manda el espesor de
+\SI{2.0}{\milli\meter} y el área de \SI{173}{\milli\meter\squared}: el tubo
+mínimo es casi único.
+\end{clave}
+
+\subsection{Material y propiedades que se usan en el SES}
+
+\begin{itemize}
+  \item \textbf{Acero sin alear} (T3.2.2): como máximo \SI{0.3}{\percent} de
+        carbono, \SI{1.7}{\percent} de manganeso y \SI{0.6}{\percent} de
+        cualquier otro elemento. Pide siempre al proveedor el \emph{certificado
+        con la composición} y archívalo: es la primera cosa que se pregunta si
+        alguien duda del tubo.
+  \item \textbf{Propiedades que se asumen en el SES} (T3.2.4), o las del material
+        documentado si son más bajas:
+        \begin{center}
+        \begin{tabular}{@{}lSS@{}}
+        \toprule
+        & {Sin soldar} & {Soldado} \\
+        \midrule
+        Módulo $E$ (\si{\giga\pascal}) & 200 & 200 \\
+        Límite elástico $S_y$ (\si{\mega\pascal}) & 305 & 180 \\
+        Resistencia última $S_u$ (\si{\mega\pascal}) & 365 & 300 \\
+        \bottomrule
+        \end{tabular}
+        \end{center}
+        La diferencia entre las dos columnas es la \emph{zona afectada por el
+        calor}: el reglamento da por hecho que la soldadura rebaja el material
+        y obliga a contar con ello.
+  \item \textbf{Aceros aleados} (T3.4.3): se permiten, pero con ensayo y
+        documentación en el SES. Como la soldadura rebaja al material hacia los
+        valores de la tabla anterior, la ventaja del 4130 o del 25CrMo4 se
+        diluye si no se trata térmicamente después de soldar, que es raro en un
+        equipo universitario. \textcite{seward_racecardesign_2014} lo resume:
+        los aceros «aeronáuticos» producen la solución más ligera, pero son
+        mucho más caros y pueden exigir soldadura especial.
+  \item \textbf{Tubos que no cuentan} (T3.2.5): un tubo con menos de
+        \SI{1.2}{\milli\meter} de pared o con inercia menor de
+        \SI{6695}{\milli\meter\tothe{4}} se considera \emph{no estructural}. Sirve
+        para sujetar paneles, no para el reglamento.
+\end{itemize}
+
+\subsection{Detalles de taller que el reglamento regula}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lXl@{}}
+\toprule
+\textbf{Qué} & \textbf{Qué exige} & \textbf{Artículo} \\
+\midrule
+Agujeros taladrados & Todo agujero en un miembro de la estructura primaria,
+  salvo los de inspección, se contempla en el SES & T3.2.3 \\
+Miembros doblados o de varios tubos & Necesitan un tubo de apoyo en el punto de
+  mayor desviación, del mismo tamaño, que acabe en un nodo y con un ángulo de
+  como mucho $30^\circ$ con el plano del tubo & T3.2.6 \\
+Cordones de soldadura & No se pueden alterar mecánicamente (no se lijan ni se
+  amolan para «dejarlos bonitos») & T3.2.7 \\
+Uniones pegadas & Los valores nominales y ensayados del adhesivo se reducen un
+  \SI{50}{\percent} & T3.2.8 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Materiales alternativos}
+
+El reglamento permite materiales distintos del acero para la estructura
+primaria, con tres excepciones (T3.4.1): el \textbf{arco principal y su
+arriostramiento deben ser de acero}, el arco delantero debe ser metálico (se
+admite aluminio soldado) y \textbf{cualquier estructura primaria soldada debe
+ser de acero}. Cualquier otro material exige \emph{ensayo físico} que demuestre la
+equivalencia con los mínimos del acero (T3.4.2), y los componentes críticos no
+pueden ser de material no metálico salvo laminados de fibra (T3.4.4). Las
+posibilidades y sus problemas se comparan en el capítulo
+\ref{ch:tubular_vs_monocasco}, y el caso de los compuestos, en el
+\ref{ch:materiales_compuestos}.
+
+\begin{ojo}
+Un espesor nominal no es un espesor real. El tubo comprado como
+\SI{1.6}{\milli\meter} puede llegar con paredes algo más finas dentro de la
+tolerancia del proveedor, y el doblado afina la pared en la parte exterior de
+la curva. Mide con calibre y micrómetro tubos y arcos \emph{antes} de soldar, y
+no diseñes con un margen del cero por ciento sobre los mínimos de la tabla.
+\end{ojo}
+
+% ---------------------------------------------------------------------
 \section{El Structural Equivalency Spreadsheet}
 \label{sec:chasis_reglamento:04}
-\pendiente{Pendiente de redactar.}
+\index{SES}\index{equivalencia estructural}
 
+\subsection{Qué es y qué demuestra}
+
+El \textbf{SES} (\emph{Structural Equivalency Spreadsheet}) es el documento en
+el que el equipo demuestra al comité técnico que su estructura primaria cumple
+el reglamento, o es equivalente a la de acero que este describe. Todos los
+equipos deben entregarlo junto con el \textbf{SE3D}, un modelo 3D del chasis, y
+los equipos eléctricos, además, el \textbf{ASES} (T3.7.1). Las plantillas se
+descargan de la web de la competición (T3.7.2).
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Documento} & \textbf{Qué contiene} \\
+\midrule
+SES & La hoja de cálculo con cada miembro de la estructura primaria: material,
+  dimensiones, y la comprobación contra los mínimos. En un monocasco, el
+  cálculo de rigidez a flexión y los resultados de probetas \\
+SE3D & Modelo CAD del chasis con los miembros de la estructura primaria y sus
+  uniones. En un monocasco muestra además piel interior, piel exterior y espesor
+  del núcleo (T3.7.3). En un vehículo eléctrico incluye el contenedor del
+  acumulador \\
+ASES & Hoja equivalente para el contenedor del acumulador en los vehículos
+  eléctricos (T3.7.1) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Un SES de chasis tubular es en buena parte un inventario ordenado de tubos, y por
+eso se llena en media tarde \emph{si el diseño está limpio}. El de un monocasco es
+otra cosa: es un informe de ensayos (capítulo \ref{ch:materiales_compuestos}).
+
+\subsection{Cómo se trabaja con él}
+
+\begin{enumerate}
+  \item \textbf{Una tabla de tubos del equipo} con identificador de miembro,
+        función, diámetro, espesor, longitud y proveedor. Es la fuente de verdad:
+        el SES, el SE3D y la lista de despiece salen de ella.
+  \item \textbf{Cada tubo se asigna a una fila} de la tabla
+        \ref{tab:tubos_minimos}. La asignación depende de lo que el tubo \emph{hace},
+        no de su tamaño: un tubo grande de una estructura de impacto sigue siendo
+        de la fila de impacto.
+  \item \textbf{Se comprueba la geometría} en el CAD con la lista de
+        verificación del entregable: ángulos de arcos y arriostramientos,
+        alturas del impacto lateral, ancho del mamparo...
+  \item \textbf{Se anotan los agujeros}, los tubos de apoyo y los injertos (T3.2.3
+        y T3.2.6).
+  \item \textbf{Se genera el SE3D} desde el CAD actual, y se comprueba que
+        cada tubo del SE3D está en el SES y viceversa.
+  \item \textbf{Se entrega, se espera la aprobación y se congela.}
+\end{enumerate}
+
+\begin{ojo}
+\textbf{El coche se construye como dice el SES.} El reglamento lo establece
+literalmente (T3.7.4), y exige además llevar a la revisión técnica una copia del
+SES aprobado (T3.7.5). Cambiar un tubo o un espesor entre el SES y el taller, por
+bien intencionado que sea, deja al coche fuera de lo aprobado. Cualquier cambio
+posterior se comunica y se aprueba antes de soldar, y el SES y el SE3D se
+actualizan juntos.
+\end{ojo}
+
+\begin{clave}
+El SES no sirve para \emph{demostrar} que el chasis es bueno, sino para demostrar
+que \emph{cumple}. La seguridad del piloto no la garantiza la hoja, la garantiza
+la soldadura. Por eso el SES es una condición necesaria, y el control de
+fabricación (capítulo \ref{ch:fabricacion_tubular}) es el que lo hace verdad.
+\end{clave}
+
+% ---------------------------------------------------------------------
 \section{Egress test}
 \label{sec:chasis_reglamento:05}
-\pendiente{Pendiente de redactar.}
+\index{egress}\index{evacuación}
+
+La prueba de \emph{egress} comprueba que el piloto puede salir del coche con
+rapidez en una emergencia. Con el piloto completamente sentado, con las manos
+sobre el volante conectado y con el equipo exigido puesto (T13.3), tiene que
+salir \textbf{por un lado} en menos de \textbf{5 segundos}; el tiempo termina
+cuando ambos pies tocan el suelo (T4.11.1). Parece fácil. Es una prueba que
+se falla más de lo que parece, y casi nunca por culpa del chasis.
+
+\subsection{Dónde se pierde el tiempo}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lXl@{}}
+\toprule
+\textbf{Obstáculo} & \textbf{Por qué ocurre} & \textbf{Solución habitual} \\
+\midrule
+Volante & Sin desconexión rápida no se puede sacar; con ella, hay que
+  accionarla con una mano mientras se desabrocha el arnés
+  (T2.8.5) & Desconexión de una mano, accesible con guantes \\
+Arnés & Cierre mal situado o demasiadas correas & Cierre al centro del pecho,
+  libre de cableado \\
+Rodillas y pedalera & El volante no sale por delante de las rodillas o los muslos
+  chocan con el borde del habitáculo & Abertura generosa y bordes redondeados \\
+Hombros & Si un miembro del chasis pasa junto al cuello, el reglamento exige
+  impedir que los hombros pasen por debajo (T4.4.1), y hay que sacarlos por
+  encima & Altura del larguero y forma de la abertura \\
+Cableado y carrocería & Se enganchan en la salida & Recorrido libre de elementos
+  sueltos \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Alrededor de la salida, otros artículos del reglamento que conviene recordar a
+la vez: todos los mandos se accionan desde el habitáculo y sin que ninguna parte
+del piloto sobresalga de los planos verticales tangentes a la estructura de
+impacto lateral (T4.9.1); el volante no debe estar a más de
+\SI{250}{\milli\meter} por detrás del arco delantero (T2.8.6), y las superficies
+con las que el piloto pueda contactar tienen que mantenerse por debajo de
+\SI{60}{\celsius} (T4.6.2).
+
+\subsection{Cómo se prepara}
+
+\begin{enumerate}
+  \item \textbf{Cronometra desde el principio}, con el piloto equipado de verdad
+        (casco, mono, guantes y el resto del equipo del T13.3) y no con ropa de calle. El equipo
+        añade mucho tiempo.
+  \item \textbf{Pruébalo con todos los pilotos}, el más grande y el más pequeño
+        incluidos, y con el asiento y la pedalera en cada posición.
+  \item \textbf{Fija un objetivo interno con margen} ---por ejemplo, tres
+        segundos--- y repite hasta cumplirlo diez veces seguidas. La competición
+        añade nervios.
+  \item \textbf{Repite tras cada cambio} de volante, arnés o abertura. Es el tipo
+        de cosa que se rompe en una modificación sin relación aparente.
+  \item \textbf{Entrena también el procedimiento}: el piloto ha de saber en qué
+        orden suelta cada cosa sin pensar.
+\end{enumerate}
 
 % ---------------------------------------------------------------------
 %  Cierre del capítulo: los cuatro recuadros son obligatorios.
 % ---------------------------------------------------------------------
 
-\begin{caso}
-\redactar{Qué hicimos nosotros: decisión tomada, datos de partida, resultado en pista y qué haríamos distinto.}
+\begin{caso}[Un tubular de acero E355 con 5 mm de margen en la batalla]
+Nuestro coche es un \textbf{tubular espacial de acero E355}, con un chasis
+desnudo (con soportes y pintura) de \SI{49.1}{\kilogram} y una rigidez torsional
+calculada por elementos finitos de \SI{1273.8}{\newton\meter\per\degree}
+(capítulo \ref{ch:rigidez_torsional}). El atenuador es de honeycomb de aluminio
+(capítulo \ref{ch:estructuras_impacto}). La masa del coche sin piloto es de
+\SI{300}{\kilogram}.
+
+La cifra más ajustada que sale de comparar estos datos con el reglamento es la
+\textbf{batalla}: \SI{1530}{\milli\meter} frente a un mínimo de
+\SI{1525}{\milli\meter} (T2.9.1). Cinco milímetros de margen son los que le
+quedan a la tolerancia acumulada de utillaje, soldadura y reglaje (capítulo
+\ref{ch:fabricacion_tubular}); un chasis soldado sin controlar y desplazado dos
+o tres milímetros en cada eje deja de ser un asunto de rigurosidad para
+convertirse en un incumplimiento. La lección es medir la batalla del coche
+\emph{construido}, no la del CAD.
+
+\medskip
+\pendientedato[la tabla de tubos reales de la estructura primaria (diámetro y
+espesor por miembro) contrastada con la tabla \ref{tab:tubos_minimos}, el
+certificado de composición del lote de E355, el tiempo de egress medido con cada
+piloto, y lo que cambiaríamos del chasis de esta temporada]
 \end{caso}
 
 \begin{ojo}
 \begin{itemize}
-  \item \redactar{Error que repetimos cada temporada en este tema.}
+  \item Cerrar el chasis y mirar el reglamento después, en lugar de abrir la
+        hoja de comprobación el primer día.
+  \item Dar un tubo por válido por tener «el diámetro de siempre» sin calcular
+        área e inercia con \eqref{eq:tubo_AI} ni medir el espesor real.
+  \item Olvidar los agujeros de los miembros de la estructura primaria (T3.2.3) o
+        amolar los cordones para dejarlos bonitos (T3.2.7).
+  \item Trabajar con el reglamento o la plantilla de la temporada anterior.
+  \item Comprobar el habitáculo solo con el piloto del equipo y no con la
+        plantilla del percentil 95.
+  \item Cambiar el chasis después de aprobado el SES sin actualizar el SES y el
+        SE3D.
+  \item Cronometrar la salida en el taller, con ropa de calle y con el volante
+        quitado.
+  \item Dar por buenas las cifras de este capítulo sin mirar la versión vigente
+        del reglamento: los números son los de la edición 2026 y cambian.
 \end{itemize}
 \end{ojo}
 
 \begin{entregable}
-\redactar{Qué produce el lector al terminar: plantilla, hoja de cálculo, checklist o apartado del informe.}
+\begin{enumerate}
+  \item La \textbf{hoja de comprobación del reglamento}: una fila por artículo de
+        la tabla \ref{tab:estructura_primaria} y de los apartados de este
+        capítulo, con el valor medido en el CAD, el valor exigido y quién lo ha
+        comprobado.
+  \item La \textbf{tabla de tubos} del equipo, con identificador, función,
+        $D$, $t$, $A$, $I$ y fila de la tabla \ref{tab:tubos_minimos} a la que
+        pertenece cada miembro.
+  \item El \textbf{SES y el SE3D} entregados, y la copia aprobada preparada para
+        la revisión técnica.
+  \item La \textbf{plantilla física} del habitáculo a escala 1:1 y la ficha de
+        resultados de egress de cada piloto.
+\end{enumerate}
 \end{entregable}
 
 \begin{juez}
 \begin{enumerate}
-  \item \redactar{Pregunta tipo del design event sobre este capítulo.}
+  \item ¿Cómo habéis comprobado que los arcos y sus arriostramientos cumplen el
+        reglamento? Enseñadme los ángulos.
+  \item ¿Qué tubo es este miembro y a qué fila de la tabla de tubos pertenece?
+        ¿Cómo lo habéis verificado?
+  \item ¿De dónde sale el material? ¿Tenéis el certificado de composición?
+  \item ¿Qué propiedades habéis usado para las zonas soldadas y por qué?
+  \item ¿Qué tiempo de egress tenéis y con qué piloto y con qué equipo?
+  \item ¿Hay alguna diferencia entre el chasis que habéis construido y el SES que
+        entregasteis?
+  \item ¿Qué pasa si entra en el coche un piloto de percentil 95?
 \end{enumerate}
 \end{juez}

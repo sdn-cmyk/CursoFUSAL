@@ -26,9 +26,10 @@ un calibre}
 Si la cinemática decide en qué postura llega el neumático al suelo, este
 capítulo decide \emph{con qué fuerza} y \emph{con qué rapidez}. Muelles y
 barras reparten la carga; los amortiguadores controlan cómo se llega de un
-estado a otro. Es también el capítulo con más ajustes que se tocan en pista,
-así que conviene entenderlo bien: es donde más rápido se gana y donde más
-fácil se estropea un coche que iba bien.
+estado a otro. Es también el capítulo con más parámetros ajustables en pista,
+lo que lo hace especialmente rentable de dominar: concentra tanto las mejoras
+más rápidas como los cambios que más fácilmente empeoran un coche que ya
+funcionaba.
 
 % ---------------------------------------------------------------------
 \section{Relación de instalación}
@@ -400,9 +401,10 @@ Las decisiones tomadas, y su lógica:
   \item \textbf{Amortiguamiento objetivo $\zeta$ entre \num{0.6} y \num{0.7}},
         partiendo del amortiguamiento crítico de nuestra masa y rigidez. A
         partir de ahí, compresión y extensión se afinan en pista.
-  \item \textbf{Todo sesgado a la comodidad y la estabilidad}, no al agarre de
-        pico. Es coherente con el objetivo de la temporada: rodar mucho y
-        recoger datos, no arañar décimas.
+  \item \textbf{Todo el conjunto sesgado hacia la estabilidad y la
+        previsibilidad}, no hacia el agarre de pico. Es coherente con el
+        objetivo de la temporada: acumular kilómetros y datos antes que buscar
+        prestaciones.
 \end{itemize}
 
 Y las limitaciones que hay que reconocer:
@@ -418,8 +420,14 @@ Y las limitaciones que hay que reconocer:
 \end{itemize}
 
 \medskip
-\otrodia[Faltan las frecuencias objetivo delante y detrás, el $\MR$ medido, las
-rigideces de muelle montadas y el diámetro de barra con sus posiciones.]
+Los valores de diseño de la hoja del equipo: frecuencias de \SI{2,5}{\hertz}
+delante y \SI{3,0}{\hertz} detrás, $\MR=1$, muelles de \SI{14,56}{} y
+\SI{31,44}{\newton\per\milli\meter} y sin barras estabilizadoras
+\parencite{fusal_calcs_2026}.
+
+\pendientedato[el $\MR$ medido en el coche montado, los muelles comerciales
+elegidos (los de catálogo no serán exactamente 14,56 y 31,44) y la decisión
+sobre barras estabilizadoras]
 \end{caso}
 
 \begin{ojo}

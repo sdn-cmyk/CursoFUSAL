@@ -1,60 +1,251 @@
 % !TeX root = ../../main.tex
 % =====================================================================
 %  Lado líquido: bomba y circuito
-%  Responsable: 
-%  Última revisión: 
+%  Responsable:
+%  Última revisión:
 % =====================================================================
 \chapter{Lado líquido: bomba y circuito}
 \label{ch:lado_liquido}
 
 \begin{objetivos}
-  \item \redactar{Objetivo de aprendizaje 1 --- concreto y comprobable.}
-  \item \redactar{Objetivo 2.}
-  \item \redactar{Objetivo 3.}
+  \item Calcular el caudal real de agua cortando la curva de la bomba con la del
+        circuito.
+  \item Saber cuánto importa el caudal de agua para el calor disipado (poco) y
+        para los componentes (mucho).
+  \item Dimensionar mangueras, vaso de expansión y presiones del circuito.
+  \item Elegir arquitectura y refrigerante cumpliendo el reglamento y las fichas
+        de los componentes.
 \end{objetivos}
 
-\fichasesion{90 min}{\redactar{capítulos previos}}{\redactar{material}}
+\fichasesion{90 minutos}{Capítulos \ref{ch:balance_termico} y
+\ref{ch:fundamentos_intercambiadores}}%
+{Fichas de motor, controladora y bomba, y el modelo de refrigeración del equipo}
 
+% ---------------------------------------------------------------------
 \section{Curva de bomba y curva del circuito}
 \label{sec:lado_liquido:01}
-\pendiente{Pendiente de redactar.}
+\index{bomba!punto de operación}\index{curva del circuito}
 
+Como en el lado del aire, el caudal real no es el de catálogo: es el corte de la
+curva de la bomba con la del circuito,
+
+\begin{equation}
+  \Delta p_{\text{bomba}}(\dot V) = \sum_i K_i\,\dot V^2 =
+  \Delta p_{\text{motor}} + \Delta p_{\text{radiador}} +
+  \Delta p_{\text{mangueras}} + \dots
+  \label{eq:punto_agua}
+\end{equation}
+
+donde cada componente se caracteriza por su pérdida de carga a un caudal de
+referencia (ficha del fabricante o ensayo) y se escala con el cuadrado del
+caudal. En el circuito del motor del equipo, con la bomba CWA150 al
+\SI{100}{\percent}, el equilibrio cae en \SI{25,1}{\liter\per\minute}: el motor se
+lleva \SI{1,28}{\bar}, las mangueras \SI{0,10}{} y el radiador solo \SI{0,02}{}.
+\textbf{La pérdida de carga está en los componentes y las mangueras, no en el
+radiador.}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\linewidth]{refrigeracion/refri_circuito.png}
+\caption[Circuito hidráulico]{Selección de bomba y presiones a lo largo del
+circuito para los dos lazos, con el margen de cavitación en la aspiración
+\parencite{fusal_modelo_refrigeracion}.}
+\label{fig:refri_circuito}
+\end{figure}
+
+\subsection{Un circuito o dos}
+
+Poner motor y controladora en serie en un único lazo parece más sencillo, pero el
+modelo del equipo lo descarta por dos razones:
+
+\begin{enumerate}
+  \item \textbf{Hidráulica.} En serie, la pérdida de carga a
+        \SI{25}{\liter\per\minute} suma \SI{3,55}{\bar} y la bomba solo da
+        \SI{1,40}{}: el caudal cae a unos \SI{17}{\liter\per\minute}, por debajo
+        de los \SI{19}{} mínimos que pide la controladora DTI para dar su corriente
+        continua.
+  \item \textbf{Térmica.} En serie, los dos componentes comparten temperatura de
+        agua, y la fija el más exigente: la controladora (agua de entrada
+        $\le\SI{60}{\celsius}$), cuando el motor aguanta \SI{80}{}. Hace falta el
+        doble de radiador: cuatro módulos en lugar de dos.
+\end{enumerate}
+
+% ---------------------------------------------------------------------
 \section{Caudal y su efecto sobre la disipación}
 \label{sec:lado_liquido:02}
-\pendiente{Pendiente de redactar.}
+\index{caudal de agua}
 
+Con el aire como cuello de botella, el caudal de agua influye poco en el calor:
+su elasticidad en el modelo del equipo es \num{0,08}, y bajar de
+\SI{25}{} a \SI{8}{\liter\per\minute} solo cuesta un \SI{17}{\percent}. Pero el
+caudal sí importa a los componentes:
+
+\begin{itemize}
+  \item cada fabricante pide una \textbf{ventana de caudal} (la DTI, de
+        \SI{19,0}{} a \SI{25,3}{\liter\per\minute}; la W90, de \SI{6}{} a
+        \SI{12}{});
+  \item y un \textbf{máximo de presión} en la placa fría (\SI{2,0}{\bar} en la
+        DTI).
+\end{itemize}
+
+Con la W90 había que frenar la bomba al \SI{70}{\percent} (PWM) para no pasarse de
+su ventana; con la DTI la CWA150 va al \SI{100}{\percent} y da
+\SI{20,8}{\liter\per\minute} con \SI{1,91}{\bar} en la placa
+(figura~\ref{fig:refri_ajuste_bomba}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\linewidth]{refrigeracion/refri_ajuste_bomba.png}
+\caption[Ajuste de la bomba]{Ajuste de la bomba CWA150 por PWM para la ventana de
+caudal de la controladora \parencite{fusal_modelo_refrigeracion}.}
+\label{fig:refri_ajuste_bomba}
+\end{figure}
+
+% ---------------------------------------------------------------------
 \section{Mangueras, racores y pérdidas}
 \label{sec:lado_liquido:03}
-\pendiente{Pendiente de redactar.}
+\index{mangueras}
 
+El diámetro de manguera se elige por velocidad: entre \SI{1}{} y
+\SI{2,5}{\meter\per\second}. Por debajo, el agua no arrastra las burbujas hacia
+el vaso; por encima, la pérdida de carga se dispara. Para los caudales del equipo
+eso deja \SI{16}{} o \SI{19}{\milli\meter} de diámetro interior:
+
+\begin{center}
+\begin{tabular}{@{}rrr@{}}
+\toprule
+\textbf{D. int. [mm]} & \textbf{Motor, 25,1 L/min [m/s]} &
+\textbf{Ctrl., 20,8 L/min [m/s]} \\
+\midrule
+13 & 3,15 (rápida) & 2,62 (rápida) \\
+16 & 2,08 & 1,73 \\
+19 & 1,48 & 1,22 \\
+22 & 1,10 & 0,91 (lenta) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Cada codo, racor y cambio de sección suma pérdida. Las reglas: radios de curvatura
+amplios, racores de paso total, el menor número posible de transiciones y
+abrazaderas adecuadas al diámetro y la temperatura.
+
+% ---------------------------------------------------------------------
 \section{Vaso de expansión y purga}
 \label{sec:lado_liquido:04}
-\pendiente{Pendiente de redactar.}
+\index{vaso de expansión}\index{cavitación}
 
+El vaso tiene tres funciones: absorber la dilatación del agua, presurizar el
+circuito y desairearlo. La dilatación es pequeña (\SI{23}{\milli\liter} en el
+circuito del motor, de \SI{1,2}{\liter}); lo que fija el tamaño es la cámara de
+aire y la reserva de llenado. Con \SI{0,5}{\liter} por circuito sobra.
+
+La presión del tapón y la posición del vaso fijan la presión en todo el
+circuito. El punto más bajo está en la aspiración de la bomba, donde se comprueba
+la \textbf{cavitación}: la presión absoluta tiene que estar muy por encima de la
+de vapor a esa temperatura. En el modelo del equipo, con el vaso a
+\SI{0,30}{\bar} manométricos y \SI{35}{\centi\meter} por encima de la bomba, la
+aspiración está a \SI{133}{\kilo\pascal} absolutos frente a
+\SI{26}{\kilo\pascal} de vapor a \SI{66}{\celsius}: sin riesgo.
+
+\begin{clave}
+El tarado del tapón es parte del diseño. Con el vaso a \SI{0,30}{\bar} la placa de
+la DTI ve \SI{1,91}{\bar}; con \SI{0,50}{\bar} vería \SI{2,11}{} y superaría su
+máximo de \SI{2,0}{}.
+\end{clave}
+
+Para purgar: el vaso en el punto más alto, el radiador con la entrada arriba y
+llenar con la bomba en marcha hasta que no salgan burbujas.
+
+% ---------------------------------------------------------------------
 \section{Fluido refrigerante y reglamento}
 \label{sec:lado_liquido:05}
-\pendiente{Pendiente de redactar.}
+\index{refrigerante}
+
+El fluido afecta a la capacidad. El glicol al \SI{50}{\percent} casi triplica la
+viscosidad, el Reynolds del tubo del radiador cae por debajo de 2300, el flujo
+pasa a laminar y el coeficiente de película del agua se desploma: el modelo del
+equipo pierde un \SI{22}{\percent} de calor.
+
+Además, el reglamento restringe el refrigerante \parencite{fsg_rules_2026}.
+Los motores de combustión refrigerados por agua solo pueden usar agua sola
+(T7.2.1), y el resto de circuitos ---motor eléctrico, acumulador, electrónica de
+alta tensión--- solo agua sola, aire o aceite (T7.2.2). El glicol queda fuera:
+un derrame en pista es muy resbaladizo y cuesta limpiarlo. El reglamento habla de
+agua \emph{sola} (\emph{plain water}) y no menciona inhibidores de corrosión, así
+que no se puede dar por admitido ningún aditivo: si se quiere usar uno, se
+pregunta por el cauce oficial y se guarda la respuesta por escrito.
+
+\begin{ojo}
+La documentación de la controladora DTI pide refrigerante con glicol, y el modelo
+Simulink del equipo tiene preparada esa opción. Antes de decidir, hay que
+comprobar qué admite el reglamento y, si solo admite agua, pedir confirmación
+por escrito al fabricante de que la DTI puede trabajar con agua.
+\end{ojo}
+
+\begin{regla}[circuito de refrigeración, FS Rules 2026 v1.0]
+\begin{itemize}
+  \item \textbf{Protección de dedos} (T7.3.5): las piezas que giran con el coche
+        parado, como los ventiladores, llevan una protección de malla o chapa
+        perforada que no deje pasar un objeto de \SI{12}{\milli\meter} de
+        diámetro.
+  \item \textbf{Recipiente de rebose} (T7.2.5 y T7.2.6): los venteos del
+        circuito descargan en un recipiente propio con capacidad de al menos el
+        \SI{10}{\percent} del fluido del circuito, y nunca menos de
+        \SI{100}{\milli\liter} si el circuito es de agua sola o de
+        \SI{900}{\milli\liter} si es de otro fluido.
+  \item \textbf{Montaje del recipiente} (T7.2.8 y T7.2.9): rígido al chasis,
+        detrás del cortafuegos y por debajo de la altura de los hombros del
+        piloto, con un tubo de venteo de al menos \SI{3}{\milli\meter} de
+        diámetro interior que baje hasta el fondo del chasis y salga fuera de la
+        carrocería.
+  \item \textbf{Potencia de ventiladores} (T11.11.1): la potencia nominal total
+        de los dispositivos activos que mueven aire, ventiladores de
+        refrigeración incluidos, está limitada a \SI{500}{\watt}.
+\end{itemize}
+Mangueras y racores van, además, separados del piloto por el cortafuegos: una
+rotura no puede rociarle con agua caliente.
+\end{regla}
 
 % ---------------------------------------------------------------------
 %  Cierre del capítulo: los cuatro recuadros son obligatorios.
 % ---------------------------------------------------------------------
 
-\begin{caso}
-\redactar{Qué hicimos nosotros: decisión tomada, datos de partida, resultado en pista y qué haríamos distinto.}
+\begin{caso}[dos lazos y dos CWA150]
+El equipo tiene dos bombas CWA150. El modelo concluye que se montan tal cual, una
+por circuito y al \SI{100}{\percent}: \SI{25,1}{\liter\per\minute} en el lazo del
+motor (\SI{1,39}{\bar}) y \SI{20,8}{\liter\per\minute} en el de la controladora
+(\SI{1,59}{\bar}, dentro de la ventana de la DTI), con margen de cavitación de
+\SI{107}{} y \SI{116}{\kilo\pascal}. La CWA100 no llegaría al mínimo de la DTI
+\parencite{fusal_modelo_refrigeracion}.
+
+\medskip
+\pendientedato[caudal medido en cada lazo con el circuito montado y presión en la
+aspiración de cada bomba]
 \end{caso}
 
 \begin{ojo}
 \begin{itemize}
-  \item \redactar{Error que repetimos cada temporada en este tema.}
+  \item Tomar el caudal del catálogo de la bomba como caudal real.
+  \item Poner motor y controladora en serie para ahorrar una bomba.
+  \item Cambiar el tarado del tapón sin recalcular la presión en la placa.
+  \item Comprar mangueras de \SI{13}{\milli\meter} porque son las que había.
 \end{itemize}
 \end{ojo}
 
 \begin{entregable}
-\redactar{Qué produce el lector al terminar: plantilla, hoja de cálculo, checklist o apartado del informe.}
+\begin{enumerate}
+  \item El punto de operación de cada lazo, con la curva de la bomba y la del
+        circuito.
+  \item El esquema del circuito con diámetros, presiones y posición del vaso.
+  \item La justificación del refrigerante frente al reglamento y a las fichas.
+\end{enumerate}
 \end{entregable}
 
 \begin{juez}
 \begin{enumerate}
-  \item \redactar{Pregunta tipo del design event sobre este capítulo.}
+  \item ¿Qué caudal tenéis y cómo lo habéis calculado?
+  \item ¿Por qué dos circuitos?
+  \item ¿Dónde está la presión mínima del circuito? ¿Hay riesgo de cavitación?
+  \item ¿Qué refrigerante usáis y qué dice el reglamento?
 \end{enumerate}
 \end{juez}

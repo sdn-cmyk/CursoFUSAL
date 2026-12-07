@@ -1,60 +1,196 @@
 % !TeX root = ../../main.tex
 % =====================================================================
 %  Fabricación de elementos aerodinámicos
-%  Responsable: 
-%  Última revisión: 
+%  Responsable:
+%  Última revisión:
 % =====================================================================
 \chapter{Fabricación de elementos aerodinámicos}
 \label{ch:fabricacion_aero}
 
 \begin{objetivos}
-  \item \redactar{Objetivo de aprendizaje 1 --- concreto y comprobable.}
-  \item \redactar{Objetivo 2.}
-  \item \redactar{Objetivo 3.}
+  \item Elegir el tipo de molde según la geometría, el número de piezas y los
+        medios del equipo.
+  \item Comparar laminado húmedo, infusión y preimpregnado para un alerón.
+  \item Dimensionar los anclajes de un alerón por rigidez y no solo por
+        resistencia.
+  \item Comprobar los requisitos del reglamento que afectan a la fabricación.
+  \item Reparar un alerón dañado sin perder su forma.
 \end{objetivos}
 
-\fichasesion{90 min}{\redactar{capítulos previos}}{\redactar{material}}
+\fichasesion{90 minutos}{Capítulos \ref{ch:materiales_compuestos} y
+\ref{ch:elementos_aerodinamicos}}%
+{El CAD del alerón, el plan de laminado y un molde, aunque sea de prueba}
 
+Un alerón bien diseñado y mal fabricado es otro alerón: el perfil se deforma, la
+ranura cambia y el flap no está donde decía el CFD. La fabricación de los elementos
+aerodinámicos se apoya en lo que el capítulo \ref{ch:materiales_compuestos}
+explica de los composites; aquí se trata lo específico de las superficies
+aerodinámicas.
+
+% ---------------------------------------------------------------------
 \section{Diseño y fabricación de moldes}
 \label{sec:fabricacion_aero:01}
-\pendiente{Pendiente de redactar.}
+\index{moldes}
 
+La superficie aerodinámica que importa es la exterior, así que casi siempre se
+fabrica en \textbf{molde hembra}: la cara buena del laminado es la que toca el molde.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+\textbf{Molde} & \textbf{Ventajas} & \textbf{Inconvenientes} \\
+\midrule
+Espuma o MDF fresado & Rápido, barato, buen acabado con imprimación & Pocas piezas;
+  temperatura de curado limitada \\
+Impreso en 3D & Geometrías complejas sin máquina de fresado & Acabado y
+  estanqueidad al vacío exigen tratamiento; temperatura limitada \\
+Molde de composite a partir de un modelo & Muchas piezas, soporta curado en
+  horno & Dos pasos (modelo y molde): más tiempo \\
+Aluminio mecanizado & Precisión, durabilidad, temperatura & Caro \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Reglas de diseño del molde:
+
+\begin{itemize}
+  \item \textbf{Ángulos de desmoldeo} y ninguna contrasalida: si la pieza no sale, se
+        rompe el molde o la pieza.
+  \item \textbf{Línea de partición} en el borde de ataque o de salida, donde la
+        rebaba se lija sin cambiar el perfil.
+  \item \textbf{Margen} alrededor de la pieza para la bolsa de vacío y el recorte.
+  \item \textbf{Referencias} para posicionar costillas, insertos y anclajes.
+  \item \textbf{Acabado}: lijado progresivo, sellador y desmoldeante. El acabado del
+        molde es el acabado de la pieza.
+\end{itemize}
+
+% ---------------------------------------------------------------------
 \section{Laminado húmedo, infusión y preimpregnado}
 \label{sec:fabricacion_aero:02}
-\pendiente{Pendiente de redactar.}
+\index{laminado húmedo}\index{infusión}
 
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+\textbf{Proceso} & \textbf{Para qué sirve} & \textbf{Qué cuidar} \\
+\midrule
+Laminado húmedo con bolsa de vacío & Prototipos, piezas poco cargadas, el primer
+  año & Exceso de resina, masa y repetibilidad \\
+Infusión & Piezas grandes y finas con buena relación fibra/resina & Diseño del
+  recorrido de la resina; zonas secas \\
+Preimpregnado (curado en horno) & Piezas ligeras y repetibles & Material en
+  congelador, ciclo de curado, molde que aguante la temperatura (capítulo
+  \ref{ch:materiales_compuestos}) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+En un alerón, la piel suele ser fina (dos o tres capas) y la rigidez la dan
+costillas, un larguero o un núcleo. Un alerón hueco de dos pieles pegadas por el
+borde de ataque y de salida es ligero, pero la línea de pegado es una zona débil
+que hay que diseñar.
+
+% ---------------------------------------------------------------------
 \section{Anclajes y rigidez}
 \label{sec:fabricacion_aero:03}
-\pendiente{Pendiente de redactar.}
+\index{anclajes del alerón}
 
+Un alerón se dimensiona \textbf{por rigidez}, no por resistencia: si se deforma
+bajo carga, cambia el ángulo y la altura, y con ellos la carga y el balance. Dos
+comprobaciones:
+
+\begin{enumerate}
+  \item \textbf{Flecha del elemento} bajo la carga máxima: un ala de envergadura
+        $b$ cargada uniformemente con $w$ por metro, apoyada en dos soportes,
+        flecta del orden de $5\,w\,b^4/(384\,EI)$ en el centro si los apoyos están
+        en los extremos. La flecha se convierte en cambio de ángulo y de altura.
+  \item \textbf{Rigidez del conjunto} soporte--anclaje--chasis frente a cargas
+        laterales y vibraciones. El modo propio del alerón trasero no debe caer en
+        las frecuencias de excitación del coche (capítulo
+        \ref{ch:ensayo_adquisicion_datos}).
+\end{enumerate}
+
+Los anclajes se tratan como cualquier unión estructural (capítulos
+\ref{ch:mecanica_aplicada} y \ref{ch:caminos_carga_nodos}): carga en un nodo,
+insertos en el laminado y tornillería con frenado positivo.
+
+\begin{ojo}
+Diseñar los soportes con la carga aerodinámica y olvidar las cargas que de verdad
+los rompen: un golpe contra un cono, el peso de un mecánico que se apoya, la
+vibración. Se comprueban también esos casos.
+\end{ojo}
+
+% ---------------------------------------------------------------------
 \section{Requisitos de reglamento}
 \label{sec:fabricacion_aero:04}
-\pendiente{Pendiente de redactar.}
 
+\begin{regla}[fabricación de dispositivos aerodinámicos]
+El reglamento exige, entre otras cosas, que los dispositivos aerodinámicos estén
+fijados con rigidez a la masa suspendida, que sus bordes expuestos tengan un radio
+mínimo para no herir a nadie, y que no se muevan ni se deformen de forma
+apreciable en marcha. La inspección técnica empuja el alerón con la mano y mira
+cuánto se mueve. \textbf{Leer el apartado de dispositivos aerodinámicos del
+reglamento vigente} y convertirlo en una lista de comprobación de fabricación.
+\end{regla}
+
+% ---------------------------------------------------------------------
 \section{Reparación y mantenimiento}
 \label{sec:fabricacion_aero:05}
-\pendiente{Pendiente de redactar.}
+\index{reparación de composites}
+
+Los alerones se golpean: con conos, con el suelo, en el transporte. Conviene
+planificarlo:
+
+\begin{itemize}
+  \item \textbf{Repuestos} de los elementos más expuestos (alerón delantero,
+        derivas), o al menos los moldes listos para fabricarlos.
+  \item \textbf{Reparación} de la piel: lijado escalonado alrededor del daño,
+        capas de reparación de tamaño creciente, curado y acabado. La forma se
+        comprueba con una plantilla del perfil.
+  \item \textbf{Inspección} antes de cada salida: grietas en la resina, holguras en
+        los soportes, insertos que giran.
+  \item \textbf{Posición}: las cotas de los elementos (huecos, ángulos) se miden con
+        plantillas en el coche montado después de cada reparación.
+\end{itemize}
 
 % ---------------------------------------------------------------------
 %  Cierre del capítulo: los cuatro recuadros son obligatorios.
 % ---------------------------------------------------------------------
 
-\begin{caso}
-\redactar{Qué hicimos nosotros: decisión tomada, datos de partida, resultado en pista y qué haríamos distinto.}
+\begin{caso}[soportes estudiados]
+Las carpetas de simulación del equipo contienen estudios de los soportes del
+alerón delantero, del tubo y de los anclajes del alerón trasero y de la sujeción
+del flap, con imágenes de deformación y de tensión equivalente. Son el punto de partida para la comprobación de
+rigidez de este capítulo.
+
+\medskip
+\pendientedato[proceso de fabricación y laminado de cada alerón, tipo de molde,
+masa fabricada frente a la del CAD y flecha medida bajo carga]
 \end{caso}
 
 \begin{ojo}
 \begin{itemize}
-  \item \redactar{Error que repetimos cada temporada en este tema.}
+  \item Fabricar sin margen ni referencias en el molde.
+  \item Dimensionar los soportes solo por resistencia.
+  \item No llevar repuestos del alerón delantero a competición.
+  \item Reparar sin comprobar después el perfil y la posición.
 \end{itemize}
 \end{ojo}
 
 \begin{entregable}
-\redactar{Qué produce el lector al terminar: plantilla, hoja de cálculo, checklist o apartado del informe.}
+\begin{enumerate}
+  \item El plan de fabricación de cada alerón: molde, laminado, curado y
+        recorte.
+  \item La comprobación de rigidez de alerones y soportes.
+  \item La lista de comprobación de reglamento para la inspección técnica.
+\end{enumerate}
 \end{entregable}
 
 \begin{juez}
 \begin{enumerate}
-  \item \redactar{Pregunta tipo del design event sobre este capítulo.}
+  \item ¿Cómo habéis fabricado este alerón y por qué ese proceso?
+  \item ¿Cuánto flecta con la carga máxima? ¿Cuánto cambia el ángulo?
+  \item ¿Cuánto pesa frente a lo que esperabais?
+  \item ¿Cómo lo reparáis si se rompe en competición?
 \end{enumerate}
 \end{juez}

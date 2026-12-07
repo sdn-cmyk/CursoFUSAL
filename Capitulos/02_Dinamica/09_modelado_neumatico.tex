@@ -29,9 +29,9 @@ hay, datos de ensayo}
 
 El capítulo anterior explica cómo se comporta un neumático. Este trata de
 convertir ese comportamiento en \emph{números} que se puedan meter en una hoja de
-cálculo o en un simulador. Sin ese paso, la dinámica vehicular se queda en
-conversación de bar: se puede discutir si conviene más barra delante o detrás,
-pero no se puede calcular.
+cálculo o en un simulador. Sin ese paso, la dinámica vehicular se queda en una
+discusión cualitativa: se puede argumentar si conviene más barra delante o
+detrás, pero no se puede cuantificar cuánta ni comprobar el resultado.
 
 \begin{clave}
 El modelo de neumático es el \textbf{cimiento numérico de todo el bloque}. El
@@ -58,8 +58,8 @@ vertical, ángulo de deriva, caída, presión y velocidad.
 
 Al entrar en el consorcio ---cuota por ronda y acuerdo de confidencialidad--- se
 obtiene acceso a los datos de esa ronda. Los datos \textbf{no se pueden publicar
-ni compartir}, lo cual tiene una consecuencia práctica para este libro y para el
-informe de diseño: se pueden enseñar las conclusiones y el método, no los
+ni compartir}, lo cual tiene una consecuencia práctica para este libro y para la
+documentación del evento de diseño: se pueden enseñar las conclusiones y el método, no los
 ficheros.
 
 \subsection{Tipos de ensayo}
@@ -647,10 +647,14 @@ Nuestras prioridades, en orden:
         lleguen no se pierda un mes aprendiendo a leerlos.
 \end{enumerate}
 
-\pendiente{Cerrar este recuadro con: tiempo de skidpad medido, $\muy$ efectivo
-deducido y el valor de $\muy$ que se estaba usando antes en las hojas de cálculo.
-La diferencia entre los dos últimos números es lo que este capítulo tiene que
-enseñar al equipo.}
+El valor que usa hoy la hoja de cálculo del equipo es $\mu=\num{1,9}$, el mismo
+para tracción, frenada y curva \parencite{fusal_calcs_2026}. Es alto para un
+neumático sin datos: la simulación de vuelta de este curso usa \num{1,4} como
+valor más prudente (capítulo \ref{ch:simulacion_vuelta}).
+
+\pendientedato[tiempo de skidpad medido y $\muy$ efectivo deducido, para
+compararlo con el \num{1,9} de la hoja; la diferencia es lo que este capítulo
+tiene que enseñar al equipo]
 \end{caso}
 
 \begin{ojo}
@@ -682,7 +686,8 @@ enseñar al equipo.}
         los cálculos del bloque.
   \item El \textbf{script de ajuste} en el repositorio, ejecutable de principio a
         fin sobre los datos brutos, sin pasos manuales.
-  \item La \textbf{página de validación} del informe de diseño: gráfica de ajuste
+  \item La \textbf{página de validación} para la documentación de respaldo del
+        evento de diseño: gráfica de ajuste
         con residuos, comparación de $\MFB\MFC\MFD$ con la pendiente medida y
         calibración de $\lamu$ con el skidpad.
   \item El \textbf{registro de skidpad}: tiempo, radio usado, presiones,

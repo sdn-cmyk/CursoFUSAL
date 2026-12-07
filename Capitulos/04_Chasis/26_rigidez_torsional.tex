@@ -1,60 +1,559 @@
 % !TeX root = ../../main.tex
 % =====================================================================
 %  Rigidez torsional
-%  Responsable: 
-%  Última revisión: 
+%  Responsable:
+%  Última revisión:
 % =====================================================================
 \chapter{Rigidez torsional}
 \label{ch:rigidez_torsional}
 
 \begin{objetivos}
-  \item \redactar{Objetivo de aprendizaje 1 --- concreto y comprobable.}
-  \item \redactar{Objetivo 2.}
-  \item \redactar{Objetivo 3.}
+  \item Definir la rigidez torsional del chasis y expresarla con el convenio
+        correcto, en \si{\newton\meter\per\degree}.
+  \item Relacionarla con la rigidez a balanceo de la suspensión y calcular cuánto
+        del reparto de balanceo diseñado se pierde por la flexibilidad del chasis.
+  \item Decidir cuánta rigidez hace falta y reconocer cuándo añadir más ya no
+        compensa.
+  \item Montar el ensayo de torsión en FEA con condiciones de contorno
+        defendibles y comprobar el resultado.
+  \item Medir la rigidez en el chasis real y correlacionarla con el modelo.
 \end{objetivos}
 
-\fichasesion{90 min}{\redactar{capítulos previos}}{\redactar{material}}
+\fichasesion{90 minutos}{Capítulos \ref{ch:elementos_finitos}
+y \ref{ch:chasis_reglamento}, y nociones de balanceo y transferencia de carga}%
+{Modelo FEA del chasis, la hoja de rigidez de balanceo de
+\texttt{Fusal calcs} y \texttt{Codigo/chasis/rigidez\_modelo.py}}
 
+La rigidez torsional es la propiedad del chasis que más se cita y menos se
+entiende. Se cita porque está en la ficha de todo coche. Se entiende poco porque
+se presenta como una cifra que «cuanto más alta, mejor», cuando la pregunta útil
+es otra: \emph{¿cuánta hace falta para que la suspensión haga lo que se diseñó?}
+El libro de \textcite{seward_racecardesign_2014} es la referencia de este
+capítulo, y \textcite{milliken_rcvd_1995} la de fondo sobre por qué el chasis
+participa del reparto de balanceo.
+
+\begin{clave}
+El chasis no es un elemento neutro entre las cuatro suspensiones: es un
+\textbf{muelle de torsión} que las une. Si es blando, se comporta como un muelle
+en serie con la suspensión y deshace parte del reglaje de balanceo. El objetivo no
+es la rigidez máxima, sino que el chasis sea lo bastante rígido como para poder
+ignorarlo \parencite{seward_racecardesign_2014}, \emph{con el menor peso posible}.
+\end{clave}
+
+% ---------------------------------------------------------------------
 \section{Qué es y por qué importa}
 \label{sec:rigidez_torsional:01}
-\pendiente{Pendiente de redactar.}
+\index{rigidez torsional}
 
+\subsection{Definición}
+
+La rigidez torsional es el par necesario para producir un grado de giro relativo
+entre el eje delantero y el trasero del coche:
+
+\begin{equation}
+  \Kchas = \frac{T}{\theta}
+  \label{eq:rigidez_torsional}
+\end{equation}
+
+con $T$ el par aplicado (\si{\newton\meter}) y $\theta$ el giro relativo
+(\si{\degree}) medido entre los \textbf{puntos de anclaje de la suspensión}
+delanteros y traseros, que es donde el chasis transmite las cargas de la
+suspensión. No se mide entre dos secciones cualesquiera, ni entre los extremos de
+la carrocería: el resultado depende de entre qué puntos se calcule, y si cada
+parte lo hace distinto, las cifras no se pueden comparar.
+
+\begin{ojo}
+\textbf{Radianes y grados.} En la bibliografía hay cifras en
+\si{\newton\meter\per\radian}, y en las hojas de cálculo del equipo en
+\si{\newton\meter\per\degree}. Un chasis de $\SI{1000}{\newton\meter\per\degree}$
+tiene $\SI{57300}{\newton\meter\per\radian}$. Escribir siempre la unidad al lado
+de la cifra, y no copiar un valor de un artículo sin comprobar cuál era.
+\end{ojo}
+
+\subsection{Los dos motivos}
+
+\textcite{seward_racecardesign_2014} da dos razones por las que el chasis debe ser
+rígido a torsión:
+
+\begin{enumerate}
+  \item \textbf{Poder ajustar el equilibrio del coche.} Para corregir un
+        sobreviraje se endurece la suspensión delantera en balanceo y se ablanda
+        la trasera. Eso exige que el chasis transporte la carga lateral del peso
+        del piloto y del motor hasta los anclajes de la suspensión delantera, y al
+        hacerlo se tuerce. Un chasis blando se comporta como un muelle en serie
+        con la suspensión delantera y reduce su rigidez efectiva, de modo que el
+        reglaje deja de funcionar.
+  \item \textbf{No acumular energía.} Un chasis flexible almacena energía de
+        deformación y, como un muelle de reloj, la devuelve en el peor momento: al
+        enderezar y acelerar a la salida de curva. A diferencia de los muelles de
+        la suspensión, el chasis no tiene amortiguación, y puede oscilar.
+\end{enumerate}
+
+\subsection{Cuánta hace falta}
+
+No existe una cifra universal, porque la necesaria depende de lo rígida que sea la
+suspensión. \textcite{seward_racecardesign_2014} da el rango: la rigidez a
+balanceo total de un coche con poca carga aerodinámica y muelles blandos puede ser
+de unos \SI{300}{\newton\meter\per\degree}, y la de un Fórmula 1, de unos
+\SI{25000}{\newton\meter\per\degree}; la rigidez torsional del chasis se mueve en el
+mismo rango, y recomienda \SI{1000}{\newton\meter\per\degree} como mínimo. La
+referencia de \textcite{milliken_rcvd_1995}, citada por Seward, resume el criterio:
+la conducta predecible se consigue cuando el chasis es lo bastante rígido
+\emph{para poder ignorarse con seguridad}.
+
+\subsection{Por qué manda la abertura del habitáculo}
+
+Cuando un chasis se tuerce, casi todo el giro ocurre en el habitáculo, porque es
+la parte que no se puede triangular: el hueco del piloto no admite diagonales
+\parencite{seward_racecardesign_2014}. La razón de fondo es la teoría
+de la torsión de secciones de pared delgada. Para una sección \emph{cerrada} de
+área media encerrada $A_m$, perímetro $p$ y espesor $t$, la constante de torsión
+(Bredt--Batho) es $J=4A_m^2/(p/t)$; para la misma sección \emph{abierta} por una
+rendija, $J\approx p\,t^3/3$. Con un cajón de \SI{400}{\milli\meter} de lado, de
+chapa de aluminio de \SI{1}{\milli\meter}, resulta
+\begin{equation}
+  J_{\text{cerrada}} = \frac{4\,(0{,}16)^2}{1{,}6/0{,}001}
+  = \SI{6.4e-5}{\meter\tothe{4}}, \qquad
+  J_{\text{abierta}} \approx \frac{1{,}6\,(0{,}001)^3}{3}
+  = \SI{5.3e-10}{\meter\tothe{4}}
+  \label{eq:bredt}
+\end{equation}
+y su cociente es \num{120000}. Con $G=\SI{26.3}{\giga\pascal}$ y \SI{1}{\meter}
+de longitud, el cajón cerrado tendría unos
+\SI{29000}{\newton\meter\per\degree}, y el abierto, \SI{0.25}{\newton\meter\per\degree}.
+Un habitáculo real no es una sección abierta de pared delgada ---hay tubos,
+arcos y suelo---, pero la lección es exacta: \textbf{abrir una sección cerrada
+destruye casi toda su rigidez}, y por eso el reglamento y la ergonomía fuerzan a
+abrir justo la parte que más rigidez necesitaría.
+
+% ---------------------------------------------------------------------
 \section{Relación con la rigidez a balanceo de la suspensión}
 \label{sec:rigidez_torsional:02}
-\pendiente{Pendiente de redactar.}
+\index{rigidez a balanceo}\index{reparto de balanceo}
 
+\subsection{El chasis como muelle en serie}
+
+Para saber cuánta rigidez hace falta, hay que traducir «un muelle en serie» a
+números. El modelo más sencillo que lo hace es el de dos mitades rígidas, la
+delantera y la trasera, unidas por el chasis. Cada mitad se apoya en el suelo a
+través de su suspensión, con rigidez a balanceo $\Krollf$ delante y $\Krollr$ detrás
+(tema de balanceo y transferencia de carga), y recibe la parte del momento de
+balanceo que le toca por masa, $M_f$ y $M_r$. Si $\phi_f$ y $\phi_r$ son los
+ángulos de balanceo de cada mitad, el equilibrio es
+
+\begin{align}
+  (\Krollf + \Kchas)\,\phi_f - \Kchas\,\phi_r &= M_f \notag\\
+  -\Kchas\,\phi_f + (\Krollr + \Kchas)\,\phi_r &= M_r
+  \label{eq:modelo_dos_mitades}
+\end{align}
+
+La transferencia de carga elástica de cada eje es proporcional a su rigidez por
+su ángulo, así que la fracción que absorbe el eje delantero es
+$s=\Krollf\phi_f/(\Krollf\phi_f+\Krollr\phi_r)$. Con un chasis infinitamente rígido
+los dos ángulos son iguales y se obtiene el reparto \emph{de diseño},
+$p=\Krollf/(\Krollf+\Krollr)$. Con un chasis blando, cada mitad tiende a absorber lo
+que ella misma genera, y el reparto se acerca a la fracción $m$ de momento que
+recibe la mitad delantera, es decir, al reparto de masas. Resolviendo el sistema
+resulta una fórmula cerrada muy limpia:
+
+\begin{equation}
+  s = p + (1-\etarep)\,(m-p), \qquad
+  \etarep = \frac{\Kchas}{\Kchas + \dfrac{\Krollf\,\Krollr}{\Krollf+\Krollr}}
+  \label{eq:eficacia_reparto}
+\end{equation}
+
+El coeficiente $\etarep$ es la \textbf{eficacia del reparto}: la fracción del
+reparto de balanceo diseñado que sobrevive a la flexibilidad del chasis. Vale 1
+con un chasis rígido y 0 si el chasis no transmite nada. Lo que enseña
+\eqref{eq:eficacia_reparto} es que el chasis es un muelle en serie con la
+\emph{combinación en serie} de las dos suspensiones, $\Krollf\Krollr/(\Krollf+\Krollr)$.
+Con $r=\Kchas/(\Krollf+\Krollr)$ y $p=\Krollf/(\Krollf+\Krollr)$ queda
+$\etarep=r/(r+p(1-p))$, que solo depende del cociente entre rigideces y de cómo
+se reparte el balanceo, y no del reparto de masas.
+
+\begin{clave}
+Para un reparto de balanceo del \SI{50}{\percent} y $\Kchas$ igual a la rigidez a
+balanceo total ($r=1$), la fórmula da $\etarep=\num{0.80}$: el chasis conserva el
+\SI{80}{\percent} del reparto diseñado. Es justo el «80\,\% de eficacia» que recoge
+\textcite{seward_racecardesign_2014} cuando dice que la rigidez del chasis tiene
+que acercarse a la rigidez a balanceo total. El modelo reproduce la regla de
+partida, y por eso se puede confiar en él para lo demás.
+\end{clave}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[cursoplot, height=6.0cm, width=0.80\linewidth,
+  xlabel={$\Kchas/(\Krollf+\Krollr)$}, ylabel={eficacia del reparto $\etarep$},
+  xmin=0, xmax=8, ymin=0, ymax=1.02,
+  ytick={0,0.2,0.4,0.6,0.8,1.0},
+  legend style={at={(0.97,0.05)},anchor=south east}]
+\addplot[curvaA] table[x=r,y=eta_p05] {Codigo/chasis/eficacia_reparto.dat};
+  \addlegendentry{reparto de balanceo 50/50}
+\addplot[curvaB] table[x=r,y=eta_fusal] {Codigo/chasis/eficacia_reparto.dat};
+  \addlegendentry{reparto FUSAL (31,6\,\% delante)}
+\draw[cursomarca] (axis cs:1,0) -- (axis cs:1,0.82);
+\draw[cursomarca] (axis cs:2.2,0) -- (axis cs:2.2,0.911);
+\draw[cursomarca] (axis cs:3,0) -- (axis cs:3,0.933);
+\node[cursonota,anchor=north] at (axis cs:1,0.80) {\scriptsize Seward};
+\node[cursonota,anchor=north west] at (axis cs:2.25,0.88) {\scriptsize FUSAL};
+\node[cursonota,anchor=north west] at (axis cs:3.05,0.91) {\scriptsize criterio $\geq 3$};
+\end{axis}
+\end{tikzpicture}
+\caption[Eficacia del reparto de balanceo]{Fracción del reparto de balanceo
+diseñado que conserva el coche en función de la relación entre la rigidez
+torsional del chasis y la rigidez a balanceo total de la suspensión. La curva
+sube deprisa al principio y se aplana: ese es el rendimiento decreciente del
+apartado \ref{sec:rigidez_torsional:03}. Datos de
+\texttt{Codigo/chasis/rigidez\_modelo.py}.}
+\label{fig:rigidez:eficacia}
+\end{figure}
+
+\subsection{Con los números del coche}
+
+La hoja \texttt{Fusal calcs} da para el coche una rigidez a balanceo de los muelles
+de \SI{182.9}{\newton\meter\per\degree} delante y \SI{395.1}{\newton\meter\per\degree}
+detrás, es decir, \SI{578.1}{\newton\meter\per\degree} en total, y una rigidez torsional
+del chasis calculada por FEA de \SI{1273.8}{\newton\meter\per\degree}. Entonces:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}Xr@{}}
+\toprule
+\textbf{Magnitud} & \textbf{Valor} \\
+\midrule
+Reparto de balanceo de diseño $p=\Krollf/(\Krollf+\Krollr)$ & \SI{31.6}{\percent} \\
+Combinación en serie $\Krollf\Krollr/(\Krollf+\Krollr)$ & \SI{125.0}{\newton\meter\per\degree} \\
+Relación $r=\Kchas/(\Krollf+\Krollr)$ & \num{2.20} \\
+Eficacia del reparto $\etarep$ & \num{0.911} \\
+Reparto delantero real $s$ (con $m=\SI{40}{\percent}$ de masa delante) & \SI{32.4}{\percent} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Dos lecturas. La primera: en términos absolutos, $\SI{1273.8}{\newton\meter\per\degree}$
+supera el mínimo de \SI{1000}{\newton\meter\per\degree} de Seward. La segunda, y más
+útil: la relación es de \num{2.2}, por debajo del criterio de \num{3} que usa nuestra
+hoja de cálculo, que la marca como «revisar». Con la fórmula se ve qué significa
+ese aviso en realidad: el chasis hace perder el \SI{9}{\percent} del reparto
+diseñado, y el reparto delantero de la transferencia pasa de \SI{31.6}{\percent}
+a \SI{32.4}{\percent}, unas ocho décimas de punto. Alcanzar $r=3$ pediría
+\SI{1734}{\newton\meter\per\degree} (un \SI{36}{\percent} más), y llevaría $\etarep$ a
+\num{0.933} y el reparto a \SI{32.2}{\percent}: una mejora de unas dos décimas de
+punto en la transferencia.
+
+\begin{ojo}
+\textbf{La eficacia depende de la suspensión, no solo del chasis.} Si se
+endurece la suspensión delantera para corregir un balance, el chasis eficaz se
+ablanda en términos relativos. Con los mismos \SI{1273.8}{\newton\meter\per\degree}
+y una rigidez delantera de \SI{400}{\newton\meter\per\degree} (en vez de
+\SI{182.9}{}), la combinación en serie sube de \num{125.0} a \num{198.8} y la
+eficacia baja de \num{0.911} a \num{0.865}. Cuanto más recorrido de ajuste se
+quiera tener en la suspensión, más chasis hace falta: la rigidez torsional se
+dimensiona para la suspensión \emph{más dura} que se piense probar, no para la
+actual.
+\end{ojo}
+
+Los valores de rigidez a balanceo de la hoja corresponden a los muelles, sin barra
+estabilizadora ni rigidez vertical del neumático. Si se añade una barra, hay que
+sumarla a $\Krollf$ o a $\Krollr$ y volver a calcular. El modelo es de dos mitades
+rígidas: supone que el giro del chasis está concentrado en un tramo, que es lo que
+ocurre en el habitáculo, y sirve para decidir cuánta rigidez conviene, no para
+predecir el comportamiento del coche.
+
+% ---------------------------------------------------------------------
 \section{Rendimientos decrecientes}
 \label{sec:rigidez_torsional:03}
-\pendiente{Pendiente de redactar.}
+\index{rendimientos decrecientes}
 
+\subsection{La curva se aplana}
+
+La figura \ref{fig:rigidez:eficacia} muestra el problema de forma directa. Con un
+reparto de balanceo del \SI{50}{\percent}:
+
+\begin{center}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$r=\Kchas/(\Krollf+\Krollr)$ & 0,5 & 1 & 2 & 3 & 5 & 10 \\
+\midrule
+$\etarep$ & 0,67 & 0,80 & 0,89 & 0,92 & 0,95 & 0,98 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Pasar de $r=1$ a $r=2$ cuesta doblar la rigidez y recupera nueve puntos de
+eficacia; pasar de $r=5$ a $r=10$ cuesta doblarla otra vez y recupera tres. El
+último tramo es carísimo en masa y casi no se nota.
+
+\begin{clave}
+La rigidez torsional se compra por \textbf{kilogramo}, y el kilogramo se paga en
+aceleración, frenada y curva de todo el coche. Por eso el objetivo útil no es
+$\Kchas$, sino $\Kchas/m_{\text{chasis}}$: con \SI{1273.8}{\newton\meter\per\degree}
+y \SI{49.1}{\kilogram}, el chasis del coche da unos
+\SI{26}{\newton\meter\per\degree\per\kilogram}. Es el valor medio: si hay que subir
+la rigidez, hay que hacerlo donde el rendimiento \emph{marginal} es mucho mayor
+que la media.
+\end{clave}
+
+\subsection{Dónde conviene rigidizar}
+
+La rigidez de un chasis se combina en serie, como los muelles: las flexibilidades
+se suman, $1/K = \sum_i 1/K_i$, y el tramo más blando manda. Un ejemplo
+\emph{ilustrativo} con tres tramos, delantero, habitáculo y trasero, de
+\num{8000}, \num{2000} y \SI{6000}{\newton\meter\per\degree}:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}Xrr@{}}
+\toprule
+\textbf{Actuación} & $\Kchas$ resultante & \textbf{Mejora} \\
+\midrule
+Situación de partida & \SI{1263}{\newton\meter\per\degree} & --- \\
+Duplicar la rigidez del tramo delantero & \SI{1371}{\newton\meter\per\degree} & \SI{8.6}{\percent} \\
+Duplicar la rigidez del habitáculo & \SI{1846}{\newton\meter\per\degree} & \SI{46}{\percent} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Los tres números de partida son inventados para el ejemplo, pero la conclusión es
+general y coincide con lo que \textcite{seward_racecardesign_2014} observa en su
+ejemplo de elementos finitos, donde el habitáculo es el responsable de casi todo
+el giro. Reforzar el tramo ya rígido casi no sirve; reforzar el blando, sí. Las
+actuaciones sobre el habitáculo que ese libro propone son:
+
+\begin{itemize}
+  \item subir la rigidez a flexión de los largueros superiores del habitáculo,
+        sobre todo en el plano horizontal;
+  \item añadir miembros más altos entre el arco delantero y el principal;
+  \item acortar la longitud efectiva de los largueros con diagonales cortas en las
+        esquinas;
+  \item un «marco de cuadro» alrededor del habitáculo, por ejemplo con
+        estructuras laterales resistentes, que en su ejemplo subió la rigidez
+        torsional en torno a un \SI{50}{\percent}.
+\end{itemize}
+
+Todas están sometidas al reglamento (capítulo \ref{ch:chasis_reglamento}) y a la
+ergonomía (capítulo \ref{ch:ergonomia_packaging}): cada miembro nuevo es
+masa y, a veces, un obstáculo para la prueba de egress.
+
+\begin{ojo}
+Un chasis rígido con anclajes de suspensión blandos \textbf{no es un chasis
+rígido}. La rigidez que cuenta es la de toda la cadena de carga: el tubo, el nodo,
+la orejeta y el tornillo. Un nodo mal resuelto es un muelle en serie más, y puede
+dominar. Esto se trata en el capítulo \ref{ch:caminos_carga_nodos}.
+\end{ojo}
+
+% ---------------------------------------------------------------------
 \section{Montaje del ensayo en FEA}
 \label{sec:rigidez_torsional:04}
-\pendiente{Pendiente de redactar.}
+\index{ensayo de torsión}\index{condiciones de contorno}
 
+\subsection{Modelo y condiciones de contorno}
+
+El procedimiento es el de \textcite{seward_racecardesign_2014}: se fija un extremo
+del chasis en los nodos del tren trasero y se aplica un par en el otro, en los
+nodos del tren delantero. El par aplicado es arbitrario, porque lo que se busca
+es la rigidez y no una tensión realista.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>={Latex[length=2.2mm]}, scale=1.0]
+  % posicion original (discontinua) y girada
+  \draw[fusalGris,densely dashed] (-3,0) -- (3,0);
+  \draw[fusalPrim,very thick] (-2.97,0.42) -- (2.97,-0.42);
+  \fill[fusalPrim] (0,0) circle (2pt);
+  % cargas
+  \draw[fusalSec,->,very thick] (-2.97,0.42) -- (-2.97,1.7);
+  \draw[fusalSec,->,very thick] (2.97,-0.42) -- (2.97,-1.7);
+  \node[cursonota,text=fusalSec] at (-2.55,1.35) {$F$};
+  \node[cursonota,text=fusalSec] at (3.4,-1.3) {$F$};
+  % brazo
+  \draw[<->,fusalGris] (0,-0.9) -- (2.97,-0.9);
+  \node[cursonota] at (1.5,-1.15) {$y$};
+  % angulo
+  \draw[fusalGris] (1.4,0) arc (0:-8:1.4);
+  \node[cursonota] at (1.7,-0.2) {$\theta$};
+  \node[cursonota,anchor=north] at (0,-1.9)
+       {eje delantero: puntos de anclaje de la suspensión};
+\end{tikzpicture}
+\caption[Esquema del ensayo de torsión]{Esquema del ensayo de torsión visto desde
+delante. El tren trasero está fijo. En el delantero se aplican dos fuerzas iguales
+y opuestas, $F$, a una distancia $y$ del eje: el par es $T=2Fy$, y el giro
+relativo se obtiene del desplazamiento vertical de los dos puntos de carga,
+$\theta=\arctan\big((\delta_i+\delta_d)/(2y)\big)$.}
+\label{fig:rigidez:ensayo}
+\end{figure}
+
+\begin{enumerate}
+  \item \textbf{Modelo.} Con elementos viga, como se indicó en el capítulo
+        \ref{ch:elementos_finitos}: uniones rígidas (soldadas), propiedades del
+        tubo real y solo los miembros que el SES declara como estructurales.
+        Las masas no intervienen. Si hay paneles pegados que cuentan como
+        estructura, entran con elementos lámina.
+  \item \textbf{Apoyo trasero.} Restricción de los seis grados de libertad de los
+        nodos de anclaje de la suspensión trasera.
+  \item \textbf{Carga delantera.} Dos fuerzas verticales iguales y opuestas, $\pm F$,
+        aplicadas en los puntos de anclaje delanteros a una distancia lateral $y$
+        del eje, a través de elementos rígidos que reparten la carga y evitan que
+        se deforme un solo nodo. El par es $T=2Fy$.
+  \item \textbf{Resultado.} Desplazamientos verticales $\delta_i$ y $\delta_d$ de los
+        dos puntos de carga, giro $\theta$ por la ecuación de la figura
+        \ref{fig:rigidez:ensayo} y rigidez por \eqref{eq:rigidez_torsional}.
+  \item \textbf{Mapa de giro.} Dibuja el giro acumulado a lo largo del coche en
+        varias secciones. Si no se concentra en el habitáculo, hay algo raro, y
+        es un dato valiosísimo para saber dónde reforzar.
+\end{enumerate}
+
+\subsection{Comprobaciones}
+
+\begin{itemize}
+  \item \textbf{Linealidad.} Con $F$ y $2F$ la rigidez tiene que salir igual. Si
+        no, hay contactos, plastificación o grandes desplazamientos que no
+        deberían estar.
+  \item \textbf{Reacciones.} La suma de las fuerzas de reacción es nula y el par
+        de reacción es $T$. Es la comprobación de treinta segundos del
+        capítulo \ref{ch:mecanica_aplicada}.
+  \item \textbf{Unidades.} El giro suele salir en radianes: $\Kchas$ en
+        \si{\newton\meter\per\degree} es el valor en \si{\newton\meter\per\radian}
+        multiplicado por $\pi/180$.
+  \item \textbf{Orden de magnitud a mano.} Para el chasis de un monocasco, la
+        fórmula de Bredt--Batho de la ecuación \eqref{eq:bredt}, con
+        $K=GJ/L$, da la cifra de partida. Para el tubular, simplificar el chasis
+        a un cajón de cuatro caras trianguladas da un valor del mismo orden de
+        magnitud; si el FEA difiere en un factor de diez, hay un error.
+\end{itemize}
+
+\begin{ojo}
+\textbf{Sobrerrestringir.} Cada restricción de más fuerza al chasis a trabajar de
+otra forma. Si el apoyo trasero impide más movimientos de los necesarios, la
+estructura «hace arco» entre apoyos y sale más rígida de lo que es. Pon las
+mínimas restricciones que den estabilidad, como indican
+\textcite{seward_racecardesign_2014}. Los otros errores clásicos son aplicar el par
+en un solo nodo (se deforma localmente y el giro sale mal), incluir elementos no
+estructurales, y comparar con otro chasis calculado con otro apoyo. Todos están en
+el apartado \ref{sec:elementos_finitos:03}.
+\end{ojo}
+
+% ---------------------------------------------------------------------
 \section{Medición experimental}
 \label{sec:rigidez_torsional:05}
-\pendiente{Pendiente de redactar.}
+\index{ensayo de rigidez}
+
+\subsection{Para qué se mide}
+
+El FEA da un número; la medida dice si el número se parece al coche. Casi
+siempre el chasis real es \emph{menos rígido} que el modelo, por soldaduras no
+perfectas, agujeros, holguras en las uniones y soportes que el modelo supone
+rígidos. Medir permite calibrar el modelo, aplicar un factor de correlación al
+siguiente diseño y cerrar el bucle de la hoja de ensayos del capítulo
+\ref{ch:casos_carga}. El trabajo de referencia en Formula SAE para el montaje de
+ensayo es el de \textcite{riley_chassis_2002}.
+
+\subsection{El ensayo}
+
+\begin{enumerate}
+  \item \textbf{Cuándo.} Con el chasis desnudo, antes de atornillar nada pesado,
+        y de nuevo con el coche montado si se quiere saber qué aportan los
+        paneles y los equipos.
+  \item \textbf{Montaje.} Es el de la figura \ref{fig:rigidez:ensayo}: tren trasero
+        fijo a una bancada rígida, y en el delantero un brazo o dos puntos de
+        carga con fuerzas iguales y opuestas, por ejemplo con pesas calibradas
+        colgadas de palancas.
+  \item \textbf{Medición.} Desplazamiento vertical en los puntos de carga y, mejor,
+        en varias secciones del chasis, con comparadores o transductores. Siempre
+        \emph{respecto del chasis y no respecto de la bancada}, para no medir la
+        flexibilidad del utillaje.
+  \item \textbf{Procedimiento.} Precarga, escalones crecientes hasta una carga
+        máxima que no plastifique nada (se saca del FEA), y descarga con las
+        mismas lecturas. Se repite tres veces.
+  \item \textbf{Cálculo.} $\Kchas$ es la pendiente de la recta par--giro, ajustada
+        por mínimos cuadrados, y no el cociente de un solo punto. La dispersión
+        entre repeticiones da la incertidumbre.
+\end{enumerate}
+
+\subsection{Qué se espera medir}
+
+Con la rigidez del modelo del coche, un ensayo de $\pm\SI{500}{\newton}$ a
+$\pm\SI{0.5}{\meter} $ del eje da un par $T=\SI{500}{\newton\meter}$ y un giro
+\begin{equation}
+  \theta = \frac{T}{\Kchas} = \frac{500}{1273{,}8}
+  = \SI{0.39}{\degree}
+  \quad\Rightarrow\quad
+  \delta_i+\delta_d \approx \SI{6.9}{\milli\meter}
+\end{equation}
+entre los dos puntos de carga, separados un metro. Siete milímetros se miden con un
+comparador de \SI{0.01}{\milli\meter} con un error inferior al \SI{1}{\percent}: el
+ensayo es fácil de hacer. Lo difícil es hacerlo \emph{limpio}.
+
+\begin{ojo}
+\begin{itemize}
+  \item Medir los desplazamientos sobre el utillaje y no sobre el chasis.
+  \item Apoyos con holgura o que se mueven al cargar: el ensayo mide la bancada.
+  \item Una sola lectura, sin repetir, sin descarga y sin regresión.
+  \item Cargar demasiado y plastificar el chasis que luego se va a usar.
+  \item Dar la cifra sin decir entre qué puntos está medida el giro.
+\end{itemize}
+\end{ojo}
 
 % ---------------------------------------------------------------------
 %  Cierre del capítulo: los cuatro recuadros son obligatorios.
 % ---------------------------------------------------------------------
 
-\begin{caso}
-\redactar{Qué hicimos nosotros: decisión tomada, datos de partida, resultado en pista y qué haríamos distinto.}
+\begin{caso}[1273,8 N·m/° y una relación de 2,2]
+El FEA del chasis del coche da una rigidez torsional de
+\SI{1273.8}{\newton\meter\per\degree}. La rigidez a balanceo de los muelles es de
+\SI{578.1}{\newton\meter\per\degree}, de modo que el cociente es de \num{2.2}, por
+debajo del \num{3} que la hoja de cálculo toma como criterio, y la hoja lo marca
+con un aviso de revisión.
+
+Con el modelo de este capítulo, el aviso tiene una lectura concreta: el chasis
+conserva el \SI{91}{\percent} del reparto de balanceo diseñado, y pasar a una
+relación de \num{3} desplazaría el reparto de transferencia de carga solo dos
+décimas de punto. Por eso la decisión razonable es \textbf{no añadir masa a ciegas}:
+primero se mira dónde se concentra el giro en el FEA, y solo se refuerza si hay
+un tramo claramente blando donde cada kilogramo rinda mucho más que los
+\SI{26}{\newton\meter\per\degree\per\kilogram} de media.
+
+\medskip
+\pendientedato[el mapa de giro del FEA a lo largo del chasis, el resultado del
+ensayo físico si se ha hecho, y el rango de rigideces de suspensión que se piensa
+probar este año, que es lo que fija la rigidez torsional necesaria]
 \end{caso}
 
 \begin{ojo}
 \begin{itemize}
-  \item \redactar{Error que repetimos cada temporada en este tema.}
+  \item Buscar «la rigidez máxima» en vez de la necesaria para la suspensión que
+        se va a montar.
+  \item Medir el giro entre puntos que no son los anclajes de la suspensión, y
+        comparar la cifra con la de otro equipo.
+  \item Confundir \si{\newton\meter\per\degree} y \si{\newton\meter\per\radian}.
+  \item Sobrerrestringir el modelo y creerse el número que sale.
+  \item No comprobar la linealidad ni las reacciones del FEA.
+  \item Reforzar el tramo que ya es rígido en vez del que gira.
+  \item Cambiar la rigidez de la suspensión sin recalcular la eficacia del chasis.
+  \item No medir nunca el chasis real y quedarse con el número del modelo.
 \end{itemize}
 \end{ojo}
 
 \begin{entregable}
-\redactar{Qué produce el lector al terminar: plantilla, hoja de cálculo, checklist o apartado del informe.}
+\begin{enumerate}
+  \item La \textbf{ficha de rigidez torsional}: valor de $\Kchas$, entre qué puntos
+        está medido, masa del chasis y $\Kchas/m_{\text{chasis}}$.
+  \item El \textbf{cálculo de eficacia del reparto} $\etarep$ con la rigidez a
+        balanceo actual y con la más dura que se vaya a probar.
+  \item El \textbf{modelo FEA de torsión} con condiciones de contorno
+        documentadas, comprobación de linealidad y reacciones, y mapa de giro.
+  \item El \textbf{informe de ensayo físico}, con montaje, recta par--giro,
+        repeticiones y factor de correlación con el modelo.
+\end{enumerate}
 \end{entregable}
 
 \begin{juez}
 \begin{enumerate}
-  \item \redactar{Pregunta tipo del design event sobre este capítulo.}
+  \item ¿Qué rigidez torsional tiene vuestro chasis y entre qué puntos la medís?
+  \item ¿Cuánta necesitáis y por qué esa cifra?
+  \item ¿Cuánto vale esa rigidez comparada con la de balanceo de la suspensión?
+  \item ¿Dónde se concentra el giro? ¿Qué habéis hecho al respecto?
+  \item ¿Con qué condiciones de contorno habéis hecho el FEA?
+  \item ¿Lo habéis medido en el chasis real? ¿Se parece al modelo?
+  \item ¿Qué pasaría con la rigidez necesaria si endurecéis la suspensión?
 \end{enumerate}
 \end{juez}

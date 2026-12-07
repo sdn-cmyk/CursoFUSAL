@@ -154,10 +154,10 @@ principal para no subir el CB alegremente. La fuerza lateral del neumático se
 transmite al chasis a lo largo de la recta que une la huella con el centro
 instantáneo. Si esa recta sube hacia el interior del coche, la fuerza lateral
 tiene una componente vertical que \emph{levanta} la masa suspendida en el lado
-exterior. Y al levantarla sube el centro de gravedad, lo que aumenta la
-transferencia de carga, lo que aumenta la fuerza lateral en el exterior: la
-pescadilla se muerde la cola. En casos extremos el coche se sube sobre sí mismo
-a mitad de curva y suelta el eje de golpe.
+exterior. Al levantarla sube el centro de gravedad, lo que aumenta la
+transferencia de carga y con ella la fuerza lateral en el exterior: el
+mecanismo se realimenta. En casos extremos el coche se eleva sobre sí mismo a
+mitad de curva y pierde el eje de forma repentina.
 
 \begin{clave}
 La componente vertical que aparece en cada rueda es
@@ -220,11 +220,12 @@ Largo & Baja: hay que compensar con caída estática, que penaliza en recto &
 \end{tabularx}
 \end{center}
 
-La variación de vía es un enemigo silencioso: cada milímetro que la huella se
-mueve lateralmente es un milímetro que el neumático arrastra contra el suelo,
-metiendo un ángulo de deriva parásito que nadie ha pedido. En pista se traduce
-en un coche nervioso sobre bordillos y en temperaturas de neumático que no
-cuadran con lo que se esperaba.
+La variación de vía es un efecto que pasa desapercibido y penaliza igualmente:
+cada milímetro que la huella se desplaza lateralmente es un milímetro que el
+neumático arrastra contra el suelo, introduciendo un ángulo de deriva parásito
+que no procede de la dirección. En pista se manifiesta como un coche nervioso
+sobre bordillos y como temperaturas de neumático que no concuerdan con lo
+previsto.
 
 \begin{figure}[htbp]
 \centering
@@ -362,12 +363,12 @@ un bump steer. En 3D intervienen el ángulo del tirante en planta, el avance y
 la posición longitudinal de la cremallera, y el resultado puede ser bastante
 distinto. El procedimiento correcto es: colocar el tirante con la regla del
 centro instantáneo, comprobar en el modelo 3D, y \textbf{medirlo en el coche
-montado} con un comparador y un gato, que es el único número que no miente
+montado} con un comparador y un gato, que es la única cifra libre de hipótesis
 (capítulo \ref{ch:montaje_alineacion}).
 
 Y hay que medirlo con la dirección en varias posiciones, no solo en recto: el
-bump steer con volante girado ---\emph{roll steer}--- suele ser peor y es el
-que aparece en curva, que es cuando molesta.
+bump steer con volante girado ---\emph{roll steer}--- suele ser mayor, y es el
+que aparece en curva, que es donde tiene consecuencias.
 \end{ojo}
 
 % ---------------------------------------------------------------------
@@ -651,8 +652,12 @@ el motivo siempre resultó ser un error de entrada. Hacerlo dos veces es un paso
 de verificación barato que evita que un error de geometría llegue al taller.
 
 \medskip
-\otrodia[Faltan los puntos duros congelados, la ganancia de caída y la curva de
-bump steer reales, y el bump steer medido en el coche montado.]
+La ganancia de caída de diseño que declara el equipo es de
+\SI{0,025}{\degree\per\milli\meter} delante y \SI{0,015}{\degree\per\milli\meter}
+detrás \parencite{fusal_calcs_2026}.
+
+\pendientedato[los puntos duros congelados, la curva de bump steer real y el bump
+steer medido en el coche montado]
 \end{caso}
 
 \begin{ojo}

@@ -1,60 +1,210 @@
 % !TeX root = ../../main.tex
 % =====================================================================
-%  Lado aire: ventiladores y conductos
-%  Responsable: 
-%  Última revisión: 
+%  El lado del aire: ventiladores y conductos
+%  Responsable:
+%  Última revisión:
 % =====================================================================
 \chapter{Lado aire: ventiladores y conductos}
 \label{ch:lado_aire}
 
 \begin{objetivos}
-  \item \redactar{Objetivo de aprendizaje 1 --- concreto y comprobable.}
-  \item \redactar{Objetivo 2.}
-  \item \redactar{Objetivo 3.}
+  \item Calcular la pérdida de carga del sistema de aire (núcleo y conducto).
+  \item Encontrar el caudal real de aire cortando la curva del ventilador con la
+        del sistema, con y sin presión dinámica por avance.
+  \item Diseñar un conducto que obligue al aire a atravesar el radiador.
+  \item Valorar la colocación del radiador y su efecto sobre la aerodinámica.
 \end{objetivos}
 
-\fichasesion{90 min}{\redactar{capítulos previos}}{\redactar{material}}
+\fichasesion{90 minutos}{Capítulos \ref{ch:fundamentos_intercambiadores} y
+\ref{ch:superficies_compactas}}%
+{Curva del ventilador, el CAD del pontón y el modelo de refrigeración del equipo}
 
+El capítulo \ref{ch:fundamentos_intercambiadores} concluyó que el aire es el
+cuello de botella del radiador. Este capítulo trata de cuánto aire llega de
+verdad. El error típico es tomar el caudal nominal del catálogo del ventilador:
+ese caudal es el de descarga libre, sin nada delante, y el radiador es justo lo que
+tiene delante.
+
+% ---------------------------------------------------------------------
 \section{Pérdida de carga del sistema}
 \label{sec:lado_aire:01}
-\pendiente{Pendiente de redactar.}
+\index{pérdida de carga!aire}
 
+El aire pierde presión en tres sitios: al entrar en el núcleo (contracción), a lo
+largo de él (fricción con la aleta) y a la salida (expansión), más lo que pierda
+en el conducto. La parte del núcleo se calcula con el factor $f$ del capítulo
+anterior y los coeficientes de entrada y salida, que dependen de la relación de
+áreas $\sigma$ \parencite{hesselgreaves_compact_2017}:
+
+\begin{equation}
+  \Delta p_{\text{núcleo}} = \frac{G^2}{2\rho}\left[K_c + 4f\frac{L}{d_h} +
+  2\left(\frac{\rho_{\text{ent}}}{\rho_{\text{sal}}}-1\right) + K_e\right],
+  \qquad K_c = 0,5(1-\sigma^2),\; K_e = (1-\sigma^2)^2
+  \label{eq:dp_nucleo}
+\end{equation}
+
+y la del conducto se resume en un coeficiente global, $\Delta p_{\text{cond}} =
+K\,\tfrac12\rho v^2$. Las dos crecen aproximadamente con el cuadrado del caudal:
+la \textbf{curva del sistema} es una parábola.
+
+% ---------------------------------------------------------------------
 \section{Curva del ventilador y punto de operación}
 \label{sec:lado_aire:02}
-\pendiente{Pendiente de redactar.}
+\index{ventilador!punto de operación}
 
+El ventilador da una presión que cae con el caudal. El punto de operación es el
+corte de las dos curvas:
+
+\begin{equation}
+  \Delta p_{\text{vent}}(\dot V) + \Delta p_{\text{din}} =
+  \Delta p_{\text{núcleo}}(\dot V) + \Delta p_{\text{cond}}(\dot V)
+  \label{eq:punto_aire}
+\end{equation}
+
+donde $\Delta p_{\text{din}} = \eta_{\text{ram}}\,\tfrac12\rho\,v_{\text{coche}}^2$
+es la presión dinámica que aporta el avance del coche, con una eficiencia de
+recuperación $\eta_{\text{ram}}$ que depende de la toma de aire. Con el coche
+parado no hay término dinámico y el ventilador está solo: es el caso crítico de la
+parrilla y de la cola del \emph{scrutineering}.
+
+La tensión del ventilador también cuenta. Por las leyes de semejanza, el caudal
+escala con la velocidad de giro y la presión con su cuadrado; con la batería de
+baja tensión descargada (\SI{11}{\volt} en lugar de \SI{13}{}) el modelo del
+equipo pierde un \SI{2,4}{\percent} de calor.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\linewidth]{refrigeracion/refri_curvas_fuente.png}
+\caption[Curvas medidas y puntos de operación]{Datos de partida del modelo del
+equipo: mapas de pérdidas, curvas del ventilador y de la bomba, y puntos de
+operación del aire y del agua resueltos contra el núcleo y el circuito
+\parencite{fusal_modelo_refrigeracion}.}
+\label{fig:refri_curvas_fuente}
+\end{figure}
+
+% ---------------------------------------------------------------------
 \section{Diseño de conductos y sellado}
 \label{sec:lado_aire:03}
-\pendiente{Pendiente de redactar.}
+\index{conducto de refrigeración}
 
+El aire sigue el camino de menor resistencia. Si hay un hueco alrededor del
+radiador, se va por el hueco. Reglas prácticas:
+
+\begin{itemize}
+  \item \textbf{Sellar el perímetro} del núcleo contra el conducto (espuma, goma o
+        el propio laminado). Un hueco de pocos milímetros por todo el perímetro
+        puede ser una fracción apreciable del área libre del núcleo.
+  \item \textbf{Difusor de entrada suave}, con semiángulo pequeño, para frenar el
+        aire sin que se despegue y repartirlo por toda la cara del núcleo.
+  \item \textbf{Salida a una zona de baja presión} (lateral trasero del pontón o
+        parte superior), nunca contra otro componente.
+  \item \textbf{No recircular aire caliente}: la salida no debe quedar cerca de la
+        entrada, sobre todo con el coche parado.
+\end{itemize}
+
+En el modelo del equipo el conducto bien hecho ($K=1$) se lleva unos
+\SI{34}{\pascal} frente a los \SI{124}{} del núcleo, y pasar a un conducto malo
+($K=3$) solo cuesta un \SI{2}{\percent} de calor. Lo que el modelo
+\textbf{no} recoge son las fugas por el perímetro ni el reparto no uniforme del
+aire sobre la cara: esos dos efectos son los que hay que vigilar en el prototipo.
+
+% ---------------------------------------------------------------------
 \section{Colocación del radiador}
 \label{sec:lado_aire:04}
-\pendiente{Pendiente de redactar.}
+\index{radiador!colocación}
 
+Las opciones habituales en Formula Student son en el pontón lateral, delante de la
+rueda trasera, o detrás del arco principal. El radiador inclinado permite meter
+más área frontal en un pontón bajo, pero tiene coste: con el mismo núcleo
+inclinado \SI{30}{\degree}, la boca de entrada efectiva pasa a \SI{215}{\centi\meter\squared}
+frente a los \SI{248}{} de la cara aleteada y el reparto del aire empeora.
+
+La pregunta de dimensionado es cuánta área frontal hace falta. La
+figura~\ref{fig:refri_dimensionado} la responde para el caso de diseño
+(\SI{39}{\celsius} de ambiente, endurance completo): con un ventilador por
+módulo, el circuito del motor pide unos \SI{272}{\centi\meter\squared} y el de
+la controladora unos \SI{302}{}, frente a los \SI{248}{} del radiador actual.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\linewidth]{refrigeracion/refri_dimensionado.png}
+\caption[Área frontal necesaria]{Temperatura máxima del agua en endurance frente
+al área frontal del núcleo, con uno y dos ventiladores por módulo, para el
+circuito del motor y el de la controladora
+\parencite{fusal_modelo_refrigeracion}.}
+\label{fig:refri_dimensionado}
+\end{figure}
+
+% ---------------------------------------------------------------------
 \section{Interacción con la aerodinámica}
 \label{sec:lado_aire:05}
-\pendiente{Pendiente de redactar.}
+\index{resistencia de refrigeración}
+
+Todo el aire que pasa por el radiador sale con menos cantidad de movimiento que
+entró: eso es resistencia aerodinámica (la \emph{resistencia de refrigeración}).
+Además, el pontón y su salida cambian el flujo sobre el difusor y el alerón
+trasero. Por eso la geometría del pontón se decide con el grupo de aerodinámica,
+no por separado (capítulos \ref{ch:elementos_aerodinamicos} y
+\ref{ch:cfd_montaje_caso}).
+
+A cambio, el avance del coche ayuda poco al radiador: en el modelo del equipo, ir
+de parado a \SI{90}{\kilo\meter\per\hour} solo sube el calor un \SI{7}{\percent}.
+El núcleo es tan denso que la presión dinámica recuperada es pequeña frente a su
+pérdida de carga, y el ventilador sigue mandando.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\linewidth]{refrigeracion/refri_barridos.png}
+\caption[Barridos paramétricos]{Barridos paramétricos del modelo del equipo:
+número y tensión de ventiladores, pérdida del conducto, velocidad del coche,
+temperaturas y geometría del núcleo
+\parencite{fusal_modelo_refrigeracion}.}
+\label{fig:refri_barridos}
+\end{figure}
 
 % ---------------------------------------------------------------------
 %  Cierre del capítulo: los cuatro recuadros son obligatorios.
 % ---------------------------------------------------------------------
 
-\begin{caso}
-\redactar{Qué hicimos nosotros: decisión tomada, datos de partida, resultado en pista y qué haríamos distinto.}
+\begin{caso}[526 metros cúbicos por hora]
+La primera versión del modelo suponía \SI{526}{\meter\cubed\per\hour} de aire
+siempre, que era el \SI{73}{\percent} del nominal del ventilador. Al resolver el
+punto de operación contra el núcleo y el conducto, salen
+\SI{599}{\meter\cubed\per\hour} en marcha a \SI{55}{\kilo\meter\per\hour} (núcleo
+\SI{124}{\pascal} y conducto \SI{34}{\pascal}, frente a \SI{90}{\pascal} del
+ventilador y \SI{68}{\pascal} de presión dinámica) y \SI{521}{\meter\cubed\per\hour}
+con el coche parado. La hipótesis antigua no estaba lejos en marcha, pero era
+optimista parado, que es justo cuando el coche se calienta en la parrilla
+\parencite{fusal_modelo_refrigeracion}.
+
+\medskip
+\pendientedato[curva presión--caudal medida del ventilador montado en el pontón,
+y anemometría de la cara del radiador para ver el reparto real]
 \end{caso}
 
 \begin{ojo}
 \begin{itemize}
-  \item \redactar{Error que repetimos cada temporada en este tema.}
+  \item Usar el caudal de catálogo del ventilador como caudal real.
+  \item Dejar huecos alrededor del radiador «porque es solo aire».
+  \item Contar con la velocidad del coche para refrigerar en parado.
+  \item Diseñar el pontón sin hablar con aerodinámica.
 \end{itemize}
 \end{ojo}
 
 \begin{entregable}
-\redactar{Qué produce el lector al terminar: plantilla, hoja de cálculo, checklist o apartado del informe.}
+\begin{enumerate}
+  \item El punto de operación del aire, en marcha y parado, con las dos curvas
+        dibujadas.
+  \item El diseño del conducto con el sellado del perímetro.
+  \item El área frontal necesaria para el caso de diseño y cómo se consigue.
+\end{enumerate}
 \end{entregable}
 
 \begin{juez}
 \begin{enumerate}
-  \item \redactar{Pregunta tipo del design event sobre este capítulo.}
+  \item ¿Cuánto aire pasa por vuestro radiador? ¿Cómo lo sabéis?
+  \item ¿Qué pasa con el coche parado en la parrilla?
+  \item ¿Por qué el radiador está ahí y con esa inclinación?
+  \item ¿Cuánta resistencia aerodinámica añade la refrigeración?
 \end{enumerate}
 \end{juez}

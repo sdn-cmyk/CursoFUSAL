@@ -1,60 +1,447 @@
 % !TeX root = ../../main.tex
 % =====================================================================
-%  Ergonomía y arquitectura interior
-%  Responsable: 
-%  Última revisión: 
+%  Ergonomía y packaging
+%  Responsable:
+%  Última revisión:
 % =====================================================================
-\chapter{Ergonomía y arquitectura interior}
+\chapter{Ergonomía y packaging}
 \label{ch:ergonomia_packaging}
 
 \begin{objetivos}
-  \item \redactar{Objetivo de aprendizaje 1 --- concreto y comprobable.}
-  \item \redactar{Objetivo 2.}
-  \item \redactar{Objetivo 3.}
+  \item Diseñar la posición del piloto partiendo de las medidas de los pilotos
+        reales del equipo y del piloto de referencia del reglamento.
+  \item Situar volante, pedalera y campo de visión cumpliendo los artículos que
+        los acotan.
+  \item Resolver los anclajes del arnés con la ruta de carga que exige una carga de
+        \SI{13}{\kilo\newton}.
+  \item Diseñar el mamparo cortafuegos y el cierre del suelo según T4.7 y T4.8.
+  \item Comprobar que el coche se puede montar, mantener y reparar en el tiempo
+        que permite una competición.
 \end{objetivos}
 
-\fichasesion{90 min}{\redactar{capítulos previos}}{\redactar{material}}
+\fichasesion{90 minutos}{Capítulos \ref{ch:chasis_reglamento},
+\ref{ch:caminos_carga_nodos} y \ref{ch:estructuras_impacto}}%
+{Medidas antropométricas de los pilotos del equipo, el CAD del habitáculo y el
+script \texttt{Codigo/chasis/ergonomia\_piloto.py}}
 
+El piloto es el componente más difícil de especificar: tiene masa, tamaño,
+límites físicos y, además, cambia de una persona a otra y de una temporada a la
+siguiente. Este capítulo es el de la frontera del chasis con el piloto y con todo
+lo que lo rodea. La plantilla del reglamento, la prueba de egress y los requisitos
+estructurales del habitáculo se tratan en el capítulo \ref{ch:chasis_reglamento};
+aquí se trata cómo se diseña \emph{dentro} de ellos. Las cifras son las de las
+FS Rules 2026 v1.0, con la advertencia de comprobar la edición vigente.
+
+\begin{clave}
+El habitáculo se diseña para el \textbf{piloto de referencia} del reglamento (la
+figura de percentil 95) \emph{y} para el piloto más pequeño del equipo. Lo primero
+asegura que el coche pasa la inspección; lo segundo, que se puede conducir. Un
+coche que solo cabe el piloto más alto, o que solo lo conduce bien el más bajo, es
+un coche que desperdicia la mitad del equipo.
+\end{clave}
+
+% ---------------------------------------------------------------------
 \section{Posición del piloto}
 \label{sec:ergonomia_packaging:01}
-\pendiente{Pendiente de redactar.}
+\index{ergonomía}\index{posición del piloto}
 
+\subsection{Del reglamento al diseño}
+
+Del reglamento salen cuatro condiciones geométricas del habitáculo (detalladas en el
+capítulo \ref{ch:chasis_reglamento}): la abertura (T4.1), la sección interna hasta
+\SI{100}{\milli\meter} por detrás del pedal más retrasado (T4.2), la figura de
+percentil 95 con su distancia mínima de \SI{915}{\milli\meter} desde la cadera a la cara
+del pedal y \SI{50}{\milli\meter} del casco a la línea de los arcos (T4.3), y el egress en
+menos de \SI{5}{\second} (T4.11.1). Son los \emph{mínimos}: dentro de ellos hay un
+espacio de decisión que el reglamento no cierra.
+
+\subsection{Variables de diseño}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.2cm}XX@{}}
+\toprule
+\textbf{Variable} & \textbf{Efecto} & \textbf{Compromiso} \\
+\midrule
+Altura de la cadera &
+ Baja el centro de gravedad del coche y mejora la aerodinámica de la parte superior &
+ Se aleja del casco de la línea de arcos (\SI{50}{\milli\meter}) y compromete la visibilidad y el egress \\
+Inclinación del respaldo &
+ Más tumbado: más bajo y menos frontal &
+ Peor visibilidad, más esfuerzo del cuello y más difícil salir \\
+Distancia a los pedales &
+ Fija el ángulo de rodilla y el esfuerzo de frenada &
+ Pedalera ajustable o asientos con cojines: masa y fijaciones \\
+Posición del volante &
+ Define el ángulo del codo y el recorrido de brazos &
+ Limitada por T2.8.6 y T2.8.8 \\
+Anchura del habitáculo &
+ Más ancho: comodidad y egress &
+ Más ancho: ancho de vía, aerodinámica y peso \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{El efecto sobre el centro de gravedad}
+
+El piloto es una masa grande y alta. Bajarla se traduce directamente en la altura
+del centro de gravedad del conjunto:
+
+\begin{equation}
+  \Delta h_{\text{cg}} = \frac{m_p}{m_c+m_p}\,\Delta z
+  \label{eq:cg_piloto}
+\end{equation}
+
+con $m_p$ la masa del piloto, $m_c$ la del coche sin piloto y $\Delta z$ lo que se
+baja el centro de gravedad del piloto. Con el coche de \SI{300}{\kilogram} y un
+piloto de \SI{75}{\kilogram} (el valor de la hoja del equipo), bajar
+\SI{50}{\milli\meter} la posición del piloto baja \SI{10}{\milli\meter} el centro
+de gravedad del conjunto.
+No es poco, pero se paga en los \SI{50}{\milli\meter} del casco, en la visibilidad
+y en el egress. Se decide con el balance de estas tres cosas, no con la cifra sola.
+
+\begin{ojo}
+\textbf{Diseñar para el piloto que «ya tenemos».} Los pilotos cambian cada
+temporada, y el coche sale a competir con el que mejor rinde, que no tiene por qué
+ser el que se midió para el CAD. La pedalera y el asiento deben admitir al menos el
+rango entre el piloto más pequeño y el de percentil 95, con las medidas
+tomadas \emph{con el equipo puesto} (mono, casco, protecciones).
+\end{ojo}
+
+% ---------------------------------------------------------------------
 \section{Volante, pedalera y visibilidad}
 \label{sec:ergonomia_packaging:02}
-\pendiente{Pendiente de redactar.}
+\index{volante}\index{pedalera}\index{visibilidad}
 
+\subsection{Volante}
+
+Los artículos que acotan el volante son geométricos y de manejo:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}Xl@{}}
+\toprule
+\textbf{Qué exige} & \textbf{Artículo} \\
+\midrule
+Desconexión rápida, operable con guantes en la posición normal de conducción & T2.8.5 \\
+Como mucho \SI{250}{\milli\meter} por detrás del arco delantero, medidos en el eje
+ longitudinal & T2.8.6 \\
+Perímetro casi circular o casi oval, sin tramos cóncavos & T2.8.7 \\
+La parte superior no sobresale de la cara superior del arco delantero & T2.8.8 \\
+Juego total de la dirección de \SI{7}{\degree} como máximo en el volante & T2.8.4 \\
+Topes positivos en la cremallera & T2.8.3 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Dentro de esos límites, la posición del volante determina el ángulo del codo y la
+cantidad de recorrido de brazos que tiene el piloto: demasiado cerca, no puede
+girar sin chocar con las rodillas o las piernas; demasiado lejos, trabaja con los
+brazos casi extendidos. Se decide con una maqueta física (el \emph{seating
+buck}), no solo con el CAD.
+
+\subsection{Pedalera}
+
+Para diseñar la pedalera con el reglamento y con el piloto:
+
+\begin{enumerate}
+  \item \textbf{La posición más adelantada es la que cuenta para el reglamento.} La
+        sección interna se comprueba con los pedales ajustables en su posición más
+        adelantada (T4.2.1), y los pies y las piernas del piloto deben quedar dentro
+        de la estructura primaria en las vistas lateral y frontal.
+  \item \textbf{Los pedales son objetos no aplastables:} deben quedar por detrás del
+        plano del mamparo delantero y a al menos \SI{25}{\milli\meter} detrás de la
+        AIP en todo momento, también durante el impacto (T3.20.1).
+  \item \textbf{El ángulo de la rodilla manda.} Para un muslo de $l_1$ y una pierna
+        de $l_2$, con $d$ la distancia de la cadera al tobillo, la ley de los
+        cosenos da el ángulo interior de la rodilla:
+\end{enumerate}
+
+\begin{equation}
+  \cos\theta_k = \frac{l_1^{2}+l_2^{2}-d^{2}}{2\,l_1\,l_2}
+  \label{eq:rodilla}
+\end{equation}
+
+Con $l_1=l_2=\SI{450}{\milli\meter}$ (valores ilustrativos), $\theta_k=\SI{102}{\degree}$ a
+$d=\SI{700}{\milli\meter}$, \SI{125.5}{\degree} a $\SI{800}{\milli\meter}$ y
+\SI{156}{\degree} a $\SI{880}{\milli\meter}$, cerca de la extensión total, que es de
+\SI{180}{\degree} a $\SI{900}{\milli\meter}$. La figura \ref{fig:ergonomia:rodilla}
+la representa.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[cursoplot, height=5.6cm, width=0.80\linewidth,
+  xlabel={distancia cadera--tobillo $d$ (\si{\milli\meter})},
+  ylabel={ángulo de la rodilla (\si{\degree})},
+  xmin=500, xmax=900, ymin=40, ymax=185,
+  ytick={60,90,120,150,180}]
+\addplot[curvaA] table[x=d,y=theta] {Codigo/chasis/angulo_rodilla.dat};
+\draw[cursomarca] (axis cs:500,180) -- (axis cs:900,180);
+\node[cursonota,anchor=north west] at (axis cs:505,178) {\scriptsize pierna extendida};
+\end{axis}
+\end{tikzpicture}
+\caption[Ángulo de rodilla]{Ángulo de la rodilla en función de la distancia
+cadera--tobillo para un muslo y una pierna de \SI{450}{\milli\meter} (valores
+ilustrativos). Cerca de la extensión la curva es muy empinada: pocos milímetros de
+pedal cambian mucho el ángulo. Datos de \texttt{Codigo/chasis/ergonomia\_piloto.py}.}
+\label{fig:ergonomia:rodilla}
+\end{figure}
+
+Lo que enseña la curva es que, cerca de la extensión, la pierna es muy sensible:
+unos pocos milímetros de ajuste del pedal cambian el ángulo varios grados, y el
+piloto grande acaba con la pierna casi recta y sin fuerza de frenada. El
+criterio es que \emph{a lo largo de todo el recorrido del pedal} la rodilla no
+llegue a la extensión ni quede excesivamente encogida; los límites concretos se
+fijan con los pilotos del equipo y no con una cifra de libro.
+
+\begin{ojo}
+\textbf{El pedal cuenta con el recorrido, no solo con la posición de reposo.}
+Comprobar el ángulo de rodilla con el pedal en reposo, en el límite de frenada y
+con el pie del piloto más grande. Los \SI{915}{\milli\meter} de T4.3.4 incluyen
+toda esa cadena.
+\end{ojo}
+
+\subsection{Visibilidad}
+
+El reglamento exige un campo de visión de al menos \SI{100}{\degree} a cada lado,
+que puede conseguirse moviendo la cabeza o con espejos (T4.10.1); los espejos
+necesarios tienen que permanecer en su sitio y ajustados durante las pruebas
+dinámicas (T4.10.2). La comprobación es práctica: con el piloto sentado y con el
+casco, y sin mover el torso, se mide el ángulo que abarca; si hace falta
+espejo, se diseña su fijación como parte del chasis, no al final del montaje.
+
+% ---------------------------------------------------------------------
 \section{Arneses y anclajes}
 \label{sec:ergonomia_packaging:03}
-\pendiente{Pendiente de redactar.}
+\index{arnés}\index{anclajes del arnés}
 
+\subsection{Qué pide el reglamento}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}Xl@{}}
+\toprule
+\textbf{Qué exige} & \textbf{Artículo} \\
+\midrule
+Anclajes de hombro y de cintura: \SI{13}{\kilo\newton} cada uno & T4.5.3 \\
+Anclajes del anti-submarino: \SI{6.5}{\kilo\newton} & T4.5.3 \\
+Cintura y anti-submarino a menos de \SI{100}{\milli\meter}: \SI{19.5}{\kilo\newton}
+ en conjunto & T4.5.4 \\
+Soportes del arnés sobre la estructura primaria: al menos dos tornillos de
+ \SI{8}{\milli\meter} 8.8 & T4.5.2 \\
+En un monocasco: un tornillo de \SI{10}{\milli\meter} 8.8 o dos de \SI{8}{\milli\meter},
+ con placas de refuerzo de acero de al menos \SI{2}{\milli\meter} & T4.5.1 \\
+Arnés de seis puntos: cintura de al menos \SI{50}{\milli\meter}, hombros de al menos
+ \SI{75}{\milli\meter} y piernas de al menos \SI{50}{\milli\meter}; de siete puntos añade un
+ tercer anti-submarino & T5.1, T5.2 \\
+Solo se admiten correas de hombro separadas (no tipo «Y»); un único cierre rápido de
+ metal con metal & T5.1, T5.2 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Comprobación de un anclaje}
+
+Una carga de $\SI{13}{\kilo\newton}$ en un anclaje equivale a más de una
+tonelada-fuerza sobre un soporte pequeño, y tiene tres puntos débiles:
+
+\begin{enumerate}
+  \item \textbf{La unión atornillada.} Dos tornillos de \SI{8}{\milli\meter} 8.8 dan,
+        a cortadura por la rosca (tomando $0{,}6\,S_u$ con $S_u=\SI{800}{\mega\pascal}$ y
+        $A_s=\SI{36.6}{\milli\meter\squared}$), unos \SI{35}{\kilo\newton}: un factor de
+        \num{2.7} sobre \SI{13}{\kilo\newton}, en el límite último y sin coeficiente de
+        seguridad (\textcite{budynas_shigley_2020}).
+  \item \textbf{El soporte.} Orejeta o escuadra con su soldadura y su taladro,
+        calculados con la carga completa y con la dirección más desfavorable de la
+        correa, que varía según se apoye el piloto.
+  \item \textbf{El tubo al que se une.} Es el que suele olvidarse. Si la carga entra
+        con una excentricidad respecto del eje del tubo, la flexión se suma a la
+        tensión axial, como en la ecuación \eqref{eq:excentricidad} del capítulo
+        \ref{ch:caminos_carga_nodos}.
+\end{enumerate}
+
+Con el tubo de \SI{25.4}{\milli\meter}$\times$\SI{1.6}{\milli\meter} y la carga de
+\SI{13}{\kilo\newton} (tomada axial como orden de magnitud), la tensión axial es de
+\SI{109}{\mega\pascal}, y con la excentricidad $e$:
+
+\begin{center}
+\begin{tabular}{@{}rrr@{}}
+\toprule
+$e$ (\si{\milli\meter}) & Flexión (\si{\mega\pascal}) & Total (\si{\mega\pascal}) \\
+\midrule
+0 & 0 & 109 \\
+5 & 97 & 206 \\
+10 & 194 & 303 \\
+20 & 388 & 497 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Con \SI{10}{\milli\meter} de excentricidad el tubo ya está en el límite elástico que
+el SES asume para el material sin soldar (\SI{305}{\mega\pascal}), y muy por encima
+del valor soldado (\SI{180}{\mega\pascal}). Por eso los anclajes del arnés van en nodos
+o junto a ellos, y por eso la ruta de carga del anclaje se dibuja completa
+(capítulo \ref{ch:caminos_carga_nodos}).
+
+\begin{ojo}
+\textbf{El anclaje del arnés es el «anclaje de suspensión» del piloto.} Se trata
+igual: en un nodo, con la orejeta soldada a dos tubos, y con la carga que dice el
+reglamento, no la que «parece razonable». Se recomienda comprobarlo con el FEA
+y, si se puede, con un ensayo de tracción del anclaje antes de la inspección.
+\end{ojo}
+
+% ---------------------------------------------------------------------
 \section{Mamparo cortafuegos}
 \label{sec:ergonomia_packaging:04}
-\pendiente{Pendiente de redactar.}
+\index{cortafuegos}\index{cierre del suelo}
 
+\subsection{Qué debe hacer}
+
+El cortafuegos separa al piloto de lo que puede arder o derramarse: el sistema de
+combustible, los fluidos hidráulicos que no son de freno, otros líquidos inflamables,
+la batería de baja tensión y los componentes del sistema de tracción
+(T4.8.1). Sus requisitos principales:
+
+\begin{itemize}
+  \item \textbf{Cobertura:} tiene que cubrir las líneas rectas entre esos
+        componentes y el piloto más alto, por debajo de un plano situado
+        \SI{100}{\milli\meter} por encima de la base del casco (T4.8.2).
+  \item \textbf{Material y montaje:} rígido, no permeable, ignífugo según T1.2.1, y
+        montado con rigidez (T4.8.3).
+  \item \textbf{Estanqueidad:} sellado frente a fluidos, sobre todo en los laterales
+        y en el suelo (T4.8.4); los pasos de cables y tubos, con pasamuros, prensaestopas
+        o conectores (T4.8.5); si hay varios paneles, con un solape de al menos
+        \SI{5}{\milli\meter} (T4.8.6).
+  \item \textbf{En un eléctrico}, el cortafuegos del sistema de tracción añade una
+        capa de aluminio de al menos \SI{0.5}{\milli\meter}, conectada a tierra según
+        EV3.1, y una capa aislante e ignífuga del lado del piloto que resista un
+        destornillador de \SI{4}{\milli\meter} con \SI{250}{\newton} (T4.8.7). Como
+        los artículos EV no se han revisado completos para este curso, esta frase
+        se comprueba contra el reglamento antes de diseñar.
+\end{itemize}
+
+El \textbf{cierre del suelo} es obligatorio en todos los coches: va desde el mamparo
+delantero hasta el cortafuegos, de un material sólido y no frágil, con juntas entre
+paneles de no más de \SI{3}{\milli\meter} (T4.7). Y los asientos y las superficies al
+alcance del piloto tienen que mantenerse a \SI{60}{\celsius} o menos, con capa
+aislante, cámara de aire o pantalla metálica (T4.6.2).
+
+\subsection{Packaging del cortafuegos}
+
+El cortafuegos es también una pared estructural del habitáculo: el cierre más
+rígido del chasis, y la pared contra la que se apoya todo lo que va detrás
+(motor, depósito, baterías, electrónica). Eso trae tres consecuencias de
+diseño:
+
+\begin{enumerate}
+  \item Los pasos de cables, mangueras y varillas son los puntos débiles: se
+        agrupan en pocas penetraciones, selladas y registrables, y no se improvisan
+        a posteriori con un taladro.
+  \item Se puede aprovechar como panel estructural (por ejemplo, de sándwich de
+        aluminio o de composite, capítulo \ref{ch:materiales_compuestos}), si se
+        cumplen a la vez el reglamento de estructuras y el de cortafuegos.
+  \item Las uniones del cortafuegos deben soportar el calor y las vibraciones
+        sin abrirse: con juntas selladas y remaches, no solo con adhesivos.
+\end{enumerate}
+
+% ---------------------------------------------------------------------
 \section{Accesibilidad y mantenimiento}
 \label{sec:ergonomia_packaging:05}
-\pendiente{Pendiente de redactar.}
+\index{mantenimiento}\index{packaging}
+
+\subsection{Un coche que se puede arreglar}
+
+El coche que nadie puede reparar en el paddock es un coche que no termina la
+resistencia. El diseño de packaging tiene que incluir el mantenimiento como
+requisito, con criterios comprobables:
+
+\begin{enumerate}
+  \item \textbf{Acceso de herramienta.} Cada tornillo que se toca en el paddock
+        (suspensión, frenos, ruedas, fijación de baterías) tiene que poder alcanzarse con
+        la herramienta que se usa. Se comprueba en el CAD con el modelo de la
+        llave, no a ojo.
+  \item \textbf{Elementos de uso frecuente, accesibles sin desmontar nada más.} Los
+        puntos de reglaje, los fusibles, las conexiones de diagnóstico, los
+        puntos de purga y de llenado.
+  \item \textbf{Paneles y carrocería que se quitan rápido,} con fijaciones
+        imperdibles.
+  \item \textbf{Un orden de desmontaje} compatible con el de montaje: si para
+        cambiar una pieza hay que quitar diez, la pieza no es accesible.
+  \item \textbf{Piezas de repuesto críticas} (brazos, rótulas, bielas de
+        dirección) y lo que hace falta para cambiarlas en el tiempo que da el
+        evento.
+\end{enumerate}
+
+\subsection{Cómo se verifica}
+
+La verificación más barata es la maqueta de montaje (\emph{digital mock-up}) en el
+CAD y, más tarde, un ejercicio con el coche real: se cronometra cuánto cuesta cambiar
+una rueda, un brazo de suspensión, el conjunto de baterías o la pedalera, y se
+anota lo que ha costado más de lo previsto. Cada elemento que supere el tiempo de
+un cambio razonable es una modificación para la siguiente iteración del
+diseño.
+
+\begin{ojo}
+\textbf{«Ya se lo puede dejar para el montaje».} El packaging no se arregla en el
+montaje: se decide cuando el chasis aún es un modelo en el CAD. Una vez soldado, un
+tornillo sin acceso se convierte en un desmontaje de medio coche para cada
+revisión, y en una excusa para no revisarlo.
+\end{ojo}
 
 % ---------------------------------------------------------------------
 %  Cierre del capítulo: los cuatro recuadros son obligatorios.
 % ---------------------------------------------------------------------
 
-\begin{caso}
-\redactar{Qué hicimos nosotros: decisión tomada, datos de partida, resultado en pista y qué haríamos distinto.}
+\begin{caso}[Un coche de 300 kg al que hay que dar un piloto]
+El coche pesa \SI{300}{\kilogram} sin piloto (capítulo
+\ref{ch:chasis_reglamento}). Con la ecuación \eqref{eq:cg_piloto}, cada
+\SI{50}{\milli\meter} que se baja la posición de un piloto de \SI{75}{\kilogram} bajan
+unos \SI{10}{\milli\meter} el centro de gravedad del conjunto, y el balance de
+esos milímetros con los \SI{50}{\milli\meter} del casco y con el egress es la
+decisión de ergonomía más rentable de este capítulo.
+
+\medskip
+\pendientedato[las medidas de los pilotos del equipo (altura, longitud de muslo y
+pierna, altura sentado) con el equipo puesto, la masa real del piloto, el rango de
+regulación de la pedalera y el asiento, el tiempo de egress medido con cada
+piloto, y la tabla de tornillos, soportes y cargas de los anclajes del arnés]
 \end{caso}
 
 \begin{ojo}
 \begin{itemize}
-  \item \redactar{Error que repetimos cada temporada en este tema.}
+  \item Diseñar el habitáculo solo para el piloto que hay ahora.
+  \item Comprobar el ángulo de la rodilla solo con el pedal en reposo.
+  \item Dejar el volante a más de \SI{250}{\milli\meter} del arco delantero, o por encima
+        del arco (T2.8.6, T2.8.8).
+  \item Anclar el arnés a mitad de un tubo, sin ruta de carga completa.
+  \item Hacer pasos de cables por el cortafuegos con un taladro y sin sellar.
+  \item Dejar los tornillos de uso frecuente sin acceso de herramienta.
+  \item Olvidar el cierre del suelo y su máximo de \SI{3}{\milli\meter} entre paneles.
+  \item Comprobar el packaging cuando el chasis ya está soldado.
 \end{itemize}
 \end{ojo}
 
 \begin{entregable}
-\redactar{Qué produce el lector al terminar: plantilla, hoja de cálculo, checklist o apartado del informe.}
+\begin{enumerate}
+  \item La \textbf{hoja antropométrica}: medidas de los pilotos del equipo con el
+        equipo puesto y el rango de regulación resultante.
+  \item El \textbf{estudio de posición}: altura de cadera, inclinación, ángulo de rodilla
+        y de codo, con la comprobación de las plantillas y del egress.
+  \item La \textbf{tabla de anclajes del arnés}: posición, carga, tornillos, soporte y
+        comprobación del tubo.
+  \item El \textbf{plano del cortafuegos y del cierre del suelo}, con la lista de pasos
+        y su sellado.
+  \item La \textbf{lista de accesibilidad}: tornillos de uso frecuente, acceso de
+        herramienta y tiempo de cada cambio crítico.
+\end{enumerate}
 \end{entregable}
 
 \begin{juez}
 \begin{enumerate}
-  \item \redactar{Pregunta tipo del design event sobre este capítulo.}
+  \item ¿Para qué rango de pilotos está diseñado el habitáculo? ¿Cómo lo habéis medido?
+  \item ¿Cómo habéis resuelto la distancia a los pedales y el ángulo de la rodilla?
+  \item ¿Cuánto vale el campo de visión? ¿Hay espejos?
+  \item ¿Cómo está anclado el arnés y por dónde baja la carga de \SI{13}{\kilo\newton}?
+  \item ¿Qué cubre el cortafuegos y cómo habéis resuelto los pasos?
+  \item ¿Cuánto se tarda en cambiar la rueda, el brazo o el conjunto de baterías?
+  \item ¿Qué haríais distinto para mejorar el acceso y el mantenimiento?
 \end{enumerate}
 \end{juez}

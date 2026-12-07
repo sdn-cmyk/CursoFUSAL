@@ -8,18 +8,32 @@
 \label{ch:proceso_diseno}
 
 \begin{objetivos}
-  \item \redactar{Objetivo de aprendizaje 1 --- concreto y comprobable.}
-  \item \redactar{Objetivo 2.}
-  \item \redactar{Objetivo 3.}
+  \item Recorrer el proceso de diseño de un componente del equipo, desde la
+        asignación de la tarea hasta la entrega, y saber qué se produce en cada
+        paso.
+  \item Generar varias alternativas antes de elegir una, y descartar con un
+        criterio escrito.
+  \item Montar una matriz de decisión ponderada y comprobar si su resultado es
+        robusto frente a los pesos.
+  \item Redactar un registro de decisión que otra persona entienda dentro de dos
+        años.
+  \item Saber qué significa congelar un diseño y qué se puede cambiar después.
 \end{objetivos}
 
-\fichasesion{90 min}{\redactar{capítulos previos}}{\redactar{material}}
+\fichasesion{90 minutos}{Capítulos \ref{ch:coche_como_sistema} y
+\ref{ch:herramientas_cad_datos}}%
+{Una pieza real del coche que esté en diseño y la plantilla de registro de
+decisión del anexo \ref{ch:plantillas}}
 
 \section{Fases del ciclo de diseño}
 \label{sec:proceso_diseno:01}
-\pendiente{Texto del apartado pendiente de redactar. Las figuras
-\ref{fig:proceso_diseno} y \ref{fig:subproceso_dimensionamiento} ya están
-puestas; falta el texto que las explica.}
+Un proceso de diseño no es una burocracia: es la forma de que el trabajo de una
+persona lo pueda continuar otra, y de que los errores aparezcan cuando todavía
+son baratos. Este capítulo describe el proceso que sigue el equipo para un
+componente, lo que le falta, y las herramientas de los apartados siguientes
+(conceptos, matrices, registro de decisiones y congelación) que lo completan.
+
+\subsection{El proceso, paso a paso}
 
 La figura \ref{fig:proceso_diseno} recoge el proceso que sigue el equipo para
 diseñar un componente, desde que se asigna la tarea hasta que el resultado se
@@ -31,6 +45,37 @@ Los triángulos numerados son enlaces a subprocesos que se desarrollan por
 separado. El único desarrollado hasta ahora es el \textsc{ii}, el
 dimensionamiento preliminar, que recoge la figura
 \ref{fig:subproceso_dimensionamiento}.
+
+Leído de arriba abajo, el proceso tiene cinco fases, y cada una deja un
+producto concreto:
+
+\begin{enumerate}
+  \item \textbf{Planteamiento.} Al asignar la tarea se reúnen los
+        \emph{documentos aplicables} (reglamento, planos de las piezas vecinas,
+        fichas de los componentes comerciales), los \emph{objetivos} numéricos
+        que vienen de la cascada de requisitos del capítulo
+        \ref{ch:coche_como_sistema} y el \emph{método de cálculo} con el que se
+        va a dimensionar. Producto: una hoja de partida de media página.
+  \item \textbf{Dimensionamiento preliminar.} Cálculo a mano o en hoja de
+        cálculo que fija material, proceso de fabricación y dimensiones
+        principales (figura \ref{fig:subproceso_dimensionamiento}). Producto: el
+        cálculo, con sus hipótesis escritas.
+  \item \textbf{Diseño CAD.} La pieza se modela contra el esqueleto
+        (capítulo \ref{ch:herramientas_cad_datos}) con el material y el proceso
+        ya decididos. Producto: modelo con las propiedades rellenas.
+  \item \textbf{Simulación y revisión de objetivos.} El FEA del capítulo
+        \ref{ch:elementos_finitos} comprueba lo que el cálculo a mano no puede
+        ver, y se vuelve a la hoja de partida: ¿se cumplen los objetivos de masa,
+        rigidez, coste y plazo? Producto: el informe de análisis.
+  \item \textbf{Documentación y entrega.} BOM, informe de diseño, informe de
+        coste, informe de simulación y hoja de procesos. Producto: el paquete
+        de fabricación que se entrega al encargado de área.
+\end{enumerate}
+
+Las tres preguntas de validez («¿resultado válido?», «¿CAD válido?»,
+«¿simulación válida?») son el corazón del proceso: son los puntos donde un error
+todavía cuesta horas y no piezas. Un rombo que se contesta siempre «sí» sin
+mirar no está protegiendo nada.
 
 % ---------------------------------------------------------------------
 \begin{figure}[p]
@@ -161,9 +206,12 @@ subprocesos desarrollados aparte.}
 \node[nota]     (m2) at (-4.6,-6.2) {$\cdot$ Excel\\$\cdot$ MathCAD\\
        $\cdot$ MATLAB\\$\cdot$ Programación};
 
-\node[proceso]  (s4) at (0,-8.1)  {Validación y comparación};
-\node[nota]     (m3) at (4.6,-8.1) {$\cdot$ Objetivos\\
-       $\cdot$ Referencias anteriores\\$\cdot$ Ensayo, cuando exista};
+\node[proceso]  (s4) at (0,-8.1)  {Verificación y validación\\(modelo en V)};
+\node[nota]     (m3) at (4.6,-8.1) {\textbf{Verificar}: ¿el cálculo está
+       bien hecho?\\$\cdot$ Caso de resultado conocido\\$\cdot$ Unidades y
+       órdenes de magnitud\\[2pt]\textbf{Validar}: ¿responde al problema
+       real?\\$\cdot$ Objetivos y referencias anteriores\\$\cdot$ Ensayo,
+       cuando exista};
 
 \node[decision] (e2) at (0,-10.0) {¿Válido?};
 \node[proceso,propuesto,text width=34mm] (s5) at (0,-11.9)
@@ -188,11 +236,107 @@ subprocesos desarrollados aparte.}
 
 \end{tikzpicture}
 \caption[Subproceso \textsc{ii}: dimensionamiento preliminar]{Subproceso
-\textsc{ii}: dimensionamiento preliminar. Los subprocesos \textsc{iii} (diseño
-CAD), \textsc{iv} (simulación MEF) y \textsc{v} (documentación) están pendientes
-de desarrollar.}
+\textsc{ii}: dimensionamiento preliminar. El paso de verificación y validación
+sigue el modelo en V de la figura \ref{fig:modelo_v}. Los subprocesos
+\textsc{iii} (diseño CAD), \textsc{iv} (simulación MEF) y \textsc{v}
+(documentación) están pendientes de desarrollar.}
 \label{fig:subproceso_dimensionamiento}
 \end{figure}
+
+\subsection{Verificación y validación: el modelo en V}
+\label{sec:proceso_diseno:modelo_v}
+\index{modelo en V}\index{verificación y validación}
+
+El paso de comprobación del subproceso \textsc{ii} no se limita a «comparar» el
+resultado con algo: hace dos preguntas distintas, y conviene no mezclarlas.
+
+\begin{description}
+  \item[Verificación] \emph{¿Hemos hecho bien el cálculo?} Se comprueba el
+        cálculo contra sí mismo: que las ecuaciones estén bien programadas, que
+        las unidades cuadren, que un caso de resultado conocido (una viga en
+        voladizo, un caso del libro) dé lo que tiene que dar y que el orden de
+        magnitud sea razonable. Se puede hacer sin el coche.
+  \item[Validación] \emph{¿Hemos hecho el cálculo correcto?} Se comprueba el
+        resultado contra la realidad: que el modelo represente el problema que
+        de verdad tiene la pieza y que cumpla los objetivos de los que salió. La
+        validación definitiva solo la da un ensayo o el coche en pista.
+\end{description}
+
+Un cálculo puede estar perfectamente verificado y no servir para nada, porque
+resuelve sin errores un problema que no es el de la pieza (un caso de carga
+equivocado, un apoyo que no existe). Y al revés: un número que coincide con el
+ensayo por casualidad, con dos errores que se compensan, está validado pero no
+verificado, y fallará en cuanto cambie algo.
+
+El \textbf{modelo en V} ordena estas dos comprobaciones a lo largo de todo el
+proyecto (figura \ref{fig:modelo_v}). La rama izquierda baja de lo general a lo
+concreto: de los requisitos del coche a los de cada subsistema, de ahí a cada
+componente y, por último, al diseño de detalle. En el vértice está la
+fabricación. La rama derecha sube en sentido contrario: primero se comprueba la
+pieza, luego el subsistema montado y, al final, el coche entero en pista.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    proceso/.append style={font=\sffamily\scriptsize,text width=25mm},
+    etiq/.append style={font=\sffamily\tiny\itshape}]
+% Rama izquierda: definición
+\node[proceso] (r1) at (-5.7, 0.0) {Requisitos del coche\\(objetivos de puntos)};
+\node[proceso] (r2) at (-4.7,-1.45) {Requisitos del\\subsistema};
+\node[proceso] (r3) at (-3.7,-2.9) {Diseño del componente\\(cálculo y CAD)};
+\node[proceso] (r4) at (-2.7,-4.35) {Diseño de detalle\\(planos)};
+% Vértice
+\node[proceso,fill=fusalPrim!15] (f) at (0,-5.8) {Fabricación};
+% Rama derecha: comprobación
+\node[proceso] (v4) at ( 2.7,-4.35) {Control de la pieza\\(cotas, material)};
+\node[proceso] (v3) at ( 3.7,-2.9) {Ensayo del\\componente};
+\node[proceso] (v2) at ( 4.7,-1.45) {Ensayo del subsistema\\(banco, montaje)};
+\node[proceso] (v1) at ( 5.7, 0.0) {Coche en pista\\(test y competición)};
+% Flujo
+\draw[flujo] (r1) -- (r2); \draw[flujo] (r2) -- (r3);
+\draw[flujo] (r3) -- (r4); \draw[flujo] (r4) |- (f);
+\draw[flujo] (f) -| (v4);  \draw[flujo] (v4) -- (v3);
+\draw[flujo] (v3) -- (v2); \draw[flujo] (v2) -- (v1);
+% Correspondencias
+\draw[flujoprop,<->] (r1) -- node[etiq,above]{validación} (v1);
+\draw[flujoprop,<->] (r2) -- node[etiq,above]{validación} (v2);
+\draw[flujoprop,<->] (r3) -- node[etiq,above]{verificación} (v3);
+\draw[flujoprop,<->] (r4) -- node[etiq,above]{verificación} (v4);
+% Rótulos de las ramas
+\node[font=\sffamily\scriptsize\bfseries,text=fusalPrim,rotate=-55]
+     at (-5.75,-3.3) {Definición y diseño};
+\node[font=\sffamily\scriptsize\bfseries,text=fusalPrim,rotate=55]
+     at ( 5.75,-3.3) {Integración y ensayo};
+\end{tikzpicture}
+\caption[Modelo en V de verificación y validación]{Modelo en V. Cada nivel de
+la rama de diseño se comprueba con el nivel de ensayo que tiene enfrente: el
+detalle y el componente se \emph{verifican} contra su especificación; el
+subsistema y el coche se \emph{validan} contra los objetivos de los que
+salieron.}
+\label{fig:modelo_v}
+\end{figure}
+
+Lo útil del modelo es la línea horizontal: \textbf{cada requisito que se escribe
+en la rama izquierda tiene que tener enfrente, desde el primer día, la prueba
+con la que se va a comprobar} en la rama derecha. Si al fijar un objetivo
+(por ejemplo, «rigidez a torsión mayor que
+\SI{2000}{\newton\meter\per\degree}») no se sabe
+con qué ensayo se va a medir, el objetivo no está terminado. Por eso la ficha de
+registro de decisión del apartado \ref{sec:proceso_diseno:04} incluye un campo
+de validación.
+
+Aplicado al subproceso \textsc{ii}, en la fase de dimensionamiento solo se
+puede \emph{verificar} del todo; la \emph{validación} se hace de forma
+provisional, con los objetivos y con referencias de años anteriores, y se
+completa más tarde con el ensayo correspondiente de la rama derecha. Esa vuelta
+desde el ensayo al cálculo es justo la realimentación que falta en el proceso
+actual (hueco \ref{item:huecos:validacion} del apartado siguiente).
+
+\begin{clave}
+Verificar es comprobar que el cálculo está bien hecho; validar, que es el cálculo
+que hacía falta. El modelo en V obliga a decidir cómo se va a validar cada
+requisito en el mismo momento en que se escribe.
+\end{clave}
 
 \subsection{Qué falta en el proceso}
 
@@ -215,14 +359,14 @@ encajan.
         el proceso, no en la buena voluntad de cada uno.
   \item\label{item:huecos:ddr} \textbf{El registro de decisión no aparece.} El diagrama recoge qué se
         hace, pero no deja rastro de \emph{por qué} se eligió una alternativa y
-        no otra. Sin eso, el año que viene se vuelve a empezar --- que es
+        no otra. Sin eso, el año que viene se vuelve a empezar ---que es
         justamente lo que este libro intenta evitar.
   \item \textbf{El coste entra demasiado tarde.} Aparece solo en la
         documentación final, cuando ya no se puede cambiar nada. Debería ser un
         criterio de la primera pregunta de validez, junto con la fabricabilidad.
   \item\label{item:huecos:validacion} \textbf{No hay realimentación desde la fabricación ni desde la pista.}
-        El proceso termina al entregar los documentos. Lo que pasa después ---
-        que la pieza no se pueda fabricar como estaba prevista, o que rompa ---
+        El proceso termina al entregar los documentos. Lo que pasa después
+        ---que la pieza no se pueda fabricar como estaba prevista, o que rompa---
         no vuelve a entrar en ningún sitio.
   \item\label{item:huecos:interfaces} \textbf{Las interfaces con otros subsistemas no se acuerdan.} El bloque
         de partida recoge documentos, objetivos y método, pero no con quién hay
@@ -232,10 +376,6 @@ encajan.
 
 \pendiente{Decidir con el equipo cuáles de estos seis pasos se incorporan, y
 actualizar la figura. Lo que se acuerde deja de ser trazo discontinuo.}
-
-\pendiente{Transcripción de la versión manuscrita: revisar las etiquetas
-«Desarrollo analítico» y «Validación y comparación», y el contenido del recuadro
-de herramientas de cálculo, que se han leído con dudas.}
 
 \pendiente{El boceto original incluye un recuadro hexagonal, enlazado al conector
 \textsc{i}, que dice «Aclaración: Coordinador, Encargado y Supervisor». No se ha
@@ -247,40 +387,219 @@ que dibujarlo.}
 
 \section{Generación de conceptos}
 \label{sec:proceso_diseno:02}
-\pendiente{Pendiente de redactar.}
+\index{conceptos}
+
+El error más caro del diseño no está en el cálculo: está en elegir la primera
+idea que se le ocurre a uno y dedicar tres meses a optimizarla. Antes de
+dimensionar nada, una pieza importante debería tener \textbf{al menos tres
+conceptos} distintos sobre la mesa, aunque dos de ellos se descarten en diez
+minutos. Lo que importa es que el descarte sea consciente.
+
+\subsection{De dónde salen los conceptos}
+
+\begin{itemize}
+  \item \textbf{La función, no la forma.} Se describe qué tiene que hacer la pieza
+        con verbos y números («transmitir \SI{2,2}{\kilo\newton} del trapecio al
+        chasis con menos de \SI{0,1}{\milli\meter} de holgura»), no cómo es. Una
+        descripción por forma («una orejeta soldada») ya trae la solución puesta.
+  \item \textbf{Cambiar el proceso.} La misma función se puede resolver mecanizada,
+        en chapa plegada y soldada, impresa, laminada o comprada. Cada proceso da
+        un concepto distinto, con masa, coste y plazo distintos (capítulos
+        \ref{ch:fabricacion_i} y \ref{ch:fabricacion_ii}).
+  \item \textbf{Cambiar la frontera.} A veces la mejor solución integra la pieza en
+        su vecina o la parte en dos. Es la conversación de interfaces del
+        capítulo \ref{ch:coche_como_sistema}.
+  \item \textbf{Mirar qué hacen otros}, sabiendo por qué lo hacen: un equipo con
+        monocasco o con otro motor tiene otros condicionantes
+        \parencite{seward_racecardesign_2014}.
+  \item \textbf{Hacer lo mismo que el año pasado} es un concepto válido, y a menudo
+        el mejor. Pero se elige frente a alternativas, no por defecto.
+\end{itemize}
+
+\subsection{El primer filtro}
+
+Antes de puntuar nada, cada concepto pasa tres preguntas eliminatorias:
+¿cumple el reglamento?, ¿lo podemos fabricar con los medios y el plazo que
+tenemos?, ¿cabe en el presupuesto de masa y de dinero? El que no pasa una de las
+tres se descarta, y el motivo se anota. Lo que sobrevive va a la matriz.
 
 \section{Matrices de decisión}
 \label{sec:proceso_diseno:03}
-\pendiente{Pendiente de redactar.}
+\index{matriz de decisión}
+
+Una matriz de decisión ordena alternativas frente a criterios ponderados. No toma
+la decisión: obliga a escribir los criterios y su importancia \emph{antes} de
+mirar las alternativas, que es lo que evita que gane la favorita de quien la
+rellena.
+
+\subsection{Cómo se monta}
+
+\begin{enumerate}
+  \item \textbf{Criterios.} De cuatro a seis, independientes entre sí y sacados de
+        los objetivos: masa, rigidez, coste, plazo, fabricabilidad, riesgo. Si dos
+        criterios miden lo mismo, la matriz cuenta ese aspecto dos veces.
+  \item \textbf{Pesos.} Se reparten antes de puntuar y suman uno. Si hay
+        discusión, se escriben los pesos de cada persona y se discute el
+        resultado, no la intuición.
+  \item \textbf{Puntuación.} De 1 a 5, con una escala escrita para cada criterio
+        («5 = menos de \SI{300}{\gram}; 1 = más de \SI{600}{\gram}»). Siempre que
+        se pueda, la puntuación sale de un número calculado, no de una opinión.
+  \item \textbf{Resultado.} La suma ponderada de cada alternativa:
+\end{enumerate}
+
+\begin{equation}
+  S_j = \sum_{i} w_i\, p_{ij}, \qquad \sum_i w_i = 1
+  \label{eq:matriz_decision}
+\end{equation}
+
+con $w_i$ el peso del criterio $i$ y $p_{ij}$ la puntuación de la alternativa $j$
+en ese criterio. El capítulo \ref{ch:tubular_vs_monocasco} tiene un ejemplo
+completo aplicado al chasis.
+
+\subsection{Comprobar que la decisión es robusta}
+
+Una matriz cuyo ganador cambia al mover un peso cinco centésimas no ha decidido
+nada: ha empatado. Por eso, después de calcularla, se repite con otro juego de
+pesos razonable (por ejemplo, el de otra persona del equipo). Si el ganador se
+mantiene, la decisión es sólida; si cambia, la diferencia entre las alternativas
+es menor que la incertidumbre de los pesos, y hay que decidir con otro criterio
+---normalmente el riesgo o el plazo--- y escribirlo.
+
+\begin{ojo}
+\begin{itemize}
+  \item Rellenar la matriz después de haber decidido, para justificar. Los jueces
+        lo detectan en cuanto preguntan por los pesos.
+  \item Poner diez criterios: los importantes quedan diluidos entre los
+        irrelevantes.
+  \item Puntuar con números que nadie sabe de dónde salen.
+\end{itemize}
+\end{ojo}
 
 \section{Registro de decisiones}
 \label{sec:proceso_diseno:04}
-\pendiente{Pendiente de redactar.}
+\index{registro de decisiones}
+
+El registro de decisión es el documento más útil y el que menos se escribe. Es
+una ficha de una página por cada decisión que condiciona el coche, y contesta a
+una sola pregunta: \emph{¿por qué está hecho así?}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+Identificador y fecha & Código del registro, fecha, autor y revisor \\
+Problema & Qué había que decidir, en una o dos frases \\
+Objetivos y restricciones & Los números que condicionan la decisión y su origen \\
+Alternativas & Las consideradas, incluidas las descartadas en el primer filtro \\
+Criterio & La matriz o el cálculo con el que se decidió \\
+Decisión & Qué se eligió \\
+Consecuencias & Qué implica para otros subsistemas y qué se renuncia a ganar \\
+Validación & Cómo se va a comprobar en el coche, y el resultado cuando exista \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+La plantilla está en el anexo \ref{ch:plantillas}. Tres reglas:
+
+\begin{enumerate}
+  \item \textbf{Se escribe en el momento}, no al final de la temporada. Lo que se
+        pierde al esperar son las alternativas descartadas y el porqué, que es
+        justo lo que nadie recuerda.
+  \item \textbf{No se borra.} Si la decisión cambia, se escribe un registro nuevo
+        que referencia al anterior y explica qué ha cambiado.
+  \item \textbf{Se guarda junto al CAD}, con el código del conjunto al que afecta,
+        para que quien abra la pieza encuentre su porqué.
+\end{enumerate}
+
+\begin{clave}
+El registro de decisión es, palabra por palabra, la respuesta a la pregunta que
+más repiten los jueces del evento de diseño: «¿por qué lo habéis hecho así?».
+Un equipo con registros contesta leyendo; uno sin ellos, improvisando.
+\end{clave}
 
 \section{Congelación del diseño}
 \label{sec:proceso_diseno:05}
-\pendiente{Pendiente de redactar.}
+\index{congelación del diseño}
+
+Congelar un diseño es fijar una fecha a partir de la cual \textbf{una pieza ya no
+cambia salvo por un motivo documentado}. Sin congelación, el diseño mejora
+indefinidamente y no se fabrica nunca; el coche llega tarde y sin kilómetros,
+que es justo lo que el capítulo \ref{ch:formula_student} dice que no se puede
+permitir.
+
+\subsection{Qué se congela y cuándo}
+
+La congelación va por capas, de fuera hacia dentro, porque cada capa condiciona
+a la siguiente (el calendario se trata en el capítulo
+\ref{ch:planificacion_fiabilidad}):
+
+\begin{enumerate}
+  \item \textbf{Esqueleto y puntos duros}: batalla, vías, anclajes de suspensión,
+        posición del piloto. Es lo primero, porque todo cuelga de ahí.
+  \item \textbf{Estructura}: chasis, atenuador, anclajes del grupo motor.
+  \item \textbf{Componentes de plazo largo}: los que se compran fuera o tardan en
+        fabricarse (manguetas mecanizadas, transmisión, radiadores).
+  \item \textbf{El resto}, por orden de plazo de fabricación.
+\end{enumerate}
+
+\subsection{Cambios después de congelar}
+
+Después de la congelación un cambio no está prohibido, pero tiene un coste y por
+tanto un procedimiento: se pide por escrito, se evalúa su efecto en las piezas
+vecinas, en el plazo y en el coste, y lo aprueba el encargado de área. Si se
+aprueba, sube la revisión de la pieza (capítulo \ref{ch:herramientas_cad_datos})
+y se escribe un registro de decisión.
+
+Al congelar se guarda además una copia de solo lectura del CAD, con fecha, en la
+carpeta de congelaciones. Es lo que permite contestar dentro de un año a «¿qué
+mandamos a fabricar exactamente?».
 
 % ---------------------------------------------------------------------
 %  Cierre del capítulo: los cuatro recuadros son obligatorios.
 % ---------------------------------------------------------------------
 
-\begin{caso}
-\redactar{Qué hicimos nosotros: decisión tomada, datos de partida, resultado en pista y qué haríamos distinto.}
+\begin{caso}[el proceso que dibujamos]
+El diagrama de la figura \ref{fig:proceso_diseno} se dibujó a partir del proceso
+que el equipo seguía de verdad, y por eso tiene huecos: es un retrato, no un
+ideal. Lo que funcionó fue la secuencia cálculo, CAD y simulación con sus tres
+preguntas de validez; lo que no existía era el registro de decisión, la revisión
+por otra persona y la vuelta de la fabricación y de la pista al diseño. Los
+apartados de este capítulo son la propuesta para cerrarlos.
+
+\medskip
+\pendientedato[qué pasos propuestos se aprueban, un primer registro de decisión
+real escrito con la plantilla y las fechas de congelación de la temporada]
 \end{caso}
 
 \begin{ojo}
 \begin{itemize}
-  \item \redactar{Error que repetimos cada temporada en este tema.}
+  \item Diseñar la primera idea sin haber considerado alternativas.
+  \item Hacer la matriz de decisión cuando la decisión ya está tomada.
+  \item No escribir por qué se descartó una alternativa: al año siguiente se
+        vuelve a estudiar desde cero.
+  \item No congelar nunca, o congelar sin procedimiento de cambios.
+  \item Entregar piezas que nadie más ha revisado.
 \end{itemize}
 \end{ojo}
 
 \begin{entregable}
-\redactar{Qué produce el lector al terminar: plantilla, hoja de cálculo, checklist o apartado del informe.}
+\begin{enumerate}
+  \item El diagrama del proceso actualizado con los pasos que se aprueben.
+  \item Un registro de decisión real, de una pieza en curso, con la plantilla del
+        anexo \ref{ch:plantillas}.
+  \item Una matriz de decisión de esa misma pieza, repetida con dos juegos de
+        pesos.
+  \item El calendario de congelación por capas de la temporada.
+\end{enumerate}
 \end{entregable}
 
 \begin{juez}
 \begin{enumerate}
-  \item \redactar{Pregunta tipo del design event sobre este capítulo.}
+  \item ¿Qué alternativas consideraste para esta pieza y por qué elegiste esta?
+  \item ¿Con qué criterios y con qué pesos?
+  \item ¿Cambiaría la decisión si el peso de la masa fuera menor?
+  \item ¿Cuándo congelasteis el diseño? ¿Qué cambió después y por qué?
+  \item ¿Quién revisa el trabajo antes de mandarlo a fabricar?
 \end{enumerate}
 \end{juez}

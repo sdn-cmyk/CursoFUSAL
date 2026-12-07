@@ -30,12 +30,12 @@ porque los jueces del evento de diseño preguntan por él antes que por cualquie
 detalle de una pieza.
 
 La idea de fondo es simple. Un coche de competición es un sistema en el que casi
-ningún subsistema puede mejorar sin empeorar otro: el aerodinámico añade carga y
+ningún subsistema puede mejorar sin empeorar otro: el paquete aerodinámico añade carga y
 también masa y resistencia; el radiador necesita aire que la carrocería quería
 para otra cosa; una relación de transmisión corta gana en aceleración y pierde en
 velocidad punta. Si cada subsistema optimiza lo suyo por separado, el resultado no
 es un coche optimizado, sino un coche incoherente. Hace falta un criterio común
---- unos objetivos de vehículo --- y una herramienta que traduzca cualquier
+---unos objetivos de vehículo--- y una herramienta que traduzca cualquier
 decisión local a ese criterio.
 
 % ---------------------------------------------------------------------
@@ -65,7 +65,7 @@ Tiempo objetivo por vuelta & Integra todo lo anterior en un solo número & \si{\
 \end{tabularx}
 \end{center}
 
-Lo importante no es acertar el valor a la primera --- casi nunca se acierta ---
+Lo importante no es acertar el valor a la primera ---casi nunca se acierta---
 sino que exista, que esté escrito y que cuando se incumpla \emph{se sepa}. Si un
 objetivo se revisa a la baja, la revisión se discute y se anota.
 
@@ -158,7 +158,7 @@ del agarre disponible.
 Eso es exactamente lo que hace una simulación de vuelta: convierte un cambio de
 diseño en segundos por vuelta y, a través de la tabla de puntos del capítulo
 \ref{ch:formula_student}, en puntos. Su valor real no está en predecir el tiempo
-absoluto --- eso casi nunca lo acierta --- sino en dar \textbf{sensibilidades}:
+absoluto ---eso casi nunca lo acierta--- sino en dar \textbf{sensibilidades}:
 
 \begin{center}
 \begin{tabular}{@{}ll@{}}
@@ -168,7 +168,7 @@ absoluto --- eso casi nunca lo acierta --- sino en dar \textbf{sensibilidades}:
 Segundos por vuelta por kilogramo & \si{\second\per\kilogram} \\
 Segundos por vuelta por unidad de $\ClA$ & \si{\second\per\meter\squared} \\
 Segundos por vuelta por milímetro de altura de $\CdG$ & \si{\second\per\milli\meter} \\
-Segundos por vuelta por punto de coeficiente de agarre & \si{\second} \\
+Segundos por vuelta por centésima de coeficiente de agarre & \si{\second} \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -244,7 +244,7 @@ El camino para la próxima temporada es el que describe este capítulo, en este 
         posteriori: pesar el coche actual pieza a pieza. Está comprometido y
         pendiente de hacer; es la base de todo lo demás.
   \item Medir el centro de gravedad del coche actual, en las tres direcciones.
-  \item Levantar una simulación de vuelta sencilla, aunque sea cuasi-estacionaria
+  \item Levantar una simulación de vuelta sencilla, aunque sea cuasiestacionaria
         (capítulo \ref{ch:simulacion_vuelta}), y sacar las cuatro sensibilidades
         de la tabla anterior.
   \item Con esos datos ya sí: fijar los objetivos de la temporada siguiente.

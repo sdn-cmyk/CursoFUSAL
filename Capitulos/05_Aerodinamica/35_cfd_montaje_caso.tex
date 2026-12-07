@@ -1,60 +1,256 @@
 % !TeX root = ../../main.tex
 % =====================================================================
 %  CFD I: montaje del caso
-%  Responsable: 
-%  Última revisión: 
+%  Responsable:
+%  Última revisión:
 % =====================================================================
 \chapter{CFD I: montaje del caso}
 \label{ch:cfd_montaje_caso}
 
 \begin{objetivos}
-  \item \redactar{Objetivo de aprendizaje 1 --- concreto y comprobable.}
-  \item \redactar{Objetivo 2.}
-  \item \redactar{Objetivo 3.}
+  \item Dimensionar el dominio y elegir condiciones de contorno que representen el
+        coche en pista.
+  \item Mallar la capa límite con la resolución que pide el modelo de turbulencia.
+  \item Elegir un modelo de turbulencia sabiendo qué hace mal.
+  \item Modelar el suelo y las ruedas en movimiento.
+  \item Decidir cuándo un cálculo ha convergido mirando las fuerzas, no solo los
+        residuos.
 \end{objetivos}
 
-\fichasesion{90 min}{\redactar{capítulos previos}}{\redactar{material}}
+\fichasesion{90 minutos}{Capítulos \ref{ch:elementos_finitos} y
+\ref{ch:fundamentos_aerodinamica}}%
+{El software de CFD del equipo y la geometría del alerón delantero}
 
+El CFD tiene el mismo problema que el FEA, multiplicado: siempre da un resultado
+de colores convincente, y equivocarse es todavía más fácil porque hay más
+decisiones y casi ninguna se puede comprobar a mano. Este capítulo es el montaje;
+el siguiente, \ref{ch:cfd_validacion}, cómo saber si el resultado vale.
+\textcite{versteeg_cfd_2007} es la referencia de fondo.
+
+\begin{clave}
+Igual que el FEA, el CFD es fiable para \textbf{comparar} variantes con el mismo
+montaje y mucho menos fiable para dar \textbf{números absolutos}. Un estudio
+aerodinámico de Formula Student se construye sobre comparaciones; los números
+absolutos solo se aceptan después de contrastarlos con pista.
+\end{clave}
+
+% ---------------------------------------------------------------------
 \section{Dominio y condiciones de contorno}
 \label{sec:cfd_montaje_caso:01}
-\pendiente{Pendiente de redactar.}
+\index{dominio de cálculo}\index{condiciones de contorno}
 
+El dominio es la caja de aire que se calcula. Tiene que ser lo bastante grande para
+que sus paredes no influyan en el flujo alrededor del coche. Con $L$ la longitud
+del coche (o del elemento estudiado), valores de partida habituales son:
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Distancia} & \textbf{Valor de partida} \\
+\midrule
+Entrada hasta el morro & $3L$ a $5L$ \\
+Cola hasta la salida & $6L$ a $10L$ (la estela necesita espacio) \\
+Altura del dominio & $4$ a $5$ veces la altura del coche \\
+Anchura & $4$ a $5$ veces la anchura (o la mitad con simetría) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Se comprueba duplicando la distancia: si las fuerzas cambian más de un \SI{1}{\percent},
+el dominio era pequeño.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Contorno} & \textbf{Condición} \\
+\midrule
+Entrada & Velocidad uniforme, la del coche, con baja intensidad de turbulencia \\
+Salida & Presión atmosférica \\
+Suelo & Pared \textbf{móvil} a la velocidad del coche (apartado
+  \ref{sec:cfd_montaje_caso:04}) \\
+Techo y laterales & Deslizamiento libre o simetría \\
+Plano medio & Simetría, solo si geometría y flujo son simétricos (en recta) \\
+Coche & Pared con no deslizamiento; ruedas girando \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{ojo}
+Usar simetría para estudiar el coche en curva, o un dominio tan corto que la
+salida corta la estela. Las dos cosas cambian las fuerzas sin que el resultado lo
+avise.
+\end{ojo}
+
+% ---------------------------------------------------------------------
 \section{Mallado y resolución de capa límite}
 \label{sec:cfd_montaje_caso:02}
-\pendiente{Pendiente de redactar.}
+\index{malla}\index{y+}
 
+La malla tiene que resolver tres zonas con criterios distintos:
+
+\begin{enumerate}
+  \item \textbf{Junto a las paredes}, la capa límite. Se resuelve con capas de
+        prismas finas y crecientes. El tamaño de la primera celda se mide con la
+        distancia adimensional
+\end{enumerate}
+\begin{equation}
+  y^+ = \frac{u_\tau\, y}{\nu}, \qquad u_\tau = \sqrt{\tau_w/\rho}
+  \label{eq:yplus}
+\end{equation}
+\begin{enumerate}[resume]
+  \item[] que tiene que estar en torno a 1 si el modelo resuelve la capa límite
+        hasta la pared, o entre unas decenas y un centenar si usa funciones de
+        pared. Mezclar los dos criterios es el error más común.
+  \item \textbf{Alrededor de los elementos}: refinamiento en bordes de ataque, de
+        salida y ranuras, donde los gradientes son mayores.
+  \item \textbf{En la estela}: un volumen de refinamiento detrás de cada alerón y
+        del coche, porque el alerón trasero y el difusor trabajan en ella.
+\end{enumerate}
+
+\begin{clave}
+La malla buena es la que se ha comprobado que no cambia el resultado: el estudio
+de sensibilidad de malla del capítulo \ref{ch:cfd_validacion}. Una malla «fina» no
+es lo mismo que una malla convergida.
+\end{clave}
+
+% ---------------------------------------------------------------------
 \section{Modelos de turbulencia}
 \label{sec:cfd_montaje_caso:03}
-\pendiente{Pendiente de redactar.}
+\index{modelos de turbulencia}
 
+La turbulencia no se calcula directamente: se modela. Los modelos RANS
+(promediados) son los únicos asequibles para un equipo, y cada uno tiene su
+especialidad:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+\textbf{Modelo} & \textbf{Bueno para} & \textbf{Malo para} \\
+\midrule
+$k$--$\omega$ SST & Gradientes adversos, inicio del desprendimiento; el estándar
+  en aerodinámica de competición & Coste algo mayor; necesita $y^+\approx 1$ \\
+Spalart--Allmaras & Flujos pegados sobre perfiles, barato & Desprendimientos
+  masivos, estelas \\
+$k$--$\varepsilon$ con funciones de pared & Flujos internos y de conjunto, robusto
+  & Predice mal el desprendimiento: suele retrasarlo \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Ninguno predice bien la \textbf{transición} de laminar a turbulento sin
+modelos específicos, y a nuestros Reynolds la transición importa (capítulo
+\ref{ch:fundamentos_aerodinamica}). Por eso los valores absolutos de carga cerca
+del máximo de un perfil son poco fiables.
+
+% ---------------------------------------------------------------------
 \section{Suelo móvil y ruedas girando}
 \label{sec:cfd_montaje_caso:04}
-\pendiente{Pendiente de redactar.}
+\index{suelo móvil}
 
+En la realidad el coche se mueve y el aire y el suelo están quietos. En el cálculo
+el coche está quieto, así que \textbf{el aire y el suelo se mueven} a la velocidad
+del coche. Con el suelo fijo aparece una capa límite en el suelo que no existe en
+la realidad, y todo lo que trabaja en efecto suelo ---alerón delantero, fondo,
+difusor--- da resultados falsos.
+
+Las ruedas giran: se modelan con una condición de pared en rotación (velocidad
+tangencial igual a la del coche en la huella). Las ruedas son una fuente enorme de
+resistencia y de estela, y el alerón delantero trabaja justo delante de ellas.
+
+% ---------------------------------------------------------------------
 \section{Criterios de convergencia}
 \label{sec:cfd_montaje_caso:05}
-\pendiente{Pendiente de redactar.}
+\index{convergencia}
+
+Un cálculo ha convergido cuando se cumplen \textbf{las tres} condiciones:
+
+\begin{enumerate}
+  \item Los \textbf{residuos} han bajado varios órdenes de magnitud y se han
+        estabilizado.
+  \item Las \textbf{fuerzas} que interesan (carga, resistencia) oscilan menos de un
+        \SI{1}{\percent} en las últimas centenas de iteraciones.
+  \item El \textbf{balance de masa} entre entrada y salida cierra.
+\end{enumerate}
+
+La segunda es la que importa. Unos residuos bajos con la fuerza todavía
+derivando no son un resultado. Al revés, una fuerza que oscila de forma periódica
+puede indicar un desprendimiento real e inestable, que un cálculo estacionario no
+puede resolver: hay que mirar dónde ocurre.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[cursoplot, height=5.2cm, width=0.78\linewidth,
+  xlabel={iteración}, ylabel={carga vertical (\si{\newton})},
+  xmin=0, xmax=220, ymin=0, ymax=120, unbounded coords=jump,
+  legend style={at={(0.97,0.97)},anchor=north east}]
+\addplot[curvaA] table[x=it,y=ala] {Codigo/aero/cfd_convergencia.dat};
+  \addlegendentry{alerón delantero solo}
+\addplot[curvaB] table[x=it,y=conjunto] {Codigo/aero/cfd_convergencia.dat};
+  \addlegendentry{alerón delantero con carrocería}
+\end{axis}
+\end{tikzpicture}
+\caption[Historia de convergencia de la carga del alerón]{Historia de la carga
+vertical en dos cálculos del alerón delantero del equipo. El primero se estabiliza
+en unas \num{20} iteraciones en torno a \SI{20}{\newton}; el segundo oscila hasta
+la iteración \num{150} antes de asentarse en \SI{66}{\newton}. Datos exportados de
+los estudios del equipo (\texttt{Codigo/aero/cfd\_convergencia.dat}).}
+\label{fig:cfd:convergencia}
+\end{figure}
 
 % ---------------------------------------------------------------------
 %  Cierre del capítulo: los cuatro recuadros son obligatorios.
 % ---------------------------------------------------------------------
 
-\begin{caso}
-\redactar{Qué hicimos nosotros: decisión tomada, datos de partida, resultado en pista y qué haríamos distinto.}
+\begin{caso}[el alerón delantero en CFD]
+El alerón delantero se ha calculado con el módulo de fluidos integrado en el CAD,
+solo y montado con la carrocería (figuras \ref{fig:cfd:convergencia} y
+\ref{fig:cfd:aleron}). La carga converge a \SI{20}{\newton} para el ala sola y a
+\SI{66}{\newton} con la carrocería. En la escala de la figura la velocidad libre
+ronda los \SIrange{12}{13}{\meter\per\second}; si fuera así, a
+\SI{80}{\kilo\meter\per\hour} el ala sola daría unos \SI{65}{\newton}, lejos de
+los \SI{180}{\newton} que corresponden al tren delantero con el \SI{45}{\percent}
+de los \SI{400}{\newton} declarados. O la velocidad del cálculo era otra, o el
+paquete da menos de lo que dice la hoja.
+
+\begin{center}
+\includegraphics[width=\linewidth]{aero/cfd_aleron_delantero.png}
+\captionof{figure}[Trayectorias en el alerón delantero]{Trayectorias de flujo
+coloreadas por velocidad alrededor del alerón delantero del equipo, vista
+lateral.}
+\label{fig:cfd:aleron}
+\end{center}
+
+\pendientedato[la velocidad de entrada, el tamaño del dominio, la malla, el modelo
+de turbulencia y si el suelo era móvil en estos cálculos, y la geometría completa
+del coche para un cálculo de conjunto]
 \end{caso}
 
 \begin{ojo}
 \begin{itemize}
-  \item \redactar{Error que repetimos cada temporada en este tema.}
+  \item Suelo fijo en un elemento en efecto suelo.
+  \item Dominio que corta la estela.
+  \item $y^+$ incompatible con el modelo de turbulencia.
+  \item Dar por convergido un cálculo porque los residuos son bajos.
+  \item Exportar resultados sin anotar la velocidad y el montaje.
 \end{itemize}
 \end{ojo}
 
 \begin{entregable}
-\redactar{Qué produce el lector al terminar: plantilla, hoja de cálculo, checklist o apartado del informe.}
+\begin{enumerate}
+  \item La plantilla de montaje del equipo: dominio, contornos, malla y modelo,
+        documentada para que otro la repita.
+  \item Un cálculo del alerón delantero con suelo móvil y la historia de
+        convergencia de sus fuerzas.
+\end{enumerate}
 \end{entregable}
 
 \begin{juez}
 \begin{enumerate}
-  \item \redactar{Pregunta tipo del design event sobre este capítulo.}
+  \item ¿Qué modelo de turbulencia usáis y por qué?
+  \item ¿Cómo habéis modelado el suelo y las ruedas?
+  \item ¿Qué $y^+$ tenéis en el alerón?
+  \item ¿Cómo sabéis que el cálculo ha convergido?
+  \item ¿A qué velocidad está hecho este cálculo?
 \end{enumerate}
 \end{juez}

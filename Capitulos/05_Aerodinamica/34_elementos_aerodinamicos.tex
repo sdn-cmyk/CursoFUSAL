@@ -1,60 +1,216 @@
 % !TeX root = ../../main.tex
 % =====================================================================
 %  Elementos aerodinámicos
-%  Responsable: 
-%  Última revisión: 
+%  Responsable:
+%  Última revisión:
 % =====================================================================
 \chapter{Elementos aerodinámicos}
 \label{ch:elementos_aerodinamicos}
 
 \begin{objetivos}
-  \item \redactar{Objetivo de aprendizaje 1 --- concreto y comprobable.}
-  \item \redactar{Objetivo 2.}
-  \item \redactar{Objetivo 3.}
+  \item Explicar por qué un alerón de varios elementos da más carga que uno de un
+        solo perfil, y qué parámetros lo gobiernan.
+  \item Elegir ranura, solape y ángulo de flap con un criterio y no por tanteo.
+  \item Entender qué hacen las derivas, el fondo plano y el difusor.
+  \item Integrar morro, pontones y entradas de refrigeración en el mismo
+        diseño que los alerones.
 \end{objetivos}
 
-\fichasesion{90 min}{\redactar{capítulos previos}}{\redactar{material}}
+\fichasesion{90 minutos}{Capítulos \ref{ch:fundamentos_aerodinamica} y
+\ref{ch:merece_la_pena_aero}}%
+{El reglamento vigente (apartado de dispositivos aerodinámicos) y el CAD del
+paquete actual}
 
+Un paquete aerodinámico de Formula Student se compone de pocos elementos: alerón
+delantero, alerón trasero, a veces fondo y difusor, y la carrocería, que incluye
+los conductos de refrigeración. Cada uno tiene su física, pero todos comparten el
+mismo aire y se interfieren: el alerón delantero decide qué aire llega a los
+pontones y al trasero. \textcite{katz_racecaraero_1995} recorre todos los
+elementos con detalle.
+
+\begin{regla}[dispositivos aerodinámicos]
+El reglamento limita la posición, la altura y la anchura de los alerones y de
+cualquier dispositivo aerodinámico respecto de las ruedas y del eje del coche,
+exige radios mínimos en los bordes expuestos y obliga a que los dispositivos no
+se muevan respecto de la masa suspendida salvo que se permita expresamente.
+\textbf{Los valores exactos se leen en el apartado de dispositivos aerodinámicos
+del reglamento vigente antes de dibujar la primera línea}: son la caja dentro de
+la que se diseña.
+\end{regla}
+
+% ---------------------------------------------------------------------
 \section{Perfiles y configuraciones multielemento}
 \label{sec:elementos_aerodinamicos:01}
-\pendiente{Pendiente de redactar.}
+\index{perfil multielemento}
 
+Un perfil aislado no puede dar más que un cierto $\Cl$ máximo, del orden de
+\numrange{1,5}{2} a nuestros Reynolds: por encima, la capa límite de la cara de
+succión no aguanta el gradiente de presión y se desprende. La solución es partir
+el ala en varios elementos:
+
+\begin{itemize}
+  \item El \textbf{elemento principal} trabaja a un ángulo moderado.
+  \item Uno o dos \textbf{flaps} detrás, cada uno con más ángulo que el anterior.
+  \item Entre ellos, \textbf{ranuras} por las que pasa aire de la cara de presión a
+        la de succión.
+\end{itemize}
+
+El aire de la ranura llega con energía a la cara de succión del flap y arranca allí
+una capa límite nueva y fresca, que soporta un gradiente adverso mucho mayor.
+Además, el flap aumenta la circulación del elemento principal (efecto de
+aguas abajo). Con dos o tres elementos se alcanzan $\Cl$ de \numrange{2,5}{3,5},
+a cambio de más resistencia y más complejidad de fabricación.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+\textbf{Configuración} & \textbf{Ventajas} & \textbf{Inconvenientes} \\
+\midrule
+Un elemento & Simple, ligero, fácil de fabricar y de reparar & $\Cl$ limitado \\
+Dos elementos & Gran salto de carga para poca complejidad & Ranura que mantener \\
+Tres elementos & Máxima carga en poca cuerda & Más masa, más soportes, más
+  sensible a la fabricación \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ---------------------------------------------------------------------
 \section{Ranuras y ángulos de flap}
 \label{sec:elementos_aerodinamicos:02}
-\pendiente{Pendiente de redactar.}
+\index{ranura}\index{flap}
 
+La ranura se define con dos números, medidos en fracción de la cuerda del elemento
+principal: el \textbf{hueco} (distancia mínima entre el borde de salida del
+principal y el flap) y el \textbf{solape} (cuánto se mete el flap bajo el
+principal). Valores de partida habituales están en torno a un \SIrange{1}{3}{\percent}
+de hueco y un solape pequeño o nulo, y se ajustan con CFD.
+
+\begin{itemize}
+  \item \textbf{Hueco demasiado pequeño}: el chorro no tiene caudal y las capas
+        límite se juntan; el flap se desprende.
+  \item \textbf{Hueco demasiado grande}: el chorro no se pega al flap y se pierde
+        el efecto.
+  \item \textbf{Ángulo del flap}: cada grado añade carga hasta que el flap se
+        desprende. El ajuste de pista del balance se suele hacer con este ángulo,
+        por eso conviene que tenga varias posiciones.
+\end{itemize}
+
+Un \textbf{Gurney} ---una pestaña de pocos milímetros perpendicular al borde de
+salida--- añade carga a coste de algo de resistencia y es una forma barata de
+tener un ajuste fino.
+
+\begin{ojo}
+\textbf{La ranura que se diseñó no es la que se fabricó.} Un error de un milímetro
+en un hueco de cinco es un \SI{20}{\percent}. Las posiciones de los elementos se
+fijan con piezas de referencia rígidas, y se miden en el coche montado (capítulo
+\ref{ch:fabricacion_aero}).
+\end{ojo}
+
+% ---------------------------------------------------------------------
 \section{Derivas y dispositivos de punta}
 \label{sec:elementos_aerodinamicos:03}
-\pendiente{Pendiente de redactar.}
+\index{derivas}
 
+Las \textbf{derivas} (\emph{endplates}) cierran los extremos del ala, reducen el
+torbellino de punta y la resistencia inducida (capítulo
+\ref{ch:fundamentos_aerodinamica}). Además, en el alerón delantero:
+
+\begin{itemize}
+  \item Guían el torbellino de punta: hacia fuera de la rueda delantera, para
+        reducir la resistencia y la turbulencia que la rueda manda hacia atrás.
+  \item Con una \textbf{placa inferior} (\emph{footplate}) cerca del suelo, sellan
+        el efecto suelo del ala.
+\end{itemize}
+
+En el trasero, las derivas grandes también aportan algo de estabilidad
+direccional, como la deriva de un avión.
+
+% ---------------------------------------------------------------------
 \section{Fondo plano y difusor}
 \label{sec:elementos_aerodinamicos:04}
-\pendiente{Pendiente de redactar.}
+\index{difusor}\index{fondo plano}
 
+El fondo del coche, con un difusor detrás, es el elemento más eficiente que existe:
+genera carga con poca resistencia porque usa toda la planta del coche. El aire que
+entra bajo el coche se acelera, la presión baja, y el difusor ---una rampa
+ascendente en la parte trasera--- recupera la presión de forma progresiva,
+permitiendo que el aire bajo el coche vaya aún más rápido.
+
+\begin{itemize}
+  \item El ángulo del difusor está limitado por el desprendimiento: la rampa tiene
+        que ser suave. Se gana más alargándolo que inclinándolo.
+  \item Es \textbf{muy sensible a la altura}: es un elemento en efecto suelo.
+  \item En un coche con suspensión blanda y poca altura de marcha, el fondo toca
+        el suelo y se rompe. Hay que diseñarlo con la altura dinámica mínima
+        (capítulo \ref{ch:interaccion_aero_suspension}).
+\end{itemize}
+
+% ---------------------------------------------------------------------
 \section{Morro, pontones y entradas de refrigeración}
 \label{sec:elementos_aerodinamicos:05}
-\pendiente{Pendiente de redactar.}
+\index{pontones}\index{entrada de refrigeración}
+
+La carrocería no es un elemento pasivo. Dos decisiones la convierten en parte del
+diseño aerodinámico:
+
+\begin{enumerate}
+  \item \textbf{El morro} recibe el aire primero y decide cuánto va por encima,
+        por debajo y por los lados del coche. Un morro alto deja pasar aire
+        hacia el fondo; uno bajo lo bloquea.
+  \item \textbf{Los pontones} alojan los radiadores, que necesitan aire (capítulo
+        \ref{ch:lado_aire}). Una entrada pequeña frena la refrigeración; una grande
+        aumenta la resistencia. La salida del aire caliente debe estar en una zona
+        de baja presión, para que tire del aire a través del radiador.
+\end{enumerate}
+
+\begin{clave}
+Refrigeración y aerodinámica comparten el mismo aire. La entrada del radiador se
+diseña con el caudal que pide el capítulo \ref{ch:lado_aire} y la presión que
+encuentra en esa zona del coche según el CFD; por eso los capítulos
+\ref{ch:lado_aire} y \ref{ch:elementos_aerodinamicos} se leen juntos.
+\end{clave}
 
 % ---------------------------------------------------------------------
 %  Cierre del capítulo: los cuatro recuadros son obligatorios.
 % ---------------------------------------------------------------------
 
-\begin{caso}
-\redactar{Qué hicimos nosotros: decisión tomada, datos de partida, resultado en pista y qué haríamos distinto.}
+\begin{caso}[el paquete actual]
+El coche lleva alerón delantero con flap y soportes, y alerón trasero, con un
+balance declarado del \SI{45}{\percent} delante \parencite{fusal_calcs_2026}. El
+alerón delantero se ha estudiado en CFD solo y con la carrocería (capítulo
+\ref{ch:cfd_montaje_caso}).
+
+\medskip
+\pendientedato[número de elementos, perfiles, cuerdas, huecos, solapes y ángulos
+de cada alerón; posiciones respecto de las cotas del reglamento; si hay fondo o
+difusor; y las dimensiones de las entradas de los pontones]
 \end{caso}
 
 \begin{ojo}
 \begin{itemize}
-  \item \redactar{Error que repetimos cada temporada en este tema.}
+  \item Diseñar los alerones sin la caja del reglamento delante.
+  \item Copiar perfiles y ángulos de otro equipo sin su Reynolds ni su coche.
+  \item Diseñar la ranura y no controlarla en fabricación.
+  \item Diseñar el fondo sin conocer la altura dinámica mínima.
+  \item Tratar la entrada del radiador como un agujero en la carrocería.
 \end{itemize}
 \end{ojo}
 
 \begin{entregable}
-\redactar{Qué produce el lector al terminar: plantilla, hoja de cálculo, checklist o apartado del informe.}
+\begin{enumerate}
+  \item La ficha de cada elemento: perfil, cuerda, ángulos, ranuras y posición,
+        comprobada contra el reglamento.
+  \item El esquema de interacción entre elementos: qué aire recibe cada uno.
+  \item El rango de ajuste del flap y su efecto en el balance.
+\end{enumerate}
 \end{entregable}
 
 \begin{juez}
 \begin{enumerate}
-  \item \redactar{Pregunta tipo del design event sobre este capítulo.}
+  \item ¿Por qué tantos elementos en el alerón delantero?
+  \item ¿Cómo elegisteis la ranura y el ángulo del flap?
+  \item ¿Qué hace la deriva delantera con el torbellino de punta?
+  \item ¿Por qué no lleváis difusor (o por qué sí)?
+  \item ¿Cómo llega el aire al radiador y por dónde sale?
 \end{enumerate}
 \end{juez}

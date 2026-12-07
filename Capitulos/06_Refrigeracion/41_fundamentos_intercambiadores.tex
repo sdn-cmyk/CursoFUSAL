@@ -1,56 +1,203 @@
 % !TeX root = ../../main.tex
 % =====================================================================
 %  Fundamentos de intercambiadores de calor
-%  Responsable: 
-%  Última revisión: 
+%  Responsable:
+%  Última revisión:
 % =====================================================================
 \chapter{Fundamentos de intercambiadores de calor}
 \label{ch:fundamentos_intercambiadores}
 
 \begin{objetivos}
-  \item \redactar{Objetivo de aprendizaje 1 --- concreto y comprobable.}
-  \item \redactar{Objetivo 2.}
-  \item \redactar{Objetivo 3.}
+  \item Calcular la conductancia global $\UA$ de un radiador sumando resistencias
+        en serie.
+  \item Usar el método de la diferencia de temperaturas media logarítmica cuando
+        se conocen las cuatro temperaturas.
+  \item Usar el método $\efec$--$\NTU$ cuando solo se conocen las de entrada, que
+        es el caso de diseño.
+  \item Identificar el cuello de botella de un intercambiador y saber qué cambio lo
+        mejora.
 \end{objetivos}
 
-\fichasesion{90 min}{\redactar{capítulos previos}}{\redactar{material}}
+\fichasesion{90 minutos}{Capítulo \ref{ch:balance_termico} y un curso básico de
+transmisión de calor}%
+{Calculadora y el informe del modelo de refrigeración del equipo}
 
+Un radiador es un intercambiador de calor entre un líquido caliente y aire frío.
+Este capítulo da las dos herramientas de cálculo que se usan para él y, sobre todo,
+la forma de razonar con ellas. La teoría completa está en
+\textcite{incropera_heat_2011}; los intercambiadores compactos, en
+\textcite{hesselgreaves_compact_2017} y \textcite{shah_sekulic_2003}.
+
+% ---------------------------------------------------------------------
 \section{Coeficiente global y resistencias en serie}
 \label{sec:fundamentos_intercambiadores:01}
-\pendiente{Pendiente de redactar.}
+\index{coeficiente global}\index{resistencia térmica}
 
+El calor pasa del agua al aire atravesando tres resistencias en serie: la
+convección en el lado del agua, la conducción por la pared del tubo y la convección
+en el lado del aire (con sus aletas). Igual que en un circuito eléctrico, se suman:
+
+\begin{equation}
+  \frac{1}{\UA} = \frac{1}{\eta_0\,h_a\,A_a} + R_{\text{pared}} +
+  \frac{1}{h_w\,A_w}
+  \label{eq:UA}
+\end{equation}
+
+donde $h_a$ y $h_w$ son los coeficientes de película del aire y del agua, $A_a$ y
+$A_w$ las superficies mojadas por cada uno, y $\eta_0$ la efectividad de la
+superficie aleteada (capítulo \ref{ch:superficies_compactas}). El producto $\UA$,
+en \si{\watt\per\kelvin}, es lo único que hace falta saber del radiador para
+calcular el calor.
+
+\begin{clave}
+El aire transmite el calor muy mal: su coeficiente de película es del orden de
+decenas de \si{\watt\per\meter\squared\per\kelvin}, frente a miles en el agua. Por
+eso un radiador tiene muchísima más superficie del lado del aire (las aletas) que
+del lado del agua, y por eso \textbf{casi toda la resistencia está en el aire}.
+\end{clave}
+
+% ---------------------------------------------------------------------
 \section{Método LMTD}
 \label{sec:fundamentos_intercambiadores:02}
-\pendiente{Pendiente de redactar.}
+\index{LMTD}
 
+Si se conocen las cuatro temperaturas (entrada y salida de cada fluido), el calor
+es
+
+\begin{equation}
+  \Qdot = \UA\;F\;\LMTD, \qquad
+  \LMTD = \frac{\Delta T_1 - \Delta T_2}{\ln(\Delta T_1/\Delta T_2)}
+  \label{eq:lmtd}
+\end{equation}
+
+con $\Delta T_1$ y $\Delta T_2$ las diferencias de temperatura entre fluidos en los
+dos extremos y $F\le1$ un factor de corrección para flujo cruzado. Es el método
+natural para \textbf{analizar un ensayo}: con las temperaturas medidas y el calor
+calculado con un balance de energía, se despeja el $\UA$ real (capítulo
+\ref{ch:validacion_termica}). Para diseñar es incómodo, porque las temperaturas de
+salida son justo lo que no se conoce y hay que iterar.
+
+% ---------------------------------------------------------------------
 \section{Método epsilon-NTU}
 \label{sec:fundamentos_intercambiadores:03}
-\pendiente{Pendiente de redactar.}
+\index{método epsilon-NTU}\index{NTU}
 
+Para diseñar se usan solo las temperaturas de entrada. Se definen las capacidades
+térmicas de flujo $C = \mdot\,c_p$ de cada fluido y
+
+\begin{equation}
+  C_{\min} = \min(C_a, C_w), \qquad C^* = \frac{C_{\min}}{C_{\max}}, \qquad
+  \NTU = \frac{\UA}{C_{\min}}
+  \label{eq:ntu}
+\end{equation}
+
+La \textbf{eficacia} $\efec$ es el cociente entre el calor real y el máximo posible,
+el de un intercambiador infinito:
+
+\begin{equation}
+  \Qdot = \efec\;C_{\min}\,\big(T_{w,\text{ent}} - T_{a,\text{ent}}\big)
+  \label{eq:eficacia}
+\end{equation}
+
+Para flujo cruzado con las dos corrientes sin mezclar ---el caso de un radiador--- se
+usa la aproximación
+
+\begin{equation}
+  \efec = 1 - \exp\left\{\frac{\NTU^{0,22}}{C^*}
+  \Big[\exp\big(-C^*\,\NTU^{0,78}\big) - 1\Big]\right\}
+  \label{eq:eps_cruzado}
+\end{equation}
+
+\subsection{El caso base del equipo}
+
+Con agua a \SI{60}{\celsius}, aire a \SI{39}{\celsius} y el coche a
+\SI{54,7}{\kilo\meter\per\hour}, el modelo del equipo
+\parencite{fusal_modelo_refrigeracion} resuelve para el radiador medido
+(\SI{210}{} $\times$ \SI{128}{} $\times$ \SI{35}{\milli\meter}, aleta lisa, montado
+inclinado \SI{30}{\degree}):
+
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Magnitud} & \textbf{Valor} \\
+\midrule
+Caudal de aire (punto de operación) & \SI{599}{\meter\cubed\per\hour} \\
+Caudal de agua (punto de operación) & \SI{25,1}{\liter\per\minute} \\
+$C_a$ / $C_w$ & \SI{189}{} / \SI{1722}{\watt\per\kelvin} \\
+$\UA$ & \SI{73}{\watt\per\kelvin} \\
+$\NTU$ / $C^*$ / $\efec$ & \num{0,39} / \num{0,11} / \num{0,31} \\
+Calor disipado por módulo & \SI{1247}{\watt} \\
+Techo termodinámico $C_{\min}\,\Delta T$ & \SI{3979}{\watt} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ---------------------------------------------------------------------
 \section{Dónde está el cuello de botella}
 \label{sec:fundamentos_intercambiadores:04}
-\pendiente{Pendiente de redactar.}
+\index{cuello de botella térmico}
+
+El método $\efec$--$\NTU$ da dos diagnósticos inmediatos:
+
+\begin{enumerate}
+  \item \textbf{¿Qué corriente limita?} La de menor capacidad, $C_{\min}$. En un
+        radiador es casi siempre el aire: aquí $C_a=\SI{189}{\watt\per\kelvin}$
+        frente a $C_w=\SI{1722}{\watt\per\kelvin}$. El calor nunca puede superar
+        $C_a\,(T_w-T_a)$ por mucho radiador que se ponga.
+  \item \textbf{¿Qué resistencia domina?} En el caso base, el aire es el
+        \SI{93}{\percent} de la resistencia térmica, la pared es despreciable y el
+        agua es el \SI{7}{\percent} restante.
+\end{enumerate}
+
+\begin{clave}
+Con el aire como cuello de botella, \textbf{más caudal de agua apenas sirve} (y
+cuesta bomba), \textbf{más caudal de aire sube el techo de forma lineal}, y más
+superficie de aleta sube la eficacia, que hoy está en el \SI{31}{\percent}. Por
+eso el capítulo \ref{ch:lado_aire} es el más importante de esta parte: el
+radiador vale lo que vale el aire que le llega.
+\end{clave}
 
 % ---------------------------------------------------------------------
 %  Cierre del capítulo: los cuatro recuadros son obligatorios.
 % ---------------------------------------------------------------------
 
-\begin{caso}
-\redactar{Qué hicimos nosotros: decisión tomada, datos de partida, resultado en pista y qué haríamos distinto.}
+\begin{caso}[el 93 por ciento]
+El modelo del equipo dice que el radiador aprovecha solo el \SI{31}{\percent} de lo
+que permite el aire que lo atraviesa, y que el \SI{93}{\percent} de la resistencia
+está en el lado del aire. Las dos cifras apuntan en la misma dirección: el margen
+de mejora está en el aire (más caudal, más superficie de aleta, mejor aleta), no en
+el agua \parencite{fusal_modelo_refrigeracion}.
+
+\medskip
+\pendientedato[el $\UA$ medido del radiador montado, para contrastarlo con los
+\SI{73}{\watt\per\kelvin} del modelo]
 \end{caso}
 
 \begin{ojo}
 \begin{itemize}
-  \item \redactar{Error que repetimos cada temporada en este tema.}
+  \item Usar el método LMTD para diseñar e iterar temperaturas de salida a mano.
+  \item Aumentar el caudal de agua para enfriar más cuando el que limita es el
+        aire.
+  \item Comparar radiadores por su área frontal sin mirar su aleta.
+  \item Olvidar que el aire caliente del día de competición tiene menos densidad
+        y lleva menos calor por metro cúbico.
 \end{itemize}
 \end{ojo}
 
 \begin{entregable}
-\redactar{Qué produce el lector al terminar: plantilla, hoja de cálculo, checklist o apartado del informe.}
+\begin{enumerate}
+  \item El cálculo de $\UA$, $\NTU$, $\efec$ y calor del radiador en el caso de
+        diseño, con el reparto de resistencias.
+  \item El diagnóstico del cuello de botella y la propuesta de mejora que se
+        deriva de él.
+\end{enumerate}
 \end{entregable}
 
 \begin{juez}
 \begin{enumerate}
-  \item \redactar{Pregunta tipo del design event sobre este capítulo.}
+  \item ¿Qué eficacia tiene vuestro radiador?
+  \item ¿Dónde está la mayor resistencia térmica?
+  \item ¿Por qué no subís el caudal de agua?
+  \item ¿Cuál es el máximo calor que podría disipar ese radiador con ese aire?
 \end{enumerate}
 \end{juez}

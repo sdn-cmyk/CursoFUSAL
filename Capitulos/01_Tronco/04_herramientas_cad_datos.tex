@@ -147,8 +147,8 @@ de integración del capítulo \ref{ch:coche_como_sistema}.
 
 \subsection{Quién puede tocarlo}
 
-El esqueleto tiene \textbf{un único responsable} con permiso de escritura ---
-normalmente el responsable de integración o el de chasis. Cualquier cambio en él
+El esqueleto tiene \textbf{un único responsable} con permiso de escritura
+---normalmente el responsable de integración o el de chasis. Cualquier cambio en él
 afecta a todo el coche, así que se comunica al equipo entero y se anota con
 fecha y motivo. Un cambio de punto duro que no se comunica se acaba descubriendo
 en el montaje, con las piezas ya fabricadas.
@@ -261,7 +261,7 @@ confunden porque la letra los separa.
         mismo código.
   \item \textbf{Izquierda y derecha son dos códigos distintos.} Aunque sean
         espejo, son dos piezas que se fabrican, se compran y se cuestan por
-        separado, y así deben aparecer en el BOM. La relación de simetría se anota
+        separado, y así deben aparecer en la BOM. La relación de simetría se anota
         en las propiedades.
   \item \textbf{Los componentes comerciales también llevan código nuestro}, del
         tipo \texttt{C}. La referencia del fabricante va en las propiedades: así,
@@ -305,8 +305,8 @@ trapecio\_2026-03-14.ext \quad trapecio\_JL.ext \quad trapecio\_OK\_este\_si.ext
 \end{center}
 
 \noindent
-La versión, la fecha y el autor los guarda el sistema de archivos y el control de
-versiones, y los guarda bien. Escritos en el nombre, lo único que consiguen es que
+La versión, la fecha y el autor los guardan el sistema de archivos y el control
+de versiones, y los guardan bien. Escritos en el nombre, lo único que consiguen es que
 dentro de unos meses nadie sepa cuál es el fichero bueno.
 \end{ojo}
 
@@ -453,7 +453,7 @@ de perder. Las reglas son pocas y no admiten excepción:
 
 Lo que no está en el plano no existe. El taller no sabe lo que tenías en la
 cabeza, no va a abrir tu modelo y, si algo es ambiguo, elegirá la interpretación
-más barata de fabricar --- que es lo correcto por su parte.
+más barata de fabricar ---que es lo correcto por su parte.
 
 \begin{itemize}
   \item \textbf{Formato A3} por defecto, con cajetín rellenado automáticamente
@@ -479,7 +479,7 @@ Cada pieza que va a taller se entrega como un paquete completo en
 \toprule
 \textbf{Fichero} & \textbf{Para qué} \\
 \midrule
-\ttfamily \ldots\_planoB.pdf  & El plano firmado. Es el documento contractual \\
+\ttfamily \ldots\_revB.pdf  & El plano firmado. Es el documento contractual \\
 \ttfamily \ldots\_revB.step   & Geometría neutra para programar la máquina \\
 \ttfamily \ldots\_revB.dxf    & Solo para corte plano: láser, agua, plegado \\
 \bottomrule
@@ -512,8 +512,8 @@ tenemos: es lo que justifica adoptar este capítulo.}
         entregar el informe de costes, ya no hay quien las reconstruya.
   \item Numerar por orden de fabricación en lugar de por subsistema y tipo.
   \item Enviar a taller un plano de una pieza que no está liberada.
-  \item Tolerar en el plano cotas que no se pueden medir con lo que hay en el
-        equipo. Si no la puedes verificar, no la puedes exigir.
+  \item Exigir en el plano cotas que no se pueden medir con lo que hay en el
+        equipo. Si no puedes verificarla, no puedes exigirla.
 \end{itemize}
 \end{ojo}
 

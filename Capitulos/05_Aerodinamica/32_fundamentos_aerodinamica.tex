@@ -1,60 +1,270 @@
 % !TeX root = ../../main.tex
 % =====================================================================
 %  Fundamentos de aerodinámica
-%  Responsable: 
-%  Última revisión: 
+%  Responsable:
+%  Última revisión:
 % =====================================================================
 \chapter{Fundamentos de aerodinámica}
 \label{ch:fundamentos_aerodinamica}
 
 \begin{objetivos}
-  \item \redactar{Objetivo de aprendizaje 1 --- concreto y comprobable.}
-  \item \redactar{Objetivo 2.}
-  \item \redactar{Objetivo 3.}
+  \item Calcular sustentación y resistencia a partir de sus coeficientes y pasar
+        de una fuerza medida a $\ClA$ y $\CdA$.
+  \item Explicar qué es la capa límite, por qué se desprende y cómo se manifiesta
+        en un alerón.
+  \item Entender por qué un perfil cerca del suelo da más carga, y dónde deja de
+        hacerlo.
+  \item Estimar la resistencia inducida de un ala de poco alargamiento y lo que
+        aportan las derivas.
+  \item Calcular el número de Reynolds de nuestros alerones y saber qué implica
+        estar a bajo Reynolds.
 \end{objetivos}
 
-\fichasesion{90 min}{\redactar{capítulos previos}}{\redactar{material}}
+\fichasesion{90 minutos}{Capítulo \ref{ch:coche_como_sistema}}%
+{Calculadora y los datos aerodinámicos de la hoja \texttt{Fusal calcs}}
 
+En un coche de Formula Student la aerodinámica tiene un papel peculiar: las
+velocidades son bajas, entre \num{30} y \SI{100}{\kilo\meter\per\hour}, y las
+fuerzas que se consiguen son del orden del peso de un piloto. Aun así, en un coche
+de \SI{300}{\kilogram} eso es mucho. Este capítulo da la física mínima para
+entender los siguientes; \textcite{katz_racecaraero_1995} está escrito justo para
+esto, y \textcite{anderson_aerodynamics_2017} tiene los fundamentos completos.
+
+% ---------------------------------------------------------------------
 \section{Sustentación, resistencia y coeficientes}
 \label{sec:fundamentos_aerodinamica:01}
-\pendiente{Pendiente de redactar.}
+\index{sustentación}\index{resistencia aerodinámica}
 
+\subsection{Las dos fuerzas}
+
+La fuerza que el aire ejerce sobre el coche se descompone en una componente
+vertical, la \textbf{sustentación} $L$ (en un coche se busca negativa: carga
+aerodinámica o \emph{downforce}), y una horizontal opuesta al avance, la
+\textbf{resistencia} $D$. Las dos escalan con la presión dinámica:
+
+\begin{equation}
+  \qdin = \tfrac12\,\rho\,\Vinf^2, \qquad
+  L = \qdin\,S\,\Cl, \qquad
+  D = \qdin\,S\,\Cd
+  \label{eq:fuerzas_aero}
+\end{equation}
+
+con $\rho$ la densidad del aire (\SI{1,225}{\kilogram\per\meter\cubed} a nivel
+del mar y \SI{15}{\celsius}), $\Vinf$ la velocidad, $S$ una superficie de
+referencia y $\Cl$, $\Cd$ los coeficientes adimensionales.
+
+\begin{clave}
+\textbf{La fuerza crece con el cuadrado de la velocidad.} A
+\SI{40}{\kilo\meter\per\hour} el coche tiene un cuarto de la carga que a
+\SI{80}{\kilo\meter\per\hour}. En un autocross de Formula Student buena parte del
+tiempo se pasa por debajo de \SI{50}{\kilo\meter\per\hour}, y ahí la
+aerodinámica aporta poco: es la razón de ser del capítulo
+\ref{ch:merece_la_pena_aero}.
+\end{clave}
+
+\subsection{$\ClA$ y $\CdA$: la forma práctica}
+
+Como la superficie de referencia es arbitraria (área frontal, área en planta del
+alerón\ldots), para comparar coches se usa el producto: $\ClA$ y $\CdA$, en
+\si{\meter\squared}. Con una fuerza medida o calculada a una velocidad se obtienen
+directamente:
+
+\begin{equation}
+  \ClA = \frac{L}{\qdin}, \qquad \CdA = \frac{D}{\qdin}, \qquad
+  \frac{L}{D} = \frac{\ClA}{\CdA}
+  \label{eq:cla_cda}
+\end{equation}
+
+A \SI{80}{\kilo\meter\per\hour} la presión dinámica es de
+\SI{302,5}{\pascal}. Con los \SI{400}{\newton} de carga y \SI{200}{\newton} de
+resistencia que declara la hoja del equipo \parencite{fusal_calcs_2026}:
+$\ClA = \SI{1,32}{\meter\squared}$, $\CdA = \SI{0,66}{\meter\squared}$ y una
+eficiencia $L/D = 2$.
+
+\subsection{El coeficiente de presión}
+
+Las fuerzas son la integral de la presión sobre la superficie. Para hablar de la
+presión en un punto se usa el coeficiente de presión
+
+\begin{equation}
+  \Cp = \frac{p - p_\infty}{\qdin} = 1 - \left(\frac{V}{\Vinf}\right)^2
+  \label{eq:cp}
+\end{equation}
+
+donde la segunda igualdad es la ecuación de Bernoulli fuera de la capa límite.
+$\Cp = 1$ en el punto de remanso (donde el aire se para), $\Cp<0$ donde el aire
+se acelera. Un alerón invertido funciona porque acelera el aire por la cara
+inferior y crea allí una succión, $\Cp$ muy negativo.
+
+% ---------------------------------------------------------------------
 \section{Capa límite y desprendimiento}
 \label{sec:fundamentos_aerodinamica:02}
-\pendiente{Pendiente de redactar.}
+\index{capa límite}\index{desprendimiento}
 
+Junto a la superficie el aire está quieto (condición de no deslizamiento), y en
+una capa delgada su velocidad pasa de cero a la del flujo exterior. Esa es la
+\textbf{capa límite}. Puede ser:
+
+\begin{itemize}
+  \item \textbf{Laminar}: ordenada, con poca fricción, pero frágil frente a un
+        gradiente de presión adverso.
+  \item \textbf{Turbulenta}: con más fricción, pero mucho más resistente al
+        desprendimiento, porque mezcla aire rápido hacia la pared.
+\end{itemize}
+
+Cuando el aire tiene que avanzar hacia presiones crecientes (gradiente adverso),
+como en la parte trasera de la cara de succión de un alerón, la capa límite se
+frena. Si se frena del todo, se \textbf{desprende}: deja de seguir la superficie y
+detrás queda una zona de recirculación. Las consecuencias son las que se ven en
+pista: \textbf{la carga cae de golpe} (entrada en pérdida) y la resistencia sube.
+
+\begin{ojo}
+Diseñar un alerón aumentando el ángulo «hasta que dé más carga» en el CFD. El
+máximo de carga está pegado al desprendimiento, y el desprendimiento es justo lo
+que peor predicen los modelos de turbulencia (capítulo \ref{ch:cfd_montaje_caso}).
+El punto de diseño se elige con margen respecto del máximo, y se comprueba en
+pista con hilos de lana (capítulo \ref{ch:ensayos_pista_aero}).
+\end{ojo}
+
+% ---------------------------------------------------------------------
 \section{Efecto suelo}
 \label{sec:fundamentos_aerodinamica:03}
-\pendiente{Pendiente de redactar.}
+\index{efecto suelo}
 
+Un perfil invertido cerca del suelo da bastante más carga que en aire libre: el
+suelo confina el flujo bajo el perfil, lo acelera más y la succión crece. Es el
+principio del alerón delantero y del fondo con difusor (capítulo
+\ref{ch:elementos_aerodinamicos}).
+
+El efecto depende de la altura relativa $h/c$ (altura al suelo entre cuerda):
+
+\begin{itemize}
+  \item Al acercar el perfil al suelo, la carga \textbf{aumenta}.
+  \item Muy cerca, la capa límite bajo el perfil y la del suelo empiezan a
+        interferir y el flujo se desprende: la carga alcanza un máximo y
+        \textbf{cae bruscamente}.
+\end{itemize}
+
+\begin{clave}
+El efecto suelo hace la carga \textbf{sensible a la altura}, y la altura cambia
+con cada bache, frenada y curva. Un elemento que trabaja muy cerca de su
+máximo puede perder buena parte de su carga al bajar el morro en una frenada.
+Por eso el diseño aerodinámico y la suspensión no se pueden separar (capítulo
+\ref{ch:interaccion_aero_suspension}).
+\end{clave}
+
+% ---------------------------------------------------------------------
 \section{Torbellinos y alargamiento}
 \label{sec:fundamentos_aerodinamica:04}
-\pendiente{Pendiente de redactar.}
+\index{resistencia inducida}\index{alargamiento}
 
+En un ala de envergadura finita, el aire de la cara de presión se escapa por los
+extremos hacia la de succión y forma un \textbf{torbellino de punta}. Ese
+torbellino reduce el ángulo efectivo del ala y crea una resistencia que solo
+existe porque hay sustentación: la \textbf{resistencia inducida}. Para un ala de
+alargamiento $AR = b^2/S$ (envergadura al cuadrado entre superficie):
+
+\begin{equation}
+  C_{D,i} = \frac{\Cl^2}{\pi\, e\, AR}
+  \label{eq:resistencia_inducida}
+\end{equation}
+
+con $e\le 1$ el factor de eficiencia de Oswald. Los alerones de Formula Student
+tienen alargamientos pequeños, porque la envergadura está limitada por el
+reglamento y la cuerda es grande, de modo que la resistencia inducida es una parte
+importante de su resistencia. Por ejemplo, con $\Cl = \num{2}$ y $AR = \num{3}$,
+$C_{D,i}\approx\num{0,42}/e$: más que la resistencia de perfil.
+
+Las \textbf{derivas} (\emph{endplates}) dificultan el paso del aire por la punta y
+actúan como si el ala tuviera más alargamiento. No eliminan el torbellino, pero
+lo debilitan y lo alejan.
+
+% ---------------------------------------------------------------------
 \section{El número de Reynolds a nuestra escala}
 \label{sec:fundamentos_aerodinamica:05}
-\pendiente{Pendiente de redactar.}
+\index{número de Reynolds}
+
+El número de Reynolds mide la importancia de la inercia del aire frente a su
+viscosidad, con una longitud característica $c$ (la cuerda del perfil):
+
+\begin{equation}
+  \Rey = \frac{\Vinf\, c}{\nu}, \qquad \nu \approx \SI{1,5e-5}{\meter\squared\per\second}
+  \label{eq:reynolds}
+\end{equation}
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Cuerda} & \SI{30}{\kilo\meter\per\hour} & \SI{60}{\kilo\meter\per\hour} & \SI{90}{\kilo\meter\per\hour} \\
+\midrule
+\SI{100}{\milli\meter} (flap) & \num{0,6e5} & \num{1,1e5} & \num{1,7e5} \\
+\SI{250}{\milli\meter} (elemento principal) & \num{1,4e5} & \num{2,8e5} & \num{4,2e5} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Son Reynolds bajos, de cien a mil veces menores que los de un avión. Eso tiene
+tres consecuencias prácticas:
+
+\begin{enumerate}
+  \item La capa límite es laminar en buena parte del perfil y puede formar
+        \textbf{burbujas de desprendimiento laminar}, que cambian mucho el
+        comportamiento del perfil con la velocidad.
+  \item Los datos de perfiles «de aviación» no sirven: hay que usar perfiles y
+        datos medidos a bajo Reynolds, como la familia de alta sustentación de
+        Selig, muy usada en Formula Student.
+  \item El CFD tiene que poder predecir la transición, o al menos hay que saber
+        que no la predice (capítulo \ref{ch:cfd_montaje_caso}).
+\end{enumerate}
 
 % ---------------------------------------------------------------------
 %  Cierre del capítulo: los cuatro recuadros son obligatorios.
 % ---------------------------------------------------------------------
 
-\begin{caso}
-\redactar{Qué hicimos nosotros: decisión tomada, datos de partida, resultado en pista y qué haríamos distinto.}
+\begin{caso}[los números del paquete]
+La hoja del equipo declara un paquete aerodinámico de \SI{33}{\kilogram} con
+\SI{400}{\newton} de carga y \SI{200}{\newton} de resistencia a
+\SI{80}{\kilo\meter\per\hour}, un balance del \SI{45}{\percent} delante y una
+prioridad declarada de «baja resistencia en rectas con paso por curva aceptable»
+\parencite{fusal_calcs_2026}. De ahí salen $\ClA=\SI{1,32}{\meter\squared}$,
+$\CdA=\SI{0,66}{\meter\squared}$ y $L/D=2$.
+
+Hay una incoherencia que conviene cerrar: la hoja de tracción de la misma
+herramienta usa $\CdA=\SI{1,2}{\meter\squared}$ para la velocidad punta y la
+curva de resistencia, casi el doble de lo que da el resumen. Una de las dos está
+mal, y las conclusiones de velocidad punta y energía dependen de cuál.
+
+\medskip
+\pendientedato[de dónde salen los \SI{400}{} y \SI{200}{\newton} (CFD, estimación
+o referencia), cuál de los dos $\CdA$ es el bueno, y la cuerda y el perfil de
+cada elemento]
 \end{caso}
 
 \begin{ojo}
 \begin{itemize}
-  \item \redactar{Error que repetimos cada temporada en este tema.}
+  \item Dar fuerzas sin decir a qué velocidad: \SI{400}{\newton} no significa nada
+        sin ella.
+  \item Usar datos de perfil de aviación a Reynolds de Formula Student.
+  \item Diseñar al borde del desprendimiento.
+  \item Olvidar la resistencia inducida en alas de poco alargamiento.
+  \item Ignorar que la carga del efecto suelo cambia con la altura.
 \end{itemize}
 \end{ojo}
 
 \begin{entregable}
-\redactar{Qué produce el lector al terminar: plantilla, hoja de cálculo, checklist o apartado del informe.}
+\begin{enumerate}
+  \item La ficha aerodinámica del coche: $\ClA$, $\CdA$, $L/D$ y balance, con la
+        velocidad y el origen de cada número.
+  \item El Reynolds de cada elemento a tres velocidades del evento.
+\end{enumerate}
 \end{entregable}
 
 \begin{juez}
 \begin{enumerate}
-  \item \redactar{Pregunta tipo del design event sobre este capítulo.}
+  \item ¿Cuánta carga genera el coche y a qué velocidad?
+  \item ¿Cuál es vuestra eficiencia $L/D$ y cómo la habéis obtenido?
+  \item ¿A qué Reynolds trabajan vuestros alerones? ¿Qué implica?
+  \item ¿Cómo sabéis que el alerón no entra en pérdida?
+  \item ¿Por qué esas derivas?
 \end{enumerate}
 \end{juez}

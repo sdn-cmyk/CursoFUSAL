@@ -1,56 +1,160 @@
 % !TeX root = ../../main.tex
 % =====================================================================
 %  Arquitectura de la transmisión
-%  Responsable: 
-%  Última revisión: 
+%  Responsable:
+%  Última revisión:
 % =====================================================================
 \chapter{Arquitectura de la transmisión}
 \label{ch:arquitectura_transmision}
 
 \begin{objetivos}
-  \item \redactar{Objetivo de aprendizaje 1 --- concreto y comprobable.}
-  \item \redactar{Objetivo 2.}
-  \item \redactar{Objetivo 3.}
+  \item Comparar las arquitecturas de tracción habituales en un Formula Student
+        eléctrico.
+  \item Cuantificar su efecto en masa, reparto y masa no suspendida.
+  \item Justificar la arquitectura del equipo con datos.
+  \item Integrar la transmisión con chasis, suspensión y refrigeración.
 \end{objetivos}
 
-\fichasesion{90 min}{\redactar{capítulos previos}}{\redactar{material}}
+\fichasesion{90 minutos}{Capítulos \ref{ch:coche_como_sistema} y
+\ref{ch:simulacion_vuelta}}%
+{El CAD del tren trasero y la hoja de cálculo del equipo}
 
+La transmisión lleva el par del motor a las ruedas. En un eléctrico es más
+sencilla que en uno de combustión ---no hay caja de cambios ni embrague--- pero
+la decisión de arquitectura condiciona medio coche: masa, reparto, suspensión
+trasera, refrigeración y control.
+
+% ---------------------------------------------------------------------
 \section{Alternativas de accionamiento}
 \label{sec:arquitectura_transmision:01}
-\pendiente{Pendiente de redactar.}
+\index{arquitectura de tracción}
 
+\begin{description}
+  \item[Un motor central y diferencial.] Un motor en el chasis, una reducción
+        (cadena, correa o engranajes) a un diferencial y dos palieres. Es la
+        arquitectura más sencilla y barata y la más habitual en equipos que
+        empiezan con eléctrico.
+  \item[Dos motores traseros.] Un motor por rueda trasera, cada uno con su
+        reducción. Sin diferencial mecánico: la vectorización de par la hace el
+        control. Más inversores, más cableado de alta tensión, más software.
+  \item[Cuatro motores en rueda.] Motores pequeños de alta velocidad con reductora
+        planetaria dentro de la llanta. Tracción total, vectorización completa y
+        frenada regenerativa en las cuatro ruedas. Es la arquitectura de los
+        equipos punteros, y también la más cara, la más compleja y la que más
+        masa no suspendida añade.
+\end{description}
+
+\begin{center}
+\begin{tabular}{@{}p{0.2\linewidth}p{0.22\linewidth}p{0.22\linewidth}p{0.22\linewidth}@{}}
+\toprule
+& \textbf{1 motor + dif.} & \textbf{2 motores traseros} & \textbf{4 en rueda} \\
+\midrule
+Coste y complejidad & Bajos & Medios & Muy altos \\
+Masa no suspendida & Mínima & Mínima & Alta \\
+Vectorización & Solo mecánica & Trasera & Total \\
+Regeneración & Eje trasero & Eje trasero & Cuatro ruedas \\
+Riesgo de fiabilidad & Bajo & Medio & Alto \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ---------------------------------------------------------------------
 \section{Implicaciones en masa y reparto}
 \label{sec:arquitectura_transmision:02}
-\pendiente{Pendiente de redactar.}
+\index{reparto de masas}
 
+El motor, el inversor y la reducción son de las masas concentradas más grandes del
+coche. Dónde se ponen fija buena parte del reparto. Con un motor central detrás
+del piloto, el reparto natural queda cargado atrás: la hoja del equipo trabaja con
+\SI{60}{\percent} detrás para \SI{375}{\kilo\gram} con piloto
+\parencite{fusal_calcs_2026}. Un reparto trasero ayuda a traccionar (más carga en
+el eje motriz) y perjudica el equilibrio en curva, que se compensa con la
+suspensión y la aerodinámica (capítulo \ref{ch:regimen_estacionario}).
+
+La altura del motor y de la reducción también cuenta: la corona y el diferencial
+van a la altura del eje de rueda, pero el motor puede bajarse o subirse según
+dónde quede el piñón. Cada centímetro de bajada del motor baja el centro de
+gravedad.
+
+% ---------------------------------------------------------------------
 \section{Masa no suspendida}
 \label{sec:arquitectura_transmision:03}
-\pendiente{Pendiente de redactar.}
+\index{masa no suspendida}
 
+Con un motor central, la transmisión solo añade a la masa no suspendida la mitad
+exterior de cada palier y la junta exterior. Con motores en rueda, cada esquina
+carga con el motor y su reductora, del orden de varios kilos más por rueda. La
+masa no suspendida empeora el contacto del neumático en baches y exige más
+amortiguación (capítulo \ref{ch:muelles_amortiguadores}).
+
+La hoja del equipo asigna \SI{80}{\kilo\gram} de masa no suspendida frente a
+\SI{220}{\kilo\gram} de suspendida \parencite{fusal_calcs_2026}, una proporción
+alta para un coche con motor central.
+\pendientedato[desglose pesado de la masa no suspendida por esquina: rueda,
+mangueta, buje, freno, mitad de trapecios y palier]
+
+% ---------------------------------------------------------------------
 \section{Packaging e integración}
 \label{sec:arquitectura_transmision:04}
-\pendiente{Pendiente de redactar.}
+\index{packaging!transmisión}
+
+La transmisión comparte el tren trasero con la suspensión, el atenuador trasero
+(si lo hay), la refrigeración y la alta tensión. Lo que hay que resolver pronto,
+antes de congelar el chasis (capítulo \ref{ch:ergonomia_packaging}):
+
+\begin{itemize}
+  \item \textbf{Línea de palieres.} El diferencial va centrado y a la altura de los
+        bujes con el coche en estático, para que los palieres trabajen casi rectos
+        en el punto de diseño.
+  \item \textbf{Distancia entre centros} de piñón y corona, y su ajuste para el
+        tensado.
+  \item \textbf{Caminos de carga} de los soportes del diferencial al chasis
+        (capítulo \ref{ch:caminos_carga_nodos}).
+  \item \textbf{Resguardos} de cadena y de palieres (capítulo
+        \ref{ch:soportes_seguridad}).
+  \item \textbf{Acceso}: cambiar el piñón o la corona y tensar la cadena tiene que
+        poder hacerse en la parrilla con herramienta normal.
+\end{itemize}
 
 % ---------------------------------------------------------------------
 %  Cierre del capítulo: los cuatro recuadros son obligatorios.
 % ---------------------------------------------------------------------
 
-\begin{caso}
-\redactar{Qué hicimos nosotros: decisión tomada, datos de partida, resultado en pista y qué haríamos distinto.}
+\begin{caso}[un motor y una cadena]
+El coche del equipo usa un único motor AXM2 en posición central con transmisión
+por cadena (piñón de 14 dientes y corona de 55) a un diferencial en el eje trasero
+y dos palieres \parencite{fusal_calcs_2026}. Es la arquitectura que el equipo puede
+diseñar, fabricar y mantener con sus recursos, y deja la complejidad para la
+parte eléctrica.
+
+\medskip
+\pendientedato[motivo documentado de la elección de arquitectura y masa medida
+del conjunto motor, cadena, diferencial y palieres]
 \end{caso}
 
 \begin{ojo}
 \begin{itemize}
-  \item \redactar{Error que repetimos cada temporada en este tema.}
+  \item Copiar la arquitectura de los equipos punteros sin sus recursos.
+  \item Decidir la posición del motor sin mirar el reparto ni la altura del
+        centro de gravedad.
+  \item Dejar la línea de palieres para el final y acabar con ángulos grandes.
+  \item Olvidar el acceso para tensar y cambiar relación en competición.
 \end{itemize}
 \end{ojo}
 
 \begin{entregable}
-\redactar{Qué produce el lector al terminar: plantilla, hoja de cálculo, checklist o apartado del informe.}
+\begin{enumerate}
+  \item La matriz de decisión de arquitectura con los criterios del equipo.
+  \item El presupuesto de masa del tren de potencia y su efecto en el reparto.
+  \item El esquema de packaging del tren trasero.
+\end{enumerate}
 \end{entregable}
 
 \begin{juez}
 \begin{enumerate}
-  \item \redactar{Pregunta tipo del design event sobre este capítulo.}
+  \item ¿Por qué un solo motor y no dos o cuatro?
+  \item ¿Cuánto pesa vuestro tren de potencia y dónde está su centro de masas?
+  \item ¿Cuánta masa no suspendida tenéis por rueda?
+  \item ¿Cómo cambiáis la relación en competición?
 \end{enumerate}
 \end{juez}

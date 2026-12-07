@@ -1,64 +1,549 @@
 % !TeX root = ../../main.tex
 % =====================================================================
 %  Materiales compuestos
-%  Responsable: 
-%  Última revisión: 
+%  Responsable:
+%  Última revisión:
 % =====================================================================
 \chapter{Materiales compuestos}
 \label{ch:materiales_compuestos}
 
 \begin{objetivos}
-  \item \redactar{Objetivo de aprendizaje 1 --- concreto y comprobable.}
-  \item \redactar{Objetivo 2.}
-  \item \redactar{Objetivo 3.}
+  \item Distinguir fibra, matriz, tela y preimpregnado, y estimar la rigidez de
+        una lámina con la regla de las mezclas.
+  \item Calcular la rigidez en el plano de un laminado y entender por qué un
+        laminado de carbono, por sí solo, apenas mejora al acero en rigidez
+        específica.
+  \item Dimensionar un panel sándwich y ver de dónde sale su ventaja en peso.
+  \item Diseñar insertos y uniones pegadas que carguen en cortadura y no en
+        pelado, y estimar su resistencia.
+  \item Preparar el ciclo de curado y el plan de probetas que exige el
+        reglamento para un panel estructural.
 \end{objetivos}
 
-\fichasesion{90 min}{\redactar{capítulos previos}}{\redactar{material}}
+\fichasesion{90 minutos}{Capítulos \ref{ch:mecanica_aplicada},
+\ref{ch:chasis_reglamento} y \ref{ch:tubular_vs_monocasco}}%
+{Ficha técnica del preimpregnado y del núcleo del proveedor, y el script
+\texttt{Codigo/chasis/laminado\_sandwich.py}}
 
+Un material compuesto no se elige: se \emph{diseña}. El mismo carbono da un panel
+inútil o una estructura excelente según cuántas capas se pongan, en qué ángulo y
+con qué núcleo. Este capítulo da los criterios y las cuentas de orden de magnitud
+para decidir; para dimensionar de verdad se necesitan los datos del proveedor y,
+sobre todo, las probetas del propio equipo. Las referencias de partida son
+\textcite{gibson_principles_2016} y \textcite{daniel_engineering_2006} para
+laminados, y \textcite{zenkert_sandwich_1995} para sándwich.
+
+\begin{clave}
+La ventaja de un composite estructural en un coche como el nuestro \textbf{no está
+en el material, sino en la geometría que permite}: un laminado cuasi-isótropo de
+carbono es solo un \SI{20}{\percent} más rígido por kilogramo que el acero en el
+plano. Lo que gana de verdad es que, separando dos pieles finas con un núcleo
+casi sin peso, la rigidez a flexión crece con el \emph{cuadrado} del espesor.
+\end{clave}
+
+% ---------------------------------------------------------------------
 \section{Fibras, matrices y preimpregnados}
 \label{sec:materiales_compuestos:01}
-\pendiente{Pendiente de redactar.}
+\index{fibra de carbono}\index{preimpregnado}
 
+\subsection{Qué es cada cosa}
+
+\begin{itemize}
+  \item \textbf{Fibra.} Aporta rigidez y resistencia en su dirección. La de
+        carbono es la habitual en competición; la de vidrio es más barata y más
+        tenaz, pero mucho menos rígida; la de aramida absorbe energía de impacto
+        y es mala a compresión. Se clasifica por módulo: módulo estándar, intermedio
+        y alto. En un chasis de competición lo habitual es módulo estándar o
+        intermedio, porque el alto es frágil y caro.
+  \item \textbf{Matriz.} Mantiene las fibras en su sitio, transmite la carga entre
+        ellas y las protege. Casi siempre es epoxi. Fija la temperatura máxima
+        de uso (la de transición vítrea, $T_g$) y la tenacidad frente al daño.
+  \item \textbf{Tejido.} Las fibras se compran sueltas en cinta unidireccional (UD)
+        o tejidas (tafetán, sarga). El tejido es más fácil de moldear y más
+        tolerante, pero suele tener entre un \SI{10}{\percent} y un \SI{20}{\percent} menos de
+        rigidez que la misma cantidad de fibra en UD, porque las fibras ondulan.
+        Se especifica por gramaje (\si{\gram\per\meter\squared}).
+  \item \textbf{Preimpregnado (\emph{prepreg}).} Tela o cinta ya impregnada con la
+        cantidad correcta de resina, que se cura con calor. Da laminados más
+        ligeros y repetibles que la infusión o el laminado húmedo, a cambio de
+        almacenarse en congelador, tener un tiempo máximo fuera de él
+        (\emph{out-time}) y necesitar horno o autoclave.
+\end{itemize}
+
+\subsection{La regla de las mezclas}
+
+En la dirección de la fibra, fibra y matriz se deforman lo mismo y la rigidez de
+la lámina es la media ponderada por volumen. Con $V_f$ la fracción de volumen de
+fibra:
+
+\begin{equation}
+  E_1 = V_f\,E_f + (1-V_f)\,E_m
+  \label{eq:mezclas}
+\end{equation}
+
+Con carbono de módulo estándar ($E_f\approx\SI{230}{\giga\pascal}$), resina
+($E_m\approx\SI{3.5}{\giga\pascal}$) y $V_f=\num{0.55}$ resulta
+$E_1\approx\SI{128}{\giga\pascal}$, que es lo que dan las fichas de los
+preimpregnados de este tipo. En la dirección transversal, en cambio, manda la
+matriz y $E_2$ ronda los \SI{9}{\giga\pascal}: más de una decena de veces menos. La lámina es
+\textbf{ortótropa}: muy rígida a lo largo de la fibra y blanda de través y a
+cortante. Esa es la razón de que haya que orientar las capas.
+
+\begin{ojo}
+\textbf{Valores de lámina.} Las cifras de este capítulo ($E_1=\SI{128}{\giga\pascal}$,
+$E_2=\SI{9}{\giga\pascal}$, $G_{12}=\SI{5}{\giga\pascal}$, $\nu_{12}=\num{0.3}$,
+$\rho=\SI{1550}{\kilogram\per\meter\cubed}$, \SI{0.25}{\milli\meter} por lámina)
+son típicos de la bibliografía. Hay que sustituirlos por la ficha del
+preimpregnado \emph{y por las probetas del equipo}: un laminado hecho a mano
+con un curado deficiente puede quedar muy por debajo.
+\end{ojo}
+
+\subsection{Qué restringe el reglamento}
+
+El reglamento limita el uso de fibra unidireccional en un monocasco para forzar un
+laminado repartido: como máximo un \SI{50}{\percent} del peso de fibra paralela
+(T3.5.3), y ninguna fibra unidireccional en la capa visible exterior (T3.5.7)
+(véase el capítulo \ref{ch:tubular_vs_monocasco}). Las cifras están en el
+capítulo \ref{ch:chasis_reglamento}, con la advertencia de comprobar la
+edición vigente.
+
+% ---------------------------------------------------------------------
 \section{Diseño de laminado}
 \label{sec:materiales_compuestos:02}
-\pendiente{Pendiente de redactar.}
+\index{laminado}\index{teoría clásica de laminados}
 
+\subsection{La rigidez de un laminado}
+
+Un laminado es una pila de láminas con orientaciones distintas. La \emph{teoría
+clásica de laminados} \parencite{gibson_principles_2016,daniel_engineering_2006}
+obtiene su rigidez girando la matriz de rigidez de cada lámina a su ángulo y
+sumando. El resultado es la matriz $\mathbf{A}$ de rigidez en el plano, la
+$\mathbf{D}$ a flexión y la $\mathbf{B}$ de acoplamiento. El módulo equivalente en
+la dirección $x$, para un laminado de espesor $t$, es
+
+\begin{equation}
+  E_x = \frac{A_{11}A_{22}-A_{12}^{2}}{A_{22}\,t}
+  \label{eq:Ex_laminado}
+\end{equation}
+
+El script \texttt{laminado\_sandwich.py} lo calcula para tres laminados de láminas
+de \SI{0.25}{\milli\meter}:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}Xrr@{}}
+\toprule
+\textbf{Material} & $E_x$ (\si{\giga\pascal}) & $E/\rho$ (\si{\mega\newton\meter\per\kilogram}) \\
+\midrule
+Acero & 210 & 26,8 \\
+Aluminio & 70 & 25,9 \\
+Carbono unidireccional $[0]_4$ & 128 & 82,6 \\
+Carbono cruzado $[0/90]_s$ & 69 & 44,4 \\
+Carbono cuasi-isótropo $[0/45/-45/90]_s$ & 50 & 32,1 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+La lectura importa. El carbono UD es tres veces mejor que el acero por kilogramo,
+pero \emph{solo en una dirección}. Cuando se reparte en todas, como exigen las
+cargas de un chasis y el reglamento, el laminado cuasi-isótropo queda en
+\SI{32}{\mega\newton\meter\per\kilogram}, apenas un \SI{20}{\percent} por encima
+del acero y del aluminio. El composite no gana por la rigidez del material
+(\textcite{ashby_materials_2016} da el índice para elegir en cada caso de
+carga), sino por lo que viene a continuación.
+
+\subsection{Reglas de diseño}
+
+\begin{enumerate}
+  \item \textbf{Simétrico respecto al plano medio} ($\mathbf{B}=0$). Un laminado
+        asimétrico se alabea al curar y al cambiar la temperatura.
+  \item \textbf{Equilibrado:} por cada capa a $+\theta$, otra a $-\theta$. Sin eso, un
+        esfuerzo normal produce distorsión en cortante.
+  \item \textbf{Orientar según la carga.} Capas a $\SI{0}{\degree}$ a lo largo del eje
+        donde hay flexión, capas a $\pm\SI{45}{\degree}$ para cortante y torsión,
+        y a $\SI{90}{\degree}$ para impedir el agrietamiento transversal. Un
+        panel de cortante (la pared del habitáculo, por ejemplo) trabaja
+        sobre todo con $\pm\SI{45}{\degree}$.
+  \item \textbf{No acumular muchas capas seguidas con el mismo ángulo}, para evitar
+        el agrietamiento entre ellas, y repartir las orientaciones por el espesor.
+  \item \textbf{Terminar las capas gradualmente} (escalonado) en vez de cortar un
+        paquete grueso de golpe: el borde del escalón es una concentración de
+        tensiones.
+  \item \textbf{Radios de molde suficientes} en las esquinas: una fibra que no
+        puede doblar en un radio pequeño se levanta y deja una burbuja.
+\end{enumerate}
+
+% ---------------------------------------------------------------------
 \section{Paneles sándwich}
 \label{sec:materiales_compuestos:03}
-\pendiente{Pendiente de redactar.}
+\index{sándwich}\index{panal}
 
+\subsection{De dónde sale la ventaja}
+
+Un panel sándwich separa dos pieles finas y rígidas con un núcleo ligero. Las pieles
+resisten la flexión como las alas de una viga en I; el núcleo, que casi no pesa,
+las mantiene separadas y resiste el cortante. Con pieles finas y despreciando la
+flexión del núcleo, la rigidez a flexión por unidad de ancho es
+
+\begin{equation}
+  \frac{D}{b} = \frac{E_f\,t_f\,d^{2}}{2} + \frac{E_f\,t_f^{3}}{6},
+  \qquad d = h_c + t_f
+  \label{eq:sandwich_D}
+\end{equation}
+
+con $E_f$ el módulo de las pieles, $t_f$ el espesor de \emph{cada} piel, $h_c$ el
+espesor del núcleo y $d$ la distancia entre los planos medios de las pieles. El
+término dominante crece con $d^2$: doblar el núcleo casi cuadruplica la rigidez
+sin añadir una sola capa de carbono, mientras que la masa por área solo sube lo
+que pesa el núcleo.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>={Latex[length=2.2mm]}]
+  \fill[fusalPrim!85] (0,1.45) rectangle (6,1.65);
+  \fill[fusalPrim!85] (0,0) rectangle (6,0.2);
+  \foreach \x in {0.0,0.3,...,5.7}{
+    \draw[fusalGris] (\x,0.2) -- (\x+0.15,1.45);
+    \draw[fusalGris] (\x+0.15,0.2) -- (\x+0.3,1.45);}
+  \draw[<->,fusalSec] (6.35,0.1) -- (6.35,1.55);
+  \node[cursonota,anchor=west,text=fusalSec] at (6.45,0.83) {$d=h_c+t_f$};
+  \draw[<->,fusalGris] (-0.35,0.2) -- (-0.35,1.45);
+  \node[cursonota,anchor=east] at (-0.45,0.83) {$h_c$};
+  \draw[<->,fusalGris] (-0.35,1.45) -- (-0.35,1.65);
+  \node[cursonota,anchor=east] at (-0.45,1.85) {$t_f$};
+  \node[cursonota] at (3,2.1) {piel de carbono (resiste flexión)};
+  \node[cursonota] at (3,-0.4) {piel de carbono};
+  \node[cursonota,fill=white,inner sep=1pt] at (3,0.83) {núcleo (resiste cortante)};
+\end{tikzpicture}
+\caption{Sección de un panel sándwich. Las pieles, muy separadas, trabajan como
+alas de viga; el núcleo resiste el cortante entre ellas.}
+\label{fig:compuestos:sandwich}
+\end{figure}
+
+\subsection{Cuánto panel equivale a un tubo}
+
+El ejercicio útil es comparar con el tubo de acero. El tubo de
+\SI{25.4}{\milli\meter}$\times$\SI{1.6}{\milli\meter} tiene
+$EI=\SI{1787}{\newton\meter\squared}$. La figura \ref{fig:compuestos:ancho} da el
+\emph{ancho de panel} que iguala esa rigidez, con pieles cuasi-isótropas de
+\SI{0.5}{\milli\meter} (dos láminas) y de \SI{1}{\milli\meter} (cuatro láminas),
+y la tabla recoge la masa por metro de ese panel («Ancho» es el ancho equivalente):
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[cursoplot, height=6.0cm, width=0.82\linewidth, ymode=log,
+  xlabel={espesor del núcleo $h_c$ (\si{\milli\meter})},
+  ylabel={ancho de panel equivalente (\si{\milli\meter})},
+  xmin=0, xmax=20, ymin=100, ymax=100000,
+  legend style={at={(0.97,0.97)},anchor=north east}]
+\addplot[curvaA] table[x=hc,y=b_eq_tf05] {Codigo/chasis/sandwich_ei.dat};
+  \addlegendentry{pieles de \SI{0.5}{\milli\meter}}
+\addplot[curvaB] table[x=hc,y=b_eq_tf10] {Codigo/chasis/sandwich_ei.dat};
+  \addlegendentry{pieles de \SI{1.0}{\milli\meter}}
+\end{axis}
+\end{tikzpicture}
+\caption[Ancho de panel que iguala un tubo]{Ancho de panel sándwich (caras
+cuasi-isótropas, $E_x=\SI{50}{\giga\pascal}$) cuya rigidez a flexión iguala la de un
+tubo de \SI{25.4}{\milli\meter}$\times$\SI{1.6}{\milli\meter}. Cuanto más núcleo,
+menos ancho hace falta. Cálculo de \texttt{Codigo/chasis/laminado\_sandwich.py}.}
+\label{fig:compuestos:ancho}
+\end{figure}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}Xrrr@{}}
+\toprule
+\textbf{Panel} & \textbf{Ancho} (\si{\milli\meter}) & \textbf{Masa} (\si{\kilogram\per\meter\squared}) & \textbf{Masa} (\si{\kilogram\per\meter}) \\
+\midrule
+Tubo de acero 25,4\,$\times$\,1,6 & --- & --- & \num{0.94} \\
+\midrule
+$t_f=\SI{0.5}{\milli\meter}$, $h_c=\SI{10}{\milli\meter}$ & 1302 & 2,05 & 2,67 \\
+$t_f=\SI{0.5}{\milli\meter}$, $h_c=\SI{20}{\milli\meter}$ & 342 & 2,55 & 0,87 \\
+$t_f=\SI{1.0}{\milli\meter}$, $h_c=\SI{10}{\milli\meter}$ & 592 & 3,60 & 2,13 \\
+$t_f=\SI{1.0}{\milli\meter}$, $h_c=\SI{20}{\milli\meter}$ & 163 & 4,10 & 0,67 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+La conclusión es doble. Con núcleo fino, el panel no compite con un tubo, ni por
+ancho ni por peso. Con \SI{20}{\milli\meter} de núcleo y pieles de
+\SI{1}{\milli\meter}, el mismo $EI$ pesa un \SI{29}{\percent} menos que el tubo,
+y el panel es además una superficie y no una barra. Por eso un monocasco
+(capítulo \ref{ch:tubular_vs_monocasco}) usa núcleos gruesos, y por eso
+la rigidez a flexión se gana antes con espesor de núcleo que con más capas.
+
+Las condiciones del cálculo son optimistas: núcleo ideal (\SI{50}{\kilogram\per\meter\cubed}),
+sin adhesivo, sin insertos, sin las capas de refuerzo en bordes y sin el cortante.
+Los números orientan sobre el orden de magnitud; no valen como justificación
+ante el juez.
+
+\subsection{Modos de fallo}
+
+Un panel sándwich no falla solo por rotura de la piel:
+
+\begin{itemize}
+  \item \textbf{Fluencia o rotura de la piel} en tracción o compresión.
+  \item \textbf{Cortante del núcleo.} Es el modo típico de los paneles gruesos y
+        cortos. El cortante medio es $\tau = V/(b\,d)$; la resistencia sale de la ficha
+        del núcleo.
+  \item \textbf{Arrugamiento de la piel} comprimida (\emph{wrinkling}), cuando el
+        núcleo no la sostiene lo bastante.
+  \item \textbf{Indentación local}, bajo una carga puntual (un tornillo, un apoyo).
+  \item \textbf{Despegue} entre piel y núcleo: un fallo de fabricación más que de
+        diseño.
+\end{itemize}
+
+\begin{ojo}
+La rigidez del panel no basta: hay que comprobar los cinco modos. Un núcleo más
+grueso sube la rigidez pero baja la resistencia a arrugamiento y exige un núcleo
+más denso. El diseño correcto elige espesor y densidad de núcleo \emph{juntos}.
+\end{ojo}
+
+% ---------------------------------------------------------------------
 \section{Insertos y uniones pegadas}
 \label{sec:materiales_compuestos:04}
-\pendiente{Pendiente de redactar.}
+\index{inserto}\index{unión pegada}
 
+\subsection{Cargas puntuales en un panel sándwich}
+
+Un tornillo directo a una piel de un milímetro con un núcleo de panal debajo la
+aplasta. Las cargas puntuales entran con un \textbf{inserto}: un casquillo
+metálico que se pega con adhesivo (\emph{potting}) en un hueco del núcleo y reparte la carga
+sobre las dos pieles y sobre el núcleo. Dos soluciones:
+
+\begin{itemize}
+  \item \textbf{Inserto empotrado} (\emph{potted}), pegado con resina o pasta
+        cargada. Es el habitual.
+  \item \textbf{Zona maciza}: se sustituye el núcleo por laminado o por un núcleo más
+        denso en la zona del anclaje.
+\end{itemize}
+
+Para una estimación de arranque se supone que el inserto saca un tapón de núcleo
+cilíndrico, y la carga la resiste el cortante del núcleo sobre su pared lateral:
+
+\begin{equation}
+  F_{\text{arr}} \approx \tau_{c}\,\pi\,D_{p}\,h_{c}
+  \label{eq:inserto}
+\end{equation}
+
+con $D_p$ el diámetro del tapón de resina y $h_c$ el espesor del núcleo. Es una cota
+inferior simple, que ignora la contribución de las pieles, y sirve para decidir el
+tamaño; el valor definitivo sale de \textbf{probetas de arranque} del propio inserto, con el
+mismo núcleo, las mismas pieles y la misma resina.
+
+\subsection{Uniones pegadas}
+
+Un adhesivo estructural (epoxi, normalmente en film) resiste muy bien a cortante y
+muy mal a pelado. Las reglas:
+
+\begin{enumerate}
+  \item \textbf{Cargar a cortante.} Diseñar solapes en los que la carga es paralela
+        al plano de la unión. Evitar uniones a tope y cualquier geometría que abra
+        la unión por el borde.
+  \item \textbf{Solape suficiente, pero no infinito.} La tensión de cortante en un
+        solape no es uniforme: se concentra en los extremos
+        (\textcite{budynas_shigley_2020} lo trata para uniones pegadas), de modo
+        que alargar mucho el solape deja de ayudar. Una unión doble o escalonada
+        reparte mejor.
+  \item \textbf{Superficie preparada.} Lijado o chorreado, desengrasado y pegado
+        en el plazo que fije el adhesivo. Es la causa más frecuente de fallo
+        en la interfaz.
+  \item \textbf{Espesor de adhesivo controlado}, con microesferas o tejido
+        separador, porque una línea de cola seca o demasiado gruesa pierde
+        resistencia.
+  \item \textbf{Evitar el contacto directo carbono--aluminio} en presencia de
+        humedad: la corrosión galvánica ataca al aluminio. Se aísla con una capa
+        de vidrio o con un adhesivo que actúe de barrera.
+\end{enumerate}
+
+\begin{ojo}
+\textbf{Un inserto sin ensayar es una suposición.} El arranque de un inserto
+depende del núcleo, de la resina, de la profundidad y de cómo se haya pegado. Haz
+las probetas de arranque antes de laminar la pieza definitiva.
+\end{ojo}
+
+% ---------------------------------------------------------------------
 \section{Ciclos de curado}
 \label{sec:materiales_compuestos:05}
-\pendiente{Pendiente de redactar.}
+\index{curado}\index{autoclave}
 
+\subsection{Las cuatro fases}
+
+El ciclo de un preimpregnado lo da el proveedor en su ficha, y hay que seguirlo,
+porque de él dependen la porosidad, la fracción de fibra y la $T_g$. Sus fases:
+
+\begin{enumerate}
+  \item \textbf{Compactación y vacío.} Bolsa de vacío sobre el laminado; se extrae
+        aire y volátiles. Se compacta (\emph{debulking}) cada pocas capas en laminados gruesos.
+  \item \textbf{Rampa de calentamiento.} Controlada, de pocos \si{\celsius} por minuto:
+        con una rampa rápida la resina se vuelve líquida, fluye y se pierde, o
+        el centro de una pieza gruesa se calienta más que la superficie.
+  \item \textbf{Meseta de curado.} A la temperatura y el tiempo de la ficha, con
+        vacío y, si hay autoclave, con presión.
+  \item \textbf{Enfriamiento controlado} antes de desmoldar, para no distorsionar.
+\end{enumerate}
+
+\subsection{Horno con bolsa o autoclave}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+ & \textbf{Autoclave} & \textbf{Horno y bolsa de vacío} \\
+\midrule
+Presión de compactación & Hasta varios bares & Como máximo la atmosférica (\SI{1}{\bar}) \\
+Calidad del laminado & Mayor, menos porosidad & Buena con preimpregnado de curado fuera de autoclave \\
+Coste y acceso & Alto; suele ser un servicio externo & Bajo; viable en el taller del equipo \\
+Material & Cualquier preimpregnado & Solo los diseñados para vacío \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Un equipo de Formula Student suele estar en la segunda columna, y el
+preimpregnado se elige para ella: usar uno de autoclave en horno da laminados
+porosos. La temperatura de uso máxima la fija la $T_g$ de la resina curada, y
+esta depende de la temperatura de curado: un curado a baja temperatura da una
+$T_g$ baja y un panel que se reblandece en un coche al sol o cerca de un escape.
+
+\subsection{Defectos típicos}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+\textbf{Defecto} & \textbf{Causa habitual} & \textbf{Efecto} \\
+\midrule
+Porosidad & Vacío insuficiente o fugas; humedad en el material & Cae el cortante interlaminar \\
+Zona seca o pobre en resina & Exceso de absorbente o de presión & Fibra sin soporte \\
+Arrugas & Tela mal asentada o puenteo en un radio & Concentración de tensión \\
+Puenteo en esquinas & Radio pequeño, bolsa mal ajustada & Hueco y laminado débil \\
+Despegue de núcleo & Superficie sucia o adhesivo insuficiente & Fallo del panel completo \\
+Distorsión & Laminado asimétrico o desmoldeo en caliente & Pieza fuera de tolerancia \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{ojo}
+\textbf{El \emph{out-time}.} Un preimpregnado fuera del congelador consume vida útil
+aunque no se use. Anota las horas acumuladas de cada rollo y no cures un
+laminado con material caducado: sale una pieza que parece buena y no lo es.
+\end{ojo}
+
+% ---------------------------------------------------------------------
 \section{Probetas y equivalencia estructural}
 \label{sec:materiales_compuestos:06}
-\pendiente{Pendiente de redactar.}
+\index{probetas}\index{equivalencia estructural}
+
+\subsection{Lo que pide el reglamento}
+
+El monocasco, y en general cualquier panel de composite que forme parte de la
+estructura primaria, tiene que demostrar su equivalencia con tubos de acero
+(véase el capítulo \ref{ch:tubular_vs_monocasco}): cálculo de $EI$ con las
+herramientas del SES (T3.5), documentación completa del laminado (T3.5.2) y
+probetas de \SI{275}{}$\times$\SI{500}{\milli\meter} ensayadas a flexión en tres
+puntos con el mismo diseño y fabricación que la pieza real (T3.6.1), junto con
+un tubo de acero de referencia que debe coincidir al menos un \SI{85}{\percent}
+con su valor teórico (T3.6.3). Las cifras exactas son las de la edición
+vigente: hay que releer el artículo cada temporada.
+
+\subsection{Flexión en tres puntos, con cortante}
+
+En una viga sándwich, una parte importante de la flecha es cortante del núcleo, y
+si se ignora, la rigidez a flexión sale infravalorada. La flecha en el centro de una
+viga apoyada con carga central $F$ y luz $L$ es
+
+\begin{equation}
+  \delta = \frac{F\,L^{3}}{48\,EI} + \frac{F\,L}{4\,S},
+  \qquad S = G_c\,b\,d
+  \label{eq:flecha_3pt}
+\end{equation}
+
+donde el primer término es la flexión y el segundo, el cortante, con $S$ la
+rigidez a cortante del panel. Se obtienen $EI$ y $S$ midiendo la flecha para dos
+luces distintas, y resolviendo el sistema de dos ecuaciones. Con un panel de
+$t_f=\SI{0.5}{\milli\meter}$, $h_c=\SI{10}{\milli\meter}$,
+$b=\SI{275}{\milli\meter}$, $L=\SI{400}{\milli\meter}$ y un núcleo con
+$G_c=\SI{40}{\mega\pascal}$ (ilustrativo), el script da que el cortante aporta un
+\SI{20}{\percent} de la flecha, y que ignorarlo da un $EI$ aparente del
+\SI{80}{\percent} del real.
+
+\subsection{Procedimiento}
+
+\begin{enumerate}
+  \item \textbf{Fabricar las probetas con la pieza:} mismo material, mismo
+        lote de preimpregnado, mismo ciclo de curado y misma persona laminando.
+        Una probeta hecha un día distinto o con otro lote no representa el panel.
+  \item \textbf{Medir antes de ensayar:} espesores, masa y dimensiones de cada
+        probeta. La masa permite estimar la fracción de fibra y detectar
+        probetas anómalas.
+  \item \textbf{Ensayar con velocidad constante,} registrando carga y flecha en el
+        centro, sin que se deformen los apoyos.
+  \item \textbf{Calcular la pendiente} de la zona lineal y de ahí $EI$, corregido
+        por cortante. Repetir con varias probetas.
+  \item \textbf{Comparar con el cálculo} de la ecuación \eqref{eq:sandwich_D} y con
+        la herramienta del SES. Si difieren más de un par de decenas por
+        ciento, el modelo tiene un error: no se fuerza la coincidencia.
+  \item \textbf{Documentar} la secuencia de capas, el núcleo, el adhesivo, el ciclo de
+        curado y la curva carga--flecha en el informe.
+\end{enumerate}
 
 % ---------------------------------------------------------------------
 %  Cierre del capítulo: los cuatro recuadros son obligatorios.
 % ---------------------------------------------------------------------
 
-\begin{caso}
-\redactar{Qué hicimos nosotros: decisión tomada, datos de partida, resultado en pista y qué haríamos distinto.}
+\begin{caso}[Un tubo de 0,94 kg/m y un panel que pesa 0,67]
+El chasis del coche es tubular de acero E355 (capítulo
+\ref{ch:chasis_reglamento}), de modo que este capítulo es relevante para los
+paneles y piezas no tubulares, o para una futura decisión sobre un monocasco
+(capítulo \ref{ch:tubular_vs_monocasco}). El cálculo de este capítulo da una
+referencia: con núcleo de \SI{20}{\milli\meter} y pieles de
+\SI{1}{\milli\meter}, un panel iguala el $EI$ de un tubo de
+\SI{25.4}{\milli\meter}$\times$\SI{1.6}{\milli\meter} con \SI{0.67}{\kilogram\per\meter}
+frente a \SI{0.94}{\kilogram\per\meter}, un \SI{29}{\percent} menos; con pieles de
+\SI{0.5}{\milli\meter} la ganancia desaparece (\SI{0.87}{\kilogram\per\meter}).
+
+\medskip
+\pendientedato[el preimpregnado, el núcleo y el proveedor que usa o usaría el
+equipo, su ficha técnica, si hay horno o autoclave disponible, el ciclo de curado
+y las probetas ya ensayadas, si las hay]
 \end{caso}
 
 \begin{ojo}
 \begin{itemize}
-  \item \redactar{Error que repetimos cada temporada en este tema.}
+  \item Creer que «carbono» significa «rígido» sin mirar la orientación de las
+        capas: un cuasi-isótropo apenas mejora al acero por kilogramo.
+  \item Diseñar el panel solo por rigidez y no comprobar cortante del núcleo,
+        arrugamiento e indentación.
+  \item Atornillar directamente a una piel fina sin inserto.
+  \item Pegar sin preparar la superficie, o con un espesor de cola no controlado.
+  \item Usar un preimpregnado de autoclave en un horno de vacío.
+  \item Laminar la pieza definitiva sin probetas previas, o con probetas de otro
+        lote o de otro día.
+  \item Dar por buenos los números de bibliografía en vez de los de las probetas
+        del equipo.
 \end{itemize}
 \end{ojo}
 
 \begin{entregable}
-\redactar{Qué produce el lector al terminar: plantilla, hoja de cálculo, checklist o apartado del informe.}
+\begin{enumerate}
+  \item La \textbf{ficha de material}: preimpregnado, núcleo y adhesivo, con los
+        datos del proveedor y los medidos por el equipo.
+  \item El \textbf{diseño de laminado}: secuencia de capas, orientaciones,
+        simetría, escalonado de capas y comprobación de los modos de fallo.
+  \item El \textbf{cálculo de equivalencia} con el SES y el de rigidez del panel.
+  \item El \textbf{plan de probetas} (flexión, cortante, arranque de insertos y
+        uniones pegadas) y el \textbf{ciclo de curado} registrado de cada pieza.
+\end{enumerate}
 \end{entregable}
 
 \begin{juez}
 \begin{enumerate}
-  \item \redactar{Pregunta tipo del design event sobre este capítulo.}
+  \item ¿Qué laminado usáis, con qué orientaciones, y por qué?
+  \item ¿Por qué este espesor de núcleo? ¿Cómo habéis comprobado el cortante del
+        núcleo y el arrugamiento?
+  \item ¿Cuánto pesa este panel frente al tubo equivalente?
+  \item ¿Qué probetas habéis ensayado y qué pendiente han dado frente al cálculo?
+  \item ¿Cómo habéis calculado $EI$ del ensayo de tres puntos: habéis corregido el
+        cortante?
+  \item ¿Cómo resolvéis las cargas puntuales de los anclajes? ¿Habéis ensayado el
+        arranque del inserto?
+  \item ¿A qué temperatura curáis, y qué $T_g$ tiene el laminado?
 \end{enumerate}
 \end{juez}

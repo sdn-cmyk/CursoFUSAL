@@ -27,7 +27,30 @@ La ruta es relativa a \texttt{Codigo/} (está fijada con
 
 \section{Refrigeración}
 \label{sec:codigo_refrigeracion}
-\pendiente{Modelo de radiador en MATLAB: MAIN, Config, EvaluaConfiguracion y test de regresión.}
+
+El modelo de refrigeración es de MATLAB y vive en la carpeta de la temporada
+(\texttt{Temp\_25-26/Refrigeracion}), no en \texttt{Codigo/}, porque tiene su
+propio ciclo de versiones y su propia documentación
+\parencite{fusal_modelo_refrigeracion}. Es la fuente de los números y de las
+figuras de los capítulos \ref{ch:balance_termico} a \ref{ch:validacion_termica}.
+
+\begin{description}[leftmargin=0pt,labelsep=0pt,style=nextline]
+  \item[\texttt{Modelo\_v2/MAIN\_Refrigeracion.m}] Punto de entrada: caso base,
+    ciclo de endurance, transitorio, dimensionado, sensibilidad, circuito
+    hidráulico y comparación de controladoras. Escribe
+    \texttt{Informe\_Resultados.txt} y las figuras.
+  \item[\texttt{Modelo\_v2/ConfigRefrigeracion.m}] Todos los parámetros en un
+    fichero: ambiente, radiador, montaje, vehículo e hipótesis.
+  \item[\texttt{Modelo\_v2/EvaluaConfiguracion.m}] Veredicto rápido de una
+    configuración concreta (número de módulos, tipo de aleta\ldots).
+  \item[\texttt{Modelo\_v2/Test\_Regresion.m}] Comprueba que el modelo
+    reproduce los números de referencia después de tocar el código.
+  \item[\texttt{Simulink/run\_endurance.m}] Modelo transitorio de tres nodos
+    construido sobre el anterior, con ventilador controlado por termostato.
+\end{description}
+
+\pendiente{Copiar el modelo a \texttt{Codigo/refrigeracion/} si se quiere
+insertar algún fragmento con \texttt{\textbackslash lstinputlisting}.}
 
 \section{Dinámica vehicular}
 \label{sec:codigo_dinamica}
@@ -49,15 +72,25 @@ La ruta es relativa a \texttt{Codigo/} (está fijada con
   \item[\texttt{dinamica/ymd.py}] Diagrama de momento de guiñada con la guiñada
     bloqueada: barre $\beta$ y $\delta$, itera la transferencia de carga y
     escribe las curvas y el barrido de $\LLTD$ del capítulo
-    \ref{ch:diagramas_ymd}. Requiere \texttt{numpy}.
+    \ref{ch:diagramas_ymd}. Requiere \texttt{numpy}. Usa parámetros genéricos
+    del coche, no los de la hoja del equipo.
+  \item[\texttt{dinamica/transitorio.py}] Modelo bicicleta lineal: frecuencia
+    natural y amortiguamiento de la guiñada, ganancia estacionaria y respuesta
+    a un escalón de volante a varias velocidades. Capítulo
+    \ref{ch:regimen_transitorio}. Requiere \texttt{numpy}.
+  \item[\texttt{dinamica/simulacion\_vuelta.py}] Simulación de vuelta
+    cuasiestacionaria de masa puntual con los datos de la hoja del equipo:
+    tiempo de vuelta, aceleración en \SI{75}{\meter}, skidpad, diagrama GGV,
+    sensibilidades y barridos de relación y de paquete aerodinámico. Alimenta
+    los capítulos \ref{ch:simulacion_vuelta}, \ref{ch:merece_la_pena_aero},
+    \ref{ch:relacion_transmision} y \ref{ch:eficiencia_energetica}. Requiere
+    \texttt{numpy}.
 \end{description}
 
 Los ficheros \texttt{.dat} que generan estos dos últimos se guardan junto al
 programa y los lee directamente \texttt{pgfplots}: si se cambia un parámetro del
 coche, se vuelve a ejecutar el script y las figuras del libro se actualizan al
 recompilar.
-
-\pendiente{Falta la simulación de vuelta.}
 
 \section{Suspensión}
 \label{sec:codigo_suspension}
@@ -78,6 +111,62 @@ recompilar.
 \end{description}
 
 Los tres requieren solo \texttt{numpy}.
+
+\section{Chasis}
+\label{sec:codigo_chasis}
+
+Todos requieren solo la biblioteca estándar de Python, salvo los indicados.
+
+\begin{description}[leftmargin=0pt,labelsep=0pt,style=nextline]
+  \item[\texttt{chasis/tubos\_ses.py}] Comprueba tubos candidatos frente a la
+    tabla de mínimos del reglamento (espesor, área e inercia) y da su masa por
+    metro. Capítulo \ref{ch:chasis_reglamento}.
+  \item[\texttt{chasis/rigidez\_modelo.py}] El chasis como muelle de torsión
+    entre las dos suspensiones: reparto de balanceo en función de la rigidez del
+    chasis. Capítulo \ref{ch:rigidez_torsional}. Requiere \texttt{numpy}.
+  \item[\texttt{chasis/caminos\_carga.py}] Tubo axial frente a flexión, pandeo
+    frente a plastificación y efecto de la excentricidad en el nodo. Capítulo
+    \ref{ch:caminos_carga_nodos}.
+  \item[\texttt{chasis/laminado\_sandwich.py}] Rigidez de laminados y de paneles
+    sándwich, órdenes de magnitud. Capítulo \ref{ch:materiales_compuestos}.
+    Requiere \texttt{numpy}.
+  \item[\texttt{chasis/tolerancias\_anclajes.py}] Error angular de un brazo por
+    error de posición del anclaje y cadena de tolerancias. Capítulo
+    \ref{ch:fabricacion_tubular}.
+  \item[\texttt{chasis/atenuador.py}] Balance de energía del atenuador, carrera
+    necesaria y pulso de deceleración. Capítulo \ref{ch:estructuras_impacto}.
+  \item[\texttt{chasis/ergonomia\_piloto.py}] Ángulo de rodilla, altura del
+    centro de gravedad y cargas en los anclajes del arnés. Capítulo
+    \ref{ch:ergonomia_packaging}.
+\end{description}
+
+\section{Aerodinámica}
+\label{sec:codigo_aero}
+
+\begin{description}[leftmargin=0pt,labelsep=0pt,style=nextline]
+  \item[\texttt{aero/coastdown.py}] Ajuste de $\CdA$ y de la resistencia a la
+    rodadura a partir de un ensayo de deceleración libre. Sin fichero de
+    entrada genera datos sintéticos. Capítulo \ref{ch:ensayos_pista_aero}.
+    Requiere \texttt{numpy}.
+  \item[\texttt{aero/plataforma.py}] Compresión de cada eje por la carga
+    aerodinámica y por las transferencias de carga, con la rigidez en rueda en
+    serie con el neumático. Capítulo \ref{ch:interaccion_aero_suspension}.
+  \item[\texttt{aero/cfd\_convergencia.dat}] Historial de convergencia de la
+    simulación del alerón delantero exportado del CFD. Capítulo
+    \ref{ch:cfd_validacion}.
+\end{description}
+
+\section{Transmisión}
+\label{sec:codigo_transmision}
+
+\begin{description}[leftmargin=0pt,labelsep=0pt,style=nextline]
+  \item[\texttt{transmision/traccion.py}] Fuerza de tracción frente a velocidad
+    (par, potencia y agarre con transferencia), par necesario para llegar al
+    agarre, comprobación de la cadena (diámetros primitivos, tiro, velocidad y
+    efecto poligonal) y del palier con tres hipótesis de par. Capítulos
+    \ref{ch:relacion_transmision}, \ref{ch:elementos_transmision} y
+    \ref{ch:palieres_juntas}.
+\end{description}
 
 \section{Utilidades}
 \label{sec:codigo_utilidades}

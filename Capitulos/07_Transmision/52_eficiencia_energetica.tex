@@ -1,56 +1,197 @@
 % !TeX root = ../../main.tex
 % =====================================================================
 %  Eficiencia energética
-%  Responsable: 
-%  Última revisión: 
+%  Responsable:
+%  Última revisión:
 % =====================================================================
 \chapter{Eficiencia energética}
 \label{ch:eficiencia_energetica}
 
 \begin{objetivos}
-  \item \redactar{Objetivo de aprendizaje 1 --- concreto y comprobable.}
-  \item \redactar{Objetivo 2.}
-  \item \redactar{Objetivo 3.}
+  \item Hacer el presupuesto de energía del endurance y compararlo con la
+        batería.
+  \item Saber qué se mide para conocer el consumo real.
+  \item Entender cómo puntúa la prueba de eficiencia.
+  \item Proponer estrategias de conducción y de control que ahorren energía sin
+        perder tiempo.
 \end{objetivos}
 
-\fichasesion{90 min}{\redactar{capítulos previos}}{\redactar{material}}
+\fichasesion{60 minutos}{Capítulos \ref{ch:simulacion_vuelta} y
+\ref{ch:balance_termico}}%
+{El simulador de vuelta, el modelo de refrigeración y el reglamento}
 
+% ---------------------------------------------------------------------
 \section{Presupuesto de energía en endurance}
 \label{sec:eficiencia_energetica:01}
-\pendiente{Pendiente de redactar.}
+\index{energía!presupuesto}
 
+La energía de un endurance es la suma de lo que se gasta en mover el coche
+(resistencia aerodinámica, rodadura y aceleraciones que luego se pierden frenando)
+más las pérdidas de cada eslabón hasta la batería:
+
+\begin{equation}
+  E_{\text{bat}} = \frac{1}{\eta_{\text{tr}}\,\eta_{\text{mot}}\,\eta_{\text{inv}}}
+  \int \max(F_x\,v,\,0)\,\mathrm{d}t \;-\; E_{\text{regen}}
+  \label{eq:energia}
+\end{equation}
+
+Dos modelos del equipo dan una primera cifra:
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Modelo} & \textbf{Por km} & \textbf{Endurance (\SI{22}{\kilo\meter})} \\
+\midrule
+Simulador de vuelta, energía en rueda & \SI{270}{\watt\hour\per\kilo\meter} &
+\SI{5,9}{\kilo\watt\hour} \\
+Modelo de refrigeración, energía DC & \SI{341}{\watt\hour\per\kilo\meter} &
+\SI{7,49}{\kilo\watt\hour} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+La diferencia es razonable: el primero es energía mecánica en la rueda, sin
+pérdidas de motor ni de inversor y sin regeneración; el segundo es energía en
+bornes de batería con los mapas de pérdidas medidos del motor y del inversor, en
+un ciclo de \SI{962}{\meter} a \SI{54,7}{\kilo\meter\per\hour} de media
+\parencite{fusal_modelo_refrigeracion}. Ninguno de los dos cuenta todavía la
+regeneración.
+
+\begin{clave}
+El presupuesto se cierra contra la \textbf{energía utilizable} de la batería, no
+contra su capacidad nominal: hay que restar el margen de estado de carga mínimo,
+la caída de tensión en caliente y un margen de seguridad.
+\end{clave}
+
+El resumen técnico que el equipo entregó a la competición declara un
+acumulador de celdas Molicel P50B en configuración 100s4p, \SI{360}{\volt}
+nominales y \SI{8,4}{\kilo\watt\hour} de energía útil, con \SI{80}{\kilo\watt}
+de pico en descarga y \SI{0}{\kilo\watt} de regeneración
+\parencite{fusal_calcs_2026}. Frente a los \SI{7,49}{\kilo\watt\hour} del
+modelo, el margen es de un \SI{11}{\percent}, sin regeneración que lo amplíe.
+
+\pendientedato[confirmar si los \SI{8,4}{\kilo\watt\hour} ya descuentan el estado
+de carga mínimo y la caída en caliente, y qué margen se quiere dejar al final del
+endurance]
+
+% ---------------------------------------------------------------------
 \section{Medición y registro}
 \label{sec:eficiencia_energetica:02}
-\pendiente{Pendiente de redactar.}
+\index{energía!medición}
 
+La energía que cuenta para la prueba la mide el medidor oficial de la
+organización (\emph{energy meter}), instalado entre la batería y el resto del
+sistema de tracción. Para el equipo, lo útil es registrar además:
+
+\begin{itemize}
+  \item tensión y corriente de batería a alta frecuencia (BMS o sensor propio),
+        para integrar la energía por vuelta y por tramo;
+  \item par y velocidad del motor (del inversor), para separar pérdidas;
+  \item energía regenerada por separado.
+\end{itemize}
+
+Con esto se correlaciona el modelo de energía igual que el térmico (capítulo
+\ref{ch:validacion_termica}).
+
+% ---------------------------------------------------------------------
 \section{El evento de eficiencia}
 \label{sec:eficiencia_energetica:03}
-\pendiente{Pendiente de redactar.}
+\index{eficiencia (prueba)}
 
+La prueba de eficiencia no se corre: se mide durante el endurance (D7.9.1, FS
+Rules 2026 v1.0) con la energía y el tiempo de esa prueba (capítulo
+\ref{ch:formula_student}). Premia a la vez gastar poco y no ir lento, de modo que
+ahorrar energía yendo despacio no compensa.
+
+\begin{regla}[puntuación de eficiencia, FS Rules 2026 v1.0]
+\begin{itemize}
+  \item \textbf{Condición para puntuar} (D7.9.2): solo entran los coches que
+        han sacado en endurance al menos la puntuación mínima $P_{min}$. Sin
+        terminar la resistencia, la eficiencia vale cero.
+  \item \textbf{Energía} (D7.9.5): en un eléctrico es la integral en el tiempo de
+        tensión por corriente que registra el medidor de energía (EV4.6). La
+        energía regenerada se multiplica por \num{0.9} y se resta.
+  \item \textbf{Factor de eficiencia} (D9.4.2): $EF$ combina el tiempo de
+        conducción sin corregir $T$ y la energía usada $E$; cuanto menor, mejor.
+  \item \textbf{Puntuación} (D9.4.1):
+        \begin{equation*}
+          P = P_{max}\left(\frac{EF_{max}-EF_{equipo}}{EF_{max}-EF_{min}}\right)^{2},
+          \qquad EF_{max} = 2\,EF_{min}
+        \end{equation*}
+        con $EF_{min}$ el mejor factor de todos los equipos que puntúan. Un
+        equipo con el doble de factor que el mejor saca cero.
+  \item \textbf{Penalizaciones} (D10.4): superar la potencia máxima (EV2.2) o la
+        tensión máxima (EV4.1.1), medidas con media móvil de
+        \SI{500}{\milli\second}, invalida la tanda afectada; y que falten datos
+        del medidor cuenta como infracción.
+\end{itemize}
+\end{regla}
+
+La forma cuadrática castiga mucho alejarse del mejor: perder un \SI{10}{\percent}
+de factor frente al mejor ya cuesta casi un \SI{20}{\percent} de los puntos.
+\pendiente{Comprobar en el PDF original de D9.4.2 la forma exacta de $EF$ (el
+exponente del tiempo), que la extracción de texto no deja leer con seguridad.}
+
+% ---------------------------------------------------------------------
 \section{Estrategias de conducción}
 \label{sec:eficiencia_energetica:04}
-\pendiente{Pendiente de redactar.}
+\index{estrategia de conducción}
+
+\begin{itemize}
+  \item \textbf{Levantar antes de frenar} (\emph{lift and coast}): soltar el
+        acelerador unos metros antes del punto de frenada. Cuesta muy poco tiempo
+        y ahorra la energía que se iba a tirar en los frenos.
+  \item \textbf{Regeneración}: recuperar parte de la energía de frenada en el eje
+        trasero, sin desestabilizar el coche (capítulo \ref{ch:diferencial}).
+  \item \textbf{Limitar potencia} en los tramos donde no cambia el tiempo: con el
+        par de la hoja, el simulador apenas pierde tiempo al bajar de
+        \SI{80}{} a \SI{60}{\kilo\watt}, porque la potencia casi nunca limita.
+  \item \textbf{Mapa de motor y relación} que trabajen en la zona de mejor
+        rendimiento.
+\end{itemize}
+
+Cada estrategia se prueba en la simulación de vuelta antes de llevarla a pista y
+se valida comparando energía y tiempo por vuelta en tandas iguales.
 
 % ---------------------------------------------------------------------
 %  Cierre del capítulo: los cuatro recuadros son obligatorios.
 % ---------------------------------------------------------------------
 
-\begin{caso}
-\redactar{Qué hicimos nosotros: decisión tomada, datos de partida, resultado en pista y qué haríamos distinto.}
+\begin{caso}[7,5 de 8,4 kWh]
+El modelo de refrigeración estima \SI{7,49}{\kilo\watt\hour} en bornes de batería
+para un endurance de \num{22,9} vueltas de \SI{962}{\meter}, con una potencia DC
+media de \SI{15,3}{\kilo\watt} \parencite{fusal_modelo_refrigeracion}, frente a
+\SI{8,4}{\kilo\watt\hour} útiles declarados y sin regeneración. Un
+\SI{11}{\percent} de margen es poco para un modelo sin validar: la regeneración y
+el \emph{lift and coast} son las dos palancas para ampliarlo.
+
+\medskip
+\pendientedato[consumo medido por vuelta en el primer ensayo y energía
+regenerada]
 \end{caso}
 
 \begin{ojo}
 \begin{itemize}
-  \item \redactar{Error que repetimos cada temporada en este tema.}
+  \item Comparar el consumo con la capacidad nominal de la batería.
+  \item Usar la energía en rueda como si fuera la de batería.
+  \item Ahorrar energía yendo despacio en lugar de levantando antes.
+  \item No registrar la energía por vuelta y descubrir el problema en la
+        competición.
 \end{itemize}
 \end{ojo}
 
 \begin{entregable}
-\redactar{Qué produce el lector al terminar: plantilla, hoja de cálculo, checklist o apartado del informe.}
+\begin{enumerate}
+  \item El presupuesto de energía del endurance frente a la batería.
+  \item El plan de registro de energía.
+  \item La estrategia de conducción y su efecto simulado.
+\end{enumerate}
 \end{entregable}
 
 \begin{juez}
 \begin{enumerate}
-  \item \redactar{Pregunta tipo del design event sobre este capítulo.}
+  \item ¿Cuánta energía gastáis en el endurance y cuánta tenéis?
+  \item ¿Cuánto regeneráis?
+  \item ¿Qué estrategia habéis definido para la prueba de eficiencia?
 \end{enumerate}
 \end{juez}

@@ -1,60 +1,166 @@
 % !TeX root = ../../main.tex
 % =====================================================================
 %  Procesos de fabricación I: arranque de viruta y chapa
-%  Responsable: 
-%  Última revisión: 
+%  Responsable:
+%  Última revisión:
 % =====================================================================
 \chapter{Procesos de fabricación I: arranque de viruta y chapa}
 \label{ch:fabricacion_i}
 
 \begin{objetivos}
-  \item \redactar{Objetivo de aprendizaje 1 --- concreto y comprobable.}
-  \item \redactar{Objetivo 2.}
-  \item \redactar{Objetivo 3.}
+  \item Saber qué geometrías salen bien (y baratas) en torno, fresa y chapa.
+  \item Distinguir cuándo hace falta un centro de 5 ejes y cuándo no.
+  \item Preparar un plano y una petición de fabricación completos.
+  \item Pedir tolerancias que el proceso puede dar.
 \end{objetivos}
 
-\fichasesion{90 min}{\redactar{capítulos previos}}{\redactar{material}}
+\fichasesion{90 minutos}{Capítulo \ref{ch:herramientas_cad_datos}}%
+{Planos del equipo y, si es posible, visita al taller de un patrocinador}
 
+El diseñador no tiene que saber mecanizar, pero sí saber qué cuesta mecanizar. Un
+cambio de radio o de cota en el CAD puede convertir una pieza de una hora en una
+de un día.
+
+% ---------------------------------------------------------------------
 \section{Torneado y fresado}
 \label{sec:fabricacion_i:01}
-\pendiente{Pendiente de redactar.}
+\index{torneado}\index{fresado}
 
+\begin{description}
+  \item[Torno.] Piezas de revolución: bujes, separadores, ejes, casquillos,
+        puntas de palier. Muy preciso en diámetros y concentricidad, rápido y
+        barato. Lo que complica: ranuras y taladros fuera del eje, que pasan a la
+        fresa.
+  \item[Fresa.] Piezas prismáticas: soportes, manguetas, placas. El coste lo fija
+        el número de amarres (cada vez que hay que dar la vuelta a la pieza), la
+        cantidad de material a quitar y los radios interiores.
+\end{description}
+
+Reglas que abaratan una pieza fresada:
+
+\begin{itemize}
+  \item Radios interiores mayores que el de la herramienta, y todos iguales.
+  \item Cajeras con profundidad no mayor que unas tres o cuatro veces el diámetro
+        de la fresa que las hace.
+  \item Paredes no más finas de lo necesario: las paredes finas vibran y obligan a
+        pasadas lentas.
+  \item Taladros y roscas de medidas estándar.
+  \item Diseñar para el menor número de amarres.
+\end{itemize}
+
+% ---------------------------------------------------------------------
 \section{Mecanizado de 3 y 5 ejes}
 \label{sec:fabricacion_i:02}
-\pendiente{Pendiente de redactar.}
+\index{mecanizado 5 ejes}
 
+Un centro de 3 ejes mecaniza desde arriba; para otra cara hay que desamarrar y
+volver a referenciar, y cada reamarre suma error y tiempo. Un centro de 5 ejes
+orienta la pieza y mecaniza varias caras en un solo amarre, con mejor posición
+relativa entre ellas. Es lo que piden las piezas optimizadas topológicamente y las
+manguetas con caras en ángulo. Pero es más caro por hora y no todos los
+patrocinadores lo tienen: antes de diseñar una pieza que solo sale en 5 ejes, hay
+que saber quién la va a hacer.
+
+% ---------------------------------------------------------------------
 \section{Corte láser, chorro de agua y plegado}
 \label{sec:fabricacion_i:03}
-\pendiente{Pendiente de redactar.}
+\index{corte láser}\index{chorro de agua}\index{plegado}
 
+La chapa cortada es la forma más barata de hacer piezas planas: pestañas de
+chasis, soportes, placas de pedalier, refuerzos.
+
+\begin{itemize}
+  \item \textbf{Láser}: rápido y preciso en acero y aluminio finos; deja zona
+        afectada térmicamente en el borde.
+  \item \textbf{Chorro de agua}: sin calor, corta casi cualquier material
+        (también compuestos y materiales gruesos); más lento y con algo de
+        conicidad en el borde.
+  \item \textbf{Plegado}: el radio interior mínimo y la distancia mínima de los
+        taladros a la línea de pliegue dependen del material y del espesor. El
+        desarrollo de la chapa lo calcula el CAD con el factor K del taller.
+\end{itemize}
+
+Piezas cortadas con lengüetas y ranuras que se encajan entre sí sirven de
+utillaje y posicionan la soldadura sin plantilla (capítulo
+\ref{ch:fabricacion_tubular}).
+
+% ---------------------------------------------------------------------
 \section{Qué pedir y cómo pedirlo}
 \label{sec:fabricacion_i:04}
-\pendiente{Pendiente de redactar.}
+\index{plano de fabricación}
 
+Una petición de fabricación completa lleva:
+
+\begin{enumerate}
+  \item El \textbf{plano} con cotas funcionales, tolerancias y acabados donde
+        importan (y solo ahí), material y tratamiento.
+  \item El \textbf{modelo 3D} en formato neutro (STEP) y, para chapa, el DXF del
+        desarrollo.
+  \item \textbf{Cantidad}, incluidos repuestos.
+  \item \textbf{Fecha} en la que se necesita y persona de contacto.
+\end{enumerate}
+
+La plantilla de plano y el cajetín del equipo están en el anexo
+\ref{ch:planos}.
+
+% ---------------------------------------------------------------------
 \section{Tolerancias alcanzables}
 \label{sec:fabricacion_i:05}
-\pendiente{Pendiente de redactar.}
+\index{tolerancias}
+
+Orientativamente, sin pedir nada especial:
+
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Proceso} & \textbf{Tolerancia habitual} \\
+\midrule
+Torneado y fresado CNC & $\pm\SI{0,05}{}$ a $\pm\SI{0,1}{\milli\meter}$ \\
+Ajuste de rodamiento (H7, k6\ldots) & centésimas, pedido expresamente \\
+Corte láser & $\pm\SI{0,1}{}$ a $\pm\SI{0,2}{\milli\meter}$ \\
+Chorro de agua & $\pm\SI{0,1}{}$ a $\pm\SI{0,3}{\milli\meter}$ \\
+Plegado (ángulo) & $\pm\SI{0,5}{}$ a $\pm\SI{1}{\degree}$ \\
+Conjunto soldado sin mecanizar & $\pm\SI{0,5}{}$ a $\pm\SI{1}{\milli\meter}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\pendiente{Sustituir por las tolerancias que dan los talleres y patrocinadores con
+los que trabaja el equipo.}
+
+Pedir una tolerancia más estrecha de la necesaria encarece la pieza y no la
+mejora. La acotación funcional del capítulo \ref{ch:dfm_dfa} dice dónde hace falta.
 
 % ---------------------------------------------------------------------
 %  Cierre del capítulo: los cuatro recuadros son obligatorios.
 % ---------------------------------------------------------------------
 
 \begin{caso}
-\redactar{Qué hicimos nosotros: decisión tomada, datos de partida, resultado en pista y qué haríamos distinto.}
+\pendientedato[talleres y patrocinadores de mecanizado y corte del equipo, sus
+máquinas (3 o 5 ejes, láser, chorro), plazos habituales y una pieza de ejemplo
+con su plano]
 \end{caso}
 
 \begin{ojo}
 \begin{itemize}
-  \item \redactar{Error que repetimos cada temporada en este tema.}
+  \item Radios interiores de cero en una cajera fresada.
+  \item Tolerancias generales de centésima en todo el plano.
+  \item Mandar solo el STEP, sin plano.
+  \item Diseñar una pieza de 5 ejes sin saber quién la mecaniza.
 \end{itemize}
 \end{ojo}
 
 \begin{entregable}
-\redactar{Qué produce el lector al terminar: plantilla, hoja de cálculo, checklist o apartado del informe.}
+\begin{enumerate}
+  \item Un plano completo de una pieza propia, revisado por el taller.
+  \item La petición de fabricación con todos sus campos.
+\end{enumerate}
 \end{entregable}
 
 \begin{juez}
 \begin{enumerate}
-  \item \redactar{Pregunta tipo del design event sobre este capítulo.}
+  \item ¿Cómo se fabrica esta pieza? ¿Cuántos amarres tiene?
+  \item ¿Por qué esta tolerancia?
+  \item ¿La habéis fabricado vosotros?
 \end{enumerate}
 \end{juez}

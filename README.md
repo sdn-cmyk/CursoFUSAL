@@ -55,7 +55,7 @@ latexmkrc                configuración de compilación
 bibliografia.bib         TODAS las referencias, con clave autor_tema_año
 Estilo/
   preambulo.tex          paquetes y configuración  <- los \usepackage van AQUÍ
-  entornos.tex           los seis recuadros (caso, regla, ojo, entregable...)
+  entornos.tex           los siete recuadros (caso, regla, ojo, entregable...)
   macros.tex             símbolos: \Cl, \Kus, \NTU...  <- úsalos siempre
   portada.tex            portada y créditos
 Capitulos/

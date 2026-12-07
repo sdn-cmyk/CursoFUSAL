@@ -1,56 +1,270 @@
 % !TeX root = ../../main.tex
 % =====================================================================
 %  Puesta a punto del vehículo
-%  Responsable: 
-%  Última revisión: 
+%  Responsable:
+%  Última revisión:
 % =====================================================================
 \chapter{Puesta a punto del vehículo}
 \label{ch:puesta_a_punto}
 
 \begin{objetivos}
-  \item \redactar{Objetivo de aprendizaje 1 --- concreto y comprobable.}
-  \item \redactar{Objetivo 2.}
-  \item \redactar{Objetivo 3.}
+  \item Saber qué hace cada ajuste del coche, en qué fase de la curva actúa y
+        cuánto se puede mover.
+  \item Llevar una hoja de puesta a punto que permita reproducir cualquier
+        configuración probada.
+  \item Diagnosticar un problema de comportamiento por la fase de la curva en la
+        que aparece y elegir el ajuste que lo ataca.
+  \item Preparar un ajuste base para cada evento dinámico.
 \end{objetivos}
 
-\fichasesion{90 min}{\redactar{capítulos previos}}{\redactar{material}}
+\fichasesion{90 minutos}{Capítulos \ref{ch:neumatico},
+\ref{ch:regimen_estacionario} y \ref{ch:regimen_transitorio}}%
+{El coche en la mesa de ajuste, la hoja de puesta a punto del anexo
+\ref{ch:plantillas} y las herramientas de alineación}
 
+La puesta a punto es el último eslabón de todo el diseño: es donde lo calculado se
+encuentra con el asfalto y con el piloto. No se trata de probar cosas hasta que el
+coche vaya mejor, sino de aplicar con método lo que dicen los capítulos
+anteriores y anotarlo todo, porque un cambio que no se anota no ha existido.
+\textcite{smith_tunetowin_1978} sigue siendo la mejor lectura sobre el tema.
+
+\begin{clave}
+\textbf{Un cambio cada vez, anotado y comprobado contra una referencia.} Es la
+única regla de la puesta a punto que no admite excepción. Dos cambios a la vez
+dan un resultado que no se puede atribuir a ninguno.
+\end{clave}
+
+% ---------------------------------------------------------------------
 \section{Qué hace cada ajuste}
 \label{sec:puesta_a_punto:01}
-\pendiente{Pendiente de redactar.}
+\index{puesta a punto}\index{ajustes}
 
+\subsection{Las fases de una curva}
+
+Todo diagnóstico empieza por dividir la curva en tres fases, porque en cada una
+mandan ajustes distintos:
+
+\begin{description}[leftmargin=0pt,labelsep=0pt,style=nextline]
+  \item[Entrada] Se frena y se empieza a girar. Transferencia longitudinal
+    hacia delante, transitorio de balanceo. Mandan reparto de frenada,
+    amortiguación y rigidez de deriva delantera.
+  \item[Vértice] Curva a velocidad casi constante. Régimen estacionario. Mandan el
+    reparto de transferencias ($\LLTD$), la caída y las presiones.
+  \item[Salida] Se acelera con el volante aún girado. Transferencia hacia atrás,
+    par en el eje trasero. Mandan diferencial, entrega de par y rigidez
+    trasera.
+\end{description}
+
+\subsection{Tabla de ajustes}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lXXl@{}}
+\toprule
+\textbf{Ajuste} & \textbf{Qué cambia} & \textbf{Efecto típico} & \textbf{Fase} \\
+\midrule
+Presión de neumático & Rigidez de deriva, huella, temperatura & Más presión: respuesta
+  más rápida y menos agarre de pico & Todas \\
+Caída estática & Ángulo de la rueda en el apoyo & Más caída negativa delante:
+  menos subviraje en el vértice (hasta un límite) & Vértice \\
+Convergencia & Estabilidad y respuesta & Divergencia delante: entrada más viva;
+  convergencia detrás: más estable & Entrada \\
+Altura de marcha y \emph{rake} & Centros de balanceo, cdg, aerodinámica & Bajar
+  el cdg baja la transferencia total & Todas \\
+Muelles & Rigidez a balanceo y cabeceo, plataforma & Más rígido en un eje: ese eje
+  pierde agarre relativo & Vértice \\
+Barra estabilizadora & Rigidez a balanceo sin tocar la vertical & Igual que
+  los muelles, solo en balanceo & Vértice \\
+Amortiguación de baja velocidad & Velocidad de balanceo y cabeceo & Más rebote
+  detrás: entrada más estable & Entrada, salida \\
+Reparto de frenada & Qué eje bloquea primero & Más atrás: frena más fuerte pero
+  inestable & Entrada \\
+Ángulo de alerón & Carga y balance aerodinámico & Más ángulo delante: menos
+  subviraje a alta velocidad & Vértice rápido \\
+Diferencial & Reparto de par entre ruedas traseras & Más bloqueo: mejor tracción,
+  más subviraje a la salida & Salida \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{ojo}
+\textbf{Los ajustes interaccionan.} Bajar la altura cambia la caída en el apoyo,
+los centros de balanceo y la carga aerodinámica a la vez; endurecer muelles
+cambia la altura dinámica y, con ella, la carga aerodinámica (capítulo
+\ref{ch:interaccion_aero_suspension}). Antes de decir qué ha hecho un cambio, hay
+que preguntarse qué más ha cambiado con él.
+\end{ojo}
+
+\subsection{Rangos de ajuste}
+
+Un ajuste que no se puede mover en pista no es un ajuste. Al diseñar cada
+subsistema hay que fijar el rango y la resolución de cada parámetro
+(capítulos \ref{ch:puntos_duros}, \ref{ch:muelles_amortiguadores} y
+\ref{ch:montaje_alineacion}): cuántas vueltas de rótula son un minuto de
+convergencia, cuántos clics tiene el amortiguador, cuántos agujeros tiene el
+alerón. Esa tabla de «un clic equivale a» es la que permite traducir lo que dice
+el piloto a un cambio concreto.
+
+% ---------------------------------------------------------------------
 \section{Hoja de setup y disciplina de cambios}
 \label{sec:puesta_a_punto:02}
-\pendiente{Pendiente de redactar.}
+\index{hoja de puesta a punto}
 
+La hoja de puesta a punto (plantilla en el anexo \ref{ch:plantillas}) recoge
+\emph{todo} lo ajustable del coche en una página, con un identificador único por
+configuración. Cada salida a pista lleva su identificador, y los datos y las
+impresiones del piloto se guardan con él.
+
+\begin{enumerate}
+  \item \textbf{Identificador.} Fecha, evento y número correlativo:
+        \texttt{2026-05-14-A03}. La configuración A03 es siempre la misma.
+  \item \textbf{Referencia.} La configuración de partida del día es la última que
+        funcionó. Se vuelve a ella al final de la sesión para comprobar que las
+        condiciones no han cambiado (método A--B--A del capítulo
+        \ref{ch:ensayo_adquisicion_datos}).
+  \item \textbf{Un cambio por salida}, anotado antes de salir con la hipótesis de
+        lo que se espera.
+  \item \textbf{Condiciones}: temperatura ambiente y de pista, presiones en frío y
+        en caliente, estado del neumático, carga de batería, piloto.
+  \item \textbf{Resultado}: tiempo, datos y comentario del piloto, todo con el
+        identificador.
+\end{enumerate}
+
+\begin{clave}
+La hoja de puesta a punto es lo que permite volver a la configuración buena el
+día de la competición. Un equipo que no la lleva encuentra un buen ajuste un
+martes de abril y no sabe reproducirlo en julio.
+\end{clave}
+
+% ---------------------------------------------------------------------
 \section{Diagnóstico a partir del comportamiento}
 \label{sec:puesta_a_punto:03}
-\pendiente{Pendiente de redactar.}
+\index{diagnóstico}
 
+El diagnóstico parte de lo que cuenta el piloto (capítulo
+\ref{ch:piloto_ensayos_pista}) y lo localiza en una fase de la curva. Solo
+entonces se elige el ajuste.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}llX@{}}
+\toprule
+\textbf{Síntoma} & \textbf{Fase} & \textbf{Ajustes candidatos, en orden} \\
+\midrule
+Subviraje & Entrada & Menos frenada delante (reparto), más rebote trasero, menos
+  convergencia delante, más presión delante \\
+Subviraje & Vértice & Más rigidez a balanceo detrás o menos delante, más caída
+  negativa delante, más ala delantera \\
+Subviraje & Salida & Menos bloqueo de diferencial, entrega de par más suave \\
+Sobreviraje & Entrada & Más frenada delante, menos rebote trasero, más
+  convergencia detrás \\
+Sobreviraje & Vértice & Más rigidez a balanceo delante o menos detrás, más caída
+  negativa detrás, más ala trasera \\
+Sobreviraje & Salida & Más bloqueo de diferencial (si pierde tracción una
+  rueda), entrega de par más progresiva \\
+Coche nervioso & Rectas y vértices rápidos & Convergencia trasera, menos
+  presión trasera, revisar holguras \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{ojo}
+\begin{itemize}
+  \item Arreglar con el reparto de transferencias un problema que está en la
+        entrada (transitorio) o en la salida (tracción).
+  \item Tocar el ajuste más fácil en vez del correcto.
+  \item Atribuir al coche lo que es del neumático: con el neumático frío o
+        pasado, todos los ajustes parecen malos.
+  \item No comprobar las presiones en caliente antes de cada conclusión.
+\end{itemize}
+\end{ojo}
+
+% ---------------------------------------------------------------------
 \section{Setups base por evento}
 \label{sec:puesta_a_punto:04}
-\pendiente{Pendiente de redactar.}
+\index{setup base}
+
+Cada evento premia una cosa distinta, y el ajuste base se adapta a ello.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+\textbf{Evento} & \textbf{Qué premia} & \textbf{Hacia dónde se mueve el ajuste} \\
+\midrule
+\textit{Acceleration} & Tracción en el eje trasero & Más carga atrás al
+  arrancar: rebote delantero y compresión trasera suaves, presión trasera para la
+  huella máxima, mapa de par con control de tracción \\
+\textit{Skidpad} & Agarre lateral estacionario & Equilibrio neutro en régimen
+  estacionario: $\LLTD$, caída y presiones de vértice. Simétrico: el ocho gira a
+  los dos lados \\
+\textit{Autocross} & Respuesta y vuelta rápida & Ajuste ágil, neumático en
+  temperatura desde la primera curva \\
+\textit{Endurance} & Fiabilidad, consistencia y energía & Un punto más estable
+  que el de autocross: lo conducen dos pilotos y sobre neumático que se degrada.
+  Mapa de energía (capítulo \ref{ch:eficiencia_energetica}) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{clave}
+El ajuste de endurance es el más importante de la temporada: es el que más
+puntos reparte y el que tiene que funcionar con dos pilotos distintos durante
+\SI{22}{\kilo\meter}. Un coche un poco más lento pero predecible gana más puntos
+que uno más rápido que solo sabe conducir el mejor piloto del equipo.
+\end{clave}
 
 % ---------------------------------------------------------------------
 %  Cierre del capítulo: los cuatro recuadros son obligatorios.
 % ---------------------------------------------------------------------
 
-\begin{caso}
-\redactar{Qué hicimos nosotros: decisión tomada, datos de partida, resultado en pista y qué haríamos distinto.}
+\begin{caso}[el ajuste de partida]
+La hoja de cálculo del equipo fija los valores de diseño de los que parte la
+primera configuración \parencite{fusal_calcs_2026}:
+
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Parámetro} & \textbf{Valor de diseño} \\
+\midrule
+Presión de neumático, delante / detrás & \SI{1,5}{} / \SI{1,7}{\bar} \\
+Frecuencia de marcha, delante / detrás & \SI{2,5}{} / \SI{3,0}{\hertz} \\
+Reparto de frenada delantero & \SI{60}{\percent} \\
+Ganancia de caída, delante / detrás & \num{0,025} / \SI{0,015}{\degree\per\milli\meter} \\
+Barra estabilizadora & no se monta esta temporada \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\medskip
+\pendientedato[la caída y la convergencia estáticas, la altura de marcha, los
+clics de amortiguador y el ángulo de alerón de la configuración base, y la
+tabla de «un clic equivale a» de cada ajuste]
 \end{caso}
 
 \begin{ojo}
 \begin{itemize}
-  \item \redactar{Error que repetimos cada temporada en este tema.}
+  \item Cambiar dos cosas entre salidas.
+  \item No llevar hoja de puesta a punto, o rellenarla al final del día de
+        memoria.
+  \item No volver a la configuración de referencia al terminar.
+  \item Ajustar el coche para el piloto más rápido y llevarlo así al endurance.
+  \item Diseñar ajustes que no se pueden mover en pista sin desmontar medio coche.
 \end{itemize}
 \end{ojo}
 
 \begin{entregable}
-\redactar{Qué produce el lector al terminar: plantilla, hoja de cálculo, checklist o apartado del informe.}
+\begin{enumerate}
+  \item La hoja de puesta a punto del coche, con todos los ajustes y su rango.
+  \item La tabla de «un clic equivale a» de cada ajuste.
+  \item Los cuatro ajustes base, uno por evento dinámico, con su justificación.
+\end{enumerate}
 \end{entregable}
 
 \begin{juez}
 \begin{enumerate}
-  \item \redactar{Pregunta tipo del design event sobre este capítulo.}
+  \item ¿Qué ajustes tiene el coche y cuánto se pueden mover?
+  \item El coche subvira a la entrada de las horquillas: ¿qué tocarías primero y
+        por qué?
+  \item ¿En qué se diferencian vuestros ajustes de skidpad y de endurance?
+  \item ¿Cómo sabéis que un cambio ha mejorado el coche y no ha sido casualidad?
+  \item Enséñame la hoja de puesta a punto del último día de test.
 \end{enumerate}
 \end{juez}

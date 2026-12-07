@@ -1,56 +1,204 @@
 % !TeX root = ../../main.tex
 % =====================================================================
 %  Interacción entre aerodinámica y suspensión
-%  Responsable: 
-%  Última revisión: 
+%  Responsable:
+%  Última revisión:
 % =====================================================================
 \chapter{Interacción entre aerodinámica y suspensión}
 \label{ch:interaccion_aero_suspension}
 
 \begin{objetivos}
-  \item \redactar{Objetivo de aprendizaje 1 --- concreto y comprobable.}
-  \item \redactar{Objetivo 2.}
-  \item \redactar{Objetivo 3.}
+  \item Calcular cuánto se mueve el coche por la carga aerodinámica y por las
+        transferencias de carga, y qué le hace eso a la altura de los alerones.
+  \item Explicar qué es el control de plataforma y con qué herramientas se
+        consigue.
+  \item Prever cómo cambia el balance del coche con la velocidad y el cabeceo.
+  \item Elegir un compromiso de puesta a punto entre agarre mecánico y
+        estabilidad aerodinámica.
 \end{objetivos}
 
-\fichasesion{90 min}{\redactar{capítulos previos}}{\redactar{material}}
+\fichasesion{90 minutos}{Capítulos \ref{ch:muelles_amortiguadores} y
+\ref{ch:elementos_aerodinamicos}}%
+{El script \texttt{Codigo/aero/plataforma.py}}
 
+La suspensión mueve el coche y la aerodinámica depende de dónde esté el coche. Ese
+acoplamiento es la razón por la que los dos subsistemas no se pueden diseñar por
+separado: un alerón delantero optimizado a \SI{50}{\milli\meter} del suelo no sirve
+de nada si en la frenada baja a \SI{10}{\milli\meter}.
+
+% ---------------------------------------------------------------------
 \section{Sensibilidad a altura y cabeceo}
 \label{sec:interaccion_aero_suspension:01}
-\pendiente{Pendiente de redactar.}
+\index{altura de marcha}\index{cabeceo}
 
+Todo elemento que trabaja cerca del suelo (alerón delantero, fondo, difusor) da una
+carga que depende de su altura, y todo el paquete depende del ángulo de cabeceo del
+coche, porque cambia el ángulo de ataque de cada elemento. El CFD de estos elementos
+se hace, por tanto, a varias alturas y cabeceos, y el resultado no es un número,
+sino un \textbf{mapa aerodinámico}: $\ClA$ y balance en función de la altura
+delantera y trasera.
+
+\subsection{Cuánto se mueve el coche}
+
+Con las frecuencias de marcha de diseño (\SI{2,5}{\hertz} delante y
+\SI{3,0}{\hertz} detrás), la masa suspendida de la hoja del equipo y la rigidez
+vertical del neumático, la rigidez de marcha queda en unos
+\SI{13,0}{\newton\per\milli\meter} por rueda delante y
+\SI{24,9}{\newton\per\milli\meter} detrás \parencite{fusal_calcs_2026}. El script
+\texttt{plataforma.py} calcula con ellas cuánto baja cada eje:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}Xrr@{}}
+\toprule
+\textbf{Situación} & \textbf{Delante} & \textbf{Detrás} \\
+\midrule
+Carga aerodinámica a \SI{40}{\kilo\meter\per\hour} & \SI{1,7}{\milli\meter} & \SI{1,1}{\milli\meter} \\
+Carga aerodinámica a \SI{80}{\kilo\meter\per\hour} & \SI{6,9}{\milli\meter} & \SI{4,4}{\milli\meter} \\
+Carga aerodinámica a \SI{120}{\kilo\meter\per\hour} & \SI{15,6}{\milli\meter} & \SI{9,9}{\milli\meter} \\
+Frenada a \SI{1,5}{\gacc}, sin antihundimiento & \SI{41,7}{\milli\meter} & $-\SI{21,7}{\milli\meter}$ \\
+Aceleración a \SI{0,8}{\gacc}, sin antilevantamiento & $-\SI{22,2}{\milli\meter}$ & \SI{11,6}{\milli\meter} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[cursoplot, height=5.0cm, width=0.72\linewidth,
+  xlabel={velocidad (\si{\kilo\meter\per\hour})},
+  ylabel={compresión (\si{\milli\meter})},
+  xmin=0, xmax=130, ymin=0, ymax=20,
+  legend style={at={(0.03,0.97)},anchor=north west}]
+\addplot[curvaA] table[x=v,y=dz_del] {Codigo/aero/plataforma_aero.dat};
+  \addlegendentry{eje delantero}
+\addplot[curvaB] table[x=v,y=dz_tra] {Codigo/aero/plataforma_aero.dat};
+  \addlegendentry{eje trasero}
+\end{axis}
+\end{tikzpicture}
+\caption[Compresión de la suspensión por la carga aerodinámica]{Compresión de
+cada eje por la carga aerodinámica frente a la velocidad, con los datos de diseño
+del coche. Datos de \texttt{Codigo/aero/plataforma.py}.}
+\label{fig:aero:plataforma}
+\end{figure}
+
+\begin{clave}
+La carga aerodinámica mueve el coche unos pocos milímetros; \textbf{la frenada lo
+mueve cuatro veces más}. Sin geometría antihundimiento, una frenada fuerte baja el
+morro unos \SI{40}{\milli\meter}, lo que basta para que un alerón delantero con poca
+altura toque el suelo o entre en pérdida justo cuando el coche más agarre
+delantero necesita.
+\end{clave}
+
+% ---------------------------------------------------------------------
 \section{Control de plataforma}
 \label{sec:interaccion_aero_suspension:02}
-\pendiente{Pendiente de redactar.}
+\index{control de plataforma}
 
+Controlar la plataforma es limitar los movimientos de altura y cabeceo sin
+endurecer el coche frente a los baches y en balanceo más de lo necesario. Las
+herramientas, de más simple a más compleja:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+\textbf{Herramienta} & \textbf{Qué hace} & \textbf{Precio} \\
+\midrule
+Muelles más rígidos & Menos movimiento en todo & Peor agarre en baches, más
+  transferencia transitoria \\
+Geometría anti (antihundimiento, antilevantamiento) & Reduce el cabeceo en
+  frenada y aceleración sin tocar la rigidez & Efectos en la sensación de freno y en
+  la cinemática (capítulo \ref{ch:cinematica_suspension}) \\
+Amortiguación de baja velocidad & Frena los movimientos lentos de cabeceo &
+  Solo actúa en el transitorio \\
+Muelle de tercer elemento (\emph{heave}) & Rigidez solo en movimiento vertical
+  conjunto, no en balanceo & Más piezas, más masa, más ajuste \\
+Topes elásticos & Limitan el recorrido máximo & Cambio brusco de rigidez \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+La elección depende de cuánto aerodinámico sensible a la altura lleva el coche. Un
+paquete con poco efecto suelo puede vivir con una plataforma relativamente blanda; un
+coche con fondo y difusor necesita controlarla.
+
+% ---------------------------------------------------------------------
 \section{Efecto sobre el balance}
 \label{sec:interaccion_aero_suspension:03}
-\pendiente{Pendiente de redactar.}
+\index{balance aerodinámico}
 
+Al bajar el morro en una frenada, el alerón delantero se acerca al suelo (más carga,
+hasta que entra en pérdida) y el trasero gana ángulo. Al acelerar ocurre lo
+contrario. El balance aerodinámico, por tanto, no es el número fijo del capítulo
+\ref{ch:merece_la_pena_aero}: se mueve con la fase de la curva.
+
+\begin{itemize}
+  \item \textbf{Entrada en curva} (frenando): morro bajo, más carga delante si el
+        alerón no entra en pérdida: tendencia sobreviradora.
+  \item \textbf{Salida} (acelerando): morro alto, menos carga delante: tendencia
+        subviradora.
+\end{itemize}
+
+Esto se suma al efecto del reparto de pesos con la velocidad (ecuación
+\eqref{eq:reparto_aero}) y a la transferencia de carga mecánica. El piloto lo nota
+como un coche que cambia de carácter entre la entrada y la salida.
+
+% ---------------------------------------------------------------------
 \section{Compromisos de puesta a punto}
 \label{sec:interaccion_aero_suspension:04}
-\pendiente{Pendiente de redactar.}
+
+\begin{itemize}
+  \item \textbf{Altura de marcha}: más baja da más carga y un cdg más bajo, hasta
+        que el coche toca el suelo. Se fija con la altura dinámica mínima, no con
+        la estática.
+  \item \textbf{Rigidez}: más rígida estabiliza la aerodinámica y empeora el
+        agarre mecánico. En Formula Student, con velocidades bajas, el agarre
+        mecánico pesa más casi siempre.
+  \item \textbf{Ángulo del flap}: es el ajuste fino del balance, sobre todo en
+        curvas rápidas (capítulo \ref{ch:puesta_a_punto}).
+\end{itemize}
 
 % ---------------------------------------------------------------------
 %  Cierre del capítulo: los cuatro recuadros son obligatorios.
 % ---------------------------------------------------------------------
 
-\begin{caso}
-\redactar{Qué hicimos nosotros: decisión tomada, datos de partida, resultado en pista y qué haríamos distinto.}
+\begin{caso}[una suspensión blanda con alerón delantero]
+Con \SI{2,5}{\hertz} delante, la suspensión del coche es blanda para un Formula
+Student, y no lleva barra estabilizadora esta temporada. Es una elección razonable
+para el agarre mecánico a baja velocidad, pero hace que la frenada, y no la carga
+aerodinámica, sea lo que decide la altura del alerón delantero. La primera
+comprobación es geométrica: la altura estática del alerón menos los
+\SI{42}{\milli\meter} de hundimiento calculado tiene que dejar margen.
+
+\medskip
+\pendientedato[la altura estática del alerón delantero y del fondo, el
+antihundimiento de la geometría delantera, y la altura dinámica medida con
+potenciómetros en una frenada fuerte]
 \end{caso}
 
 \begin{ojo}
 \begin{itemize}
-  \item \redactar{Error que repetimos cada temporada en este tema.}
+  \item Calcular el alerón delantero a la altura estática.
+  \item Ignorar el cabeceo en frenada.
+  \item Endurecer la suspensión para la aerodinámica sin cuantificar lo que se
+        pierde en agarre mecánico.
+  \item Suponer que el balance aerodinámico es constante.
 \end{itemize}
 \end{ojo}
 
 \begin{entregable}
-\redactar{Qué produce el lector al terminar: plantilla, hoja de cálculo, checklist o apartado del informe.}
+\begin{enumerate}
+  \item La tabla de movimientos del coche (aerodinámica, frenada, aceleración) con
+        los datos propios.
+  \item El margen de altura del alerón delantero en el peor caso.
+  \item El mapa aerodinámico del alerón delantero a tres alturas, si hay CFD.
+\end{enumerate}
 \end{entregable}
 
 \begin{juez}
 \begin{enumerate}
-  \item \redactar{Pregunta tipo del design event sobre este capítulo.}
+  \item ¿Cuánto baja el morro en una frenada fuerte? ¿Qué le pasa al alerón?
+  \item ¿Cómo controláis la plataforma?
+  \item ¿Cómo cambia el balance entre la entrada y la salida de una curva?
+  \item ¿Por qué esas frecuencias de marcha si lleváis aerodinámico?
 \end{enumerate}
 \end{juez}

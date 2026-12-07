@@ -1,60 +1,426 @@
 % !TeX root = ../../main.tex
 % =====================================================================
-%  Estructuras de absorción de impacto
-%  Responsable: 
-%  Última revisión: 
+%  Estructuras de impacto
+%  Responsable:
+%  Última revisión:
 % =====================================================================
-\chapter{Estructuras de absorción de impacto}
+\chapter{Estructuras de impacto}
 \label{ch:estructuras_impacto}
 
 \begin{objetivos}
-  \item \redactar{Objetivo de aprendizaje 1 --- concreto y comprobable.}
-  \item \redactar{Objetivo 2.}
-  \item \redactar{Objetivo 3.}
+  \item Resumir los requisitos del conjunto atenuador y las condiciones del
+        ensayo, con el artículo del reglamento al lado de cada cifra.
+  \item Dimensionar un atenuador con el balance de energía: carrera, fuerza de
+        meseta y resistencia a aplastamiento necesarias.
+  \item Entender por qué un atenuador demasiado corto falla en el pico y no en la
+        media.
+  \item Comprobar la placa antiintrusión y su unión al mamparo para la carga del
+        ensayo.
+  \item Preparar el informe de datos del atenuador y decidir cuándo se pueden
+        reutilizar los resultados de una temporada anterior.
 \end{objetivos}
 
-\fichasesion{90 min}{\redactar{capítulos previos}}{\redactar{material}}
+\fichasesion{90 minutos}{Capítulos \ref{ch:chasis_reglamento},
+\ref{ch:mecanica_aplicada} y \ref{ch:caminos_carga_nodos}}%
+{Plantilla del IAD de la competición, ficha del núcleo del atenuador y el script
+\texttt{Codigo/chasis/atenuador.py}}
 
+El atenuador de impacto es la única parte del coche cuya función consiste en
+destruirse de una manera controlada. Absorbe la energía de un choque frontal
+convirtiéndola en trabajo de aplastamiento, y lo hace limitando la fuerza que
+llega al piloto. Todo el diseño se reduce a una pregunta de energía y de
+fuerza: ¿cuánto recorrido tengo, y qué fuerza puedo permitir a lo largo de él?
+Las cifras de este capítulo son las de las FS Rules 2026 v1.0, con la
+advertencia habitual de comprobar la edición vigente.
+
+\begin{clave}
+Con la masa y la velocidad del ensayo, la energía es fija
+($\SI{7350}{\joule}$), y el límite de deceleración fija la fuerza. Lo que queda
+por decidir es la carrera: $s = E/F$. \textbf{Un atenuador corto no falla en la
+media, falla en el pico}: cuando se agota la carrera útil, el material se
+densifica, la fuerza se dispara y el coche frena en un instante.
+\end{clave}
+
+% ---------------------------------------------------------------------
 \section{Requisitos y ensayos}
 \label{sec:estructuras_impacto:01}
-\pendiente{Pendiente de redactar.}
+\index{atenuador de impacto}
 
+\subsection{Qué pide el reglamento}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}Xl@{}}
+\toprule
+\textbf{Requisito} & \textbf{Artículo} \\
+\midrule
+Todo coche lleva un conjunto atenuador formado por el atenuador (IA) y la placa
+ antiintrusión (AIP) & T3.17.1 \\
+IA de al menos \SI{100}{\milli\meter} de alto y \SI{200}{\milli\meter} de ancho
+ en los \SI{200}{\milli\meter} por delante del mamparo; ninguna parte de ese
+ volumen a más de \SI{350}{\milli\meter} del suelo; fijado directamente a la AIP;
+ con la parte delantera cerrada & T3.17.2 \\
+AIP de referencia: acero macizo de \SI{1.5}{\milli\meter} o aluminio macizo de
+ \SI{4.0}{\milli\meter} & T3.17.3 \\
+IA fijado a la AIP con al menos cuatro tornillos métricos de \SI{8}{\milli\meter}
+ de calidad 8.8, o con adhesivo capaz de soportar \SI{60}{\kilo\newton} en
+ cualquier dirección & T3.17.5 \\
+Vía de carga para impactos descentrados y fuera de eje; los núcleos segmentados
+ de espuma van pegados para que no deslicen & T3.17.6 \\
+Informe de datos del atenuador con la plantilla IAD & T3.18.1 \\
+Ensayo: coche de \SI{300}{\kilogram} a \SI{7}{\meter\per\second} contra barrera
+ rígida; media $\leq\SI{20}{\gacc}$, pico $\leq\SI{40}{\gacc}$, energía absorbida
+ $\geq\SI{7350}{\joule}$ & T3.19.1 \\
+Ensayo dinámico solo en un banco profesional; no se permite montar un aparato
+ propio & T3.19.5 \\
+Deceleración media con datos sin filtrar; solo si hay picos por encima de
+ \SI{40}{\gacc} se admite un filtro Butterworth de tercer orden a \SI{100}{\hertz} & T3.19.6 \\
+Objetos no aplastables (pedales, bombas, depósitos) por detrás del mamparo y a
+ al menos \SI{25}{\milli\meter} por detrás de la AIP & T3.20.1 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Dos caminos: atenuador estándar o propio}
+
+El reglamento admite el \textbf{atenuador estándar} sin ensayo si se cumplen, a la
+vez, estas condiciones (T3.17.7):
+
+\begin{itemize}
+  \item hay un tubo diagonal o en X en el soporte del mamparo delantero cuando el
+        mamparo supera \SI{400}{\milli\meter} de ancho o \SI{350}{\milli\meter} de alto;
+  \item la AIP es de acero macizo de \SI{1.5}{\milli\meter} soldada en todo el
+        perímetro, o de aluminio macizo de \SI{4}{\milli\meter} atornillada con al
+        menos ocho tornillos de \SI{8}{\milli\meter} 8.8;
+  \item el panal de aluminio, si lo hay, es del tipo preaplastado;
+  \item el adhesivo de montaje tiene una resistencia a cortante de al menos
+        \SI{24}{\mega\pascal}.
+\end{itemize}
+
+Un atenuador propio, o cualquier incumplimiento de las condiciones anteriores,
+exige el ensayo dinámico de T3.19. En ese caso, además, la AIP no puede deformarse
+permanentemente más de \SI{25}{\milli\meter}, y el banco de ensayo debe ser
+representativo de la estructura del coche (T3.19.2).
+
+\begin{ojo}
+\textbf{Sin ensayo no hay atenuador propio.} Un atenuador diseñado «con buenos
+números» pero sin ensayar no sirve: el cálculo de este capítulo es para
+decidir qué ensayar, y no sustituye al ensayo dinámico.
+\end{ojo}
+
+% ---------------------------------------------------------------------
 \section{Diseño del atenuador}
 \label{sec:estructuras_impacto:02}
-\pendiente{Pendiente de redactar.}
+\index{panal de abeja}\index{honeycomb}
 
+\subsection{Balance de energía}
+
+La energía que hay que disipar es la cinética del coche de ensayo,
+$E=\tfrac12 m v^2=\tfrac12\cdot300\cdot7^2=\SI{7350}{\joule}$, igual al mínimo que
+exige el reglamento (T3.19.1). El atenuador la disipa con una fuerza media $F$ a lo
+largo de una carrera $s$, y la deceleración media es $a=F/m$:
+
+\begin{equation}
+  E = F\,s,\qquad a = \frac{F}{m},\qquad
+  s_{\min}=\frac{v^{2}}{2a}
+  \label{eq:atenuador_energia}
+\end{equation}
+
+Con $a=\SI{20}{\gacc}$: $F=\SI{58.9}{\kilo\newton}$ y $s_{\min}=\SI{125}{\milli\meter}$ si
+el atenuador fuese ideal, es decir, si se aplastase al \SI{100}{\percent} de su
+longitud con fuerza constante. Ese es el límite inferior absoluto, que nadie
+alcanza.
+
+\subsection{Eficiencia de carrera y fuerza de meseta}
+
+Un material celular como el panal de aluminio se aplasta con una fuerza casi
+constante (la \emph{meseta}) hasta que las celdas se compactan, y a partir de ahí
+se comporta como un bloque macizo (\emph{densificación}). La parte útil de la
+longitud es la \emph{eficiencia de carrera} $\eta_s$, de modo que
+
+\begin{equation}
+  L = \frac{s}{\eta_s} = \frac{v^{2}}{2\,a\,\eta_s}, \qquad
+  \sigma_{c}=\frac{F}{A}
+  \label{eq:atenuador_longitud}
+\end{equation}
+
+con $\sigma_c$ la resistencia a aplastamiento del material (tensión de meseta) y $A$
+la sección. Con la sección mínima de $\SI{100}{\milli\meter}\times\SI{200}{\milli\meter}$
+y una eficiencia de ejemplo $\eta_s=\num{0.75}$, el cálculo de
+\texttt{atenuador.py} da:
+
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Objetivo (\si{\gacc}) & $F$ (\si{\kilo\newton}) & $\sigma_c$ (\si{\mega\pascal}) &
+  Carrera (\si{\milli\meter}) & Longitud (\si{\milli\meter}) \\
+\midrule
+12 & 35,3 & 1,77 & 208 & 277 \\
+15 & 44,1 & 2,21 & 166 & 222 \\
+18 & 53,0 & 2,65 & 139 & 185 \\
+20 (límite) & 58,9 & 2,94 & 125 & 167 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+La tabla es el espacio de diseño. Se trata de elegir un punto: más cerca del
+límite de $\SI{20}{\gacc}$ el atenuador es corto pero sin margen, y más lejos es largo, pero
+tolera la dispersión del material. En un coche pequeño la longitud la limita el
+empaquetado, y entonces la resistencia del núcleo es la variable que hay que
+ajustar. El mínimo de \SI{200}{\milli\meter} de T3.17.2 es un mínimo del
+\emph{volumen}, no del diseño.
+
+\begin{ojo}
+\textbf{La resistencia a aplastamiento es un dato medido.} Los $\sigma_c$ de la tabla
+son lo que se necesita, no lo que da un material concreto. La ficha del
+proveedor da un valor cuasi-estático del núcleo, y el ensayo dinámico da otro
+(\textcite{seward_racecardesign_2014} trata el diseño del atenuador de panal);
+hay que partir de la ficha, comprobar con una probeta aplastada en prensa y
+cerrar con el ensayo.
+\end{ojo}
+
+\subsection{Por qué falla el pico}
+
+El script simula el impacto de un atenuador de ejemplo (meseta de
+\SI{48}{\kilo\newton}, eficiencia de \num{0.75}) con dos longitudes, y la figura
+\ref{fig:impacto:pulso} lo muestra. El diseño A, de \SI{230}{\milli\meter}, tiene
+carrera de sobra y frena con \SI{16.3}{\gacc} constantes durante \SI{44}{\milli\second}.
+El B, de \SI{150}{\milli\meter}, tiene una media aparente de \SI{27.7}{\gacc} y un
+pico de \SI{117}{\gacc}: el material se densifica antes de que el coche se detenga.
+La media sola ya delata el problema, pero lo que decide es el pico.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[cursoplot, height=6.0cm, width=0.82\linewidth,
+  xlabel={tiempo (\si{\milli\second})},
+  ylabel={deceleración (\si{\gacc})},
+  xmin=0, xmax=45, ymin=0, ymax=125,
+  legend style={at={(0.97,0.97)},anchor=north east}]
+\addplot[curvaA] table[x=t_ms,y=a_A] {Codigo/chasis/atenuador_pulso.dat};
+  \addlegendentry{A: \SI{230}{\milli\meter}}
+\addplot[curvaB] table[x=t_ms,y=a_B] {Codigo/chasis/atenuador_pulso.dat};
+  \addlegendentry{B: \SI{150}{\milli\meter}}
+\draw[cursomarca] (axis cs:0,40) -- (axis cs:45,40);
+\node[cursonota,anchor=south west] at (axis cs:28,41) {\scriptsize límite de pico, \SI{40}{\gacc}};
+\draw[cursomarca] (axis cs:0,20) -- (axis cs:45,20);
+\node[cursonota,anchor=south west] at (axis cs:28,21) {\scriptsize límite de media, \SI{20}{\gacc}};
+\end{axis}
+\end{tikzpicture}
+\caption[Pulso de deceleración del atenuador]{Deceleración simulada de un atenuador
+con la misma fuerza de meseta y dos longitudes. El corto agota la carrera
+útil a los \SI{22}{\milli\second} y densifica. Modelo de masa puntual sin pico
+inicial; datos ilustrativos de \texttt{Codigo/chasis/atenuador.py}.}
+\label{fig:impacto:pulso}
+\end{figure}
+
+\subsection{Elección de solución}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}XXX@{}}
+\toprule
+\textbf{Solución} & \textbf{Ventajas} & \textbf{Inconvenientes} & \textbf{Cuándo} \\
+\midrule
+Panal de aluminio &
+ Meseta casi plana; buena eficiencia; barato; hay opción preaplastada &
+ Pico inicial si no está preaplastado; sensible al montaje y a la dirección del impacto &
+ Opción habitual y bien documentada \\
+Espuma &
+ Fácil de cortar y de dar forma; tolera impactos descentrados &
+ Meseta menos plana; la densidad condiciona mucho el comportamiento &
+ Si hay que ajustar la forma al morro \\
+Estructura de composite (tubo o cono) &
+ Muy alta absorción específica de energía &
+ Se fabrica y se ensaya como cualquier composite (capítulo \ref{ch:materiales_compuestos}); más caro y más difícil de repetir &
+ Equipos con experiencia en laminado \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ---------------------------------------------------------------------
 \section{Placa antiintrusión}
 \label{sec:estructuras_impacto:03}
-\pendiente{Pendiente de redactar.}
+\index{placa antiintrusión}\index{AIP}
 
+\subsection{Qué hace y qué se le pide}
+
+La placa antiintrusión (AIP) es el último elemento antes del habitáculo: reparte
+la fuerza del atenuador sobre el mamparo delantero y evita que el atenuador, o
+sus restos, penetren en la estructura. La de referencia es de acero macizo de
+\SI{1.5}{\milli\meter} o de aluminio macizo de \SI{4.0}{\milli\meter} (T3.17.3):
+
+\begin{itemize}
+  \item \textbf{Soldada:} debe llegar como mínimo hasta el eje de los tubos del
+        mamparo en todas las direcciones, y no sobresalir de su borde exterior.
+  \item \textbf{Atornillada:} coincide con las dimensiones exteriores del mamparo.
+        Se exige un tornillo métrico de \SI{8}{\milli\meter} 8.8 por cada
+        \SI{200}{\milli\meter} de perímetro de referencia, redondeado hacia arriba, bien
+        repartidos y con placa de refuerzo de acero de al menos \SI{2}{\milli\meter}
+        (T3.16.6).
+  \item \textbf{Alternativas:} cualquier otro diseño de AIP exige un ensayo
+        que demuestre su equivalencia con la de referencia (T3.17.4).
+\end{itemize}
+
+\subsection{Fuerza que debe aguantar}
+
+La carga de diseño de la unión es la que da el pico permitido: $F=m\,a_{\text{pico}}=300\cdot40\cdot9{,}81=\SI{118}{\kilo\newton}$,
+que el reglamento redondea a \SI{120}{\kilo\newton} para el caso en que el
+atenuador va directamente al mamparo y se salta la AIP (T3.19.3). Como orden de
+magnitud, un tornillo de \SI{8}{\milli\meter} 8.8 tiene un área resistente de unos
+\SI{36.6}{\milli\meter\squared}, y su resistencia a cortante por la rosca, tomando
+$0{,}6\,S_u$ con $S_u=\SI{800}{\mega\pascal}$, ronda los \SI{17.6}{\kilo\newton}
+\parencite{budynas_shigley_2020}. Repartida entre tornillos iguales,
+\SI{120}{\kilo\newton} piden al menos 7. Como la carga nunca se reparte igual y no hay
+coeficiente de seguridad en esta cuenta, el número de tornillos que da el
+reglamento es un mínimo, no un valor de diseño.
+
+\begin{ojo}
+\textbf{Una AIP bien dimensionada sobre un mamparo débil no sirve.} La carga de
+la AIP llega a los tubos del mamparo y a su soporte, y tiene que seguir un camino
+completo hasta la estructura (capítulo \ref{ch:caminos_carga_nodos}). Si el
+mamparo es grande, el reglamento exige además un tubo diagonal o en X en su soporte
+para el atenuador estándar (T3.17.7). Se comprueba con el FEA del chasis, con la
+carga aplicada en el mamparo.
+\end{ojo}
+
+% ---------------------------------------------------------------------
 \section{El informe de atenuador}
 \label{sec:estructuras_impacto:04}
-\pendiente{Pendiente de redactar.}
+\index{IAD}
 
+\subsection{Qué hay que entregar}
+
+Todos los equipos entregan el informe de datos del atenuador con la plantilla de
+la competición (T3.18.1). Quien usa el atenuador estándar no incluye datos de
+ensayo, pero sí el resto de la información (T3.19.1). La plantilla oficial
+manda sobre el contenido; como mínimo conviene documentar:
+
+\begin{enumerate}
+  \item \textbf{Descripción del atenuador:} geometría, material, densidad o
+        referencia del núcleo, adhesivo, preaplastado y la AIP.
+  \item \textbf{Montaje:} cómo se fija a la AIP (tornillos, adhesivo) y cómo se fija
+        la AIP al mamparo, con el cálculo de la unión.
+  \item \textbf{Condiciones del ensayo:} masa, velocidad, banco, fijación del
+        espécimen y, si la masa de ensayo difiere de \SI{300}{\kilogram}, la velocidad
+        usada para dar la misma energía.
+  \item \textbf{Resultados:} curva de deceleración sin filtrar, deceleración media
+        y pico, energía absorbida y deformación permanente de la AIP, con la
+        comprobación frente a los límites.
+  \item \textbf{Fotos} del espécimen antes y después, y del montaje.
+\end{enumerate}
+
+\subsection{Cómo se tratan los datos}
+
+La deceleración media se calcula con los datos \emph{sin filtrar} (T3.19.6). El
+filtro de \SI{100}{\hertz} solo se aplica si hay picos por encima de
+\SI{40}{\gacc}. Hay que guardar el dato
+bruto y decir en el informe qué se ha hecho con él: es lo primero que se pregunta
+si el pico queda cerca del límite.
+
+\begin{ojo}
+\textbf{La energía no cuadra.} Si la integral de fuerza por carrera no da
+\SI{7350}{\joule} (o la energía del ensayo con otra masa), hay un error en la
+cadena de medida, y el informe no se sostiene. La comprobación es inmediata:
+integrar la deceleración dos veces y verificar que la carrera coincide con la
+longitud aplastada que se ve en el espécimen.
+\end{ojo}
+
+% ---------------------------------------------------------------------
 \section{Reutilización de resultados}
 \label{sec:estructuras_impacto:05}
-\pendiente{Pendiente de redactar.}
+\index{reutilización de ensayos}
+
+Un ensayo dinámico es caro y escaso: el banco es externo y se paga cada
+golpe. La pregunta de cada temporada es si valen los datos del año anterior. El
+reglamento que se ha revisado para este curso \textbf{no recoge de forma expresa
+la reutilización de datos de ensayos de años previos}; la decisión es de
+ingeniería y, si hay dudas, se consulta con la organización antes de depender de
+ella. El criterio que se propone es el de equivalencia: los datos valen
+solo si no cambia nada de lo que determinó el resultado.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}XX@{}}
+\toprule
+\textbf{Cambio respecto del ensayo anterior} & \textbf{Qué hacer} \\
+\midrule
+Ninguno: misma geometría, material, lote o ficha, adhesivo, preaplastado, AIP y fijaciones &
+ Reutilizar con la trazabilidad completa; documentar la identidad \\
+Otro lote del mismo núcleo &
+ Comprobar con probeta cuasi-estática de aplastamiento y comparar con la del lote ensayado \\
+Cambio de sección, longitud o densidad del núcleo &
+ Ensayo nuevo \\
+Cambio de AIP, de la forma de fijarla o del mamparo &
+ Ensayo nuevo: cambia la rigidez del soporte, y con ella el pico \\
+Otro adhesivo o su preparación &
+ Ensayo nuevo \\
+Aparecen aerodinámica o sensores delante del mamparo &
+ Comprobar el pico con el montaje completo (T3.19.4) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Con independencia de lo anterior, conviene un registro de cada ensayo con sus
+datos brutos y el estado exacto del espécimen: si dentro de dos temporadas no se
+puede demostrar qué se ensayó, los datos ya no valen.
 
 % ---------------------------------------------------------------------
 %  Cierre del capítulo: los cuatro recuadros son obligatorios.
 % ---------------------------------------------------------------------
 
-\begin{caso}
-\redactar{Qué hicimos nosotros: decisión tomada, datos de partida, resultado en pista y qué haríamos distinto.}
+\begin{caso}[Un atenuador de panal y una energía de 7350 J]
+El atenuador del coche es de panal de aluminio (capítulo
+\ref{ch:chasis_reglamento}). Con la sección mínima del reglamento, el balance
+de energía de este capítulo da el espacio de diseño: para no pasar de
+\SI{20}{\gacc} de media, la resistencia del núcleo tiene que ser como mucho de
+\SI{2.94}{\mega\pascal}, y con un margen razonable (por ejemplo, \SI{15}{\gacc}) la
+longitud ronda los \SI{222}{\milli\meter} con la eficiencia de ejemplo.
+
+\medskip
+\pendientedato[la sección y la longitud del atenuador del coche, el tipo y la
+densidad del panal y su resistencia a aplastamiento, el tipo de AIP y su
+fijación al mamparo, los resultados del ensayo dinámico y si se usa el
+atenuador estándar o uno propio]
 \end{caso}
 
 \begin{ojo}
 \begin{itemize}
-  \item \redactar{Error que repetimos cada temporada en este tema.}
+  \item Diseñar un atenuador con cálculo y no ensayarlo.
+  \item Quedarse con la deceleración media y no mirar el pico.
+  \item Acortar el atenuador por empaquetado sin recalcular la carrera útil.
+  \item Dimensionar la AIP y olvidar el soporte del mamparo y la ruta de carga.
+  \item Poner objetos no aplastables (pedales, bombas) a menos de
+        \SI{25}{\milli\meter} de la AIP (T3.20.1).
+  \item Filtrar los datos del ensayo sin decirlo.
+  \item Reutilizar un ensayo anterior sin poder demostrar que el atenuador es
+        idéntico.
+  \item Montar sensores o aerodinámica delante del mamparo sin comprobar el pico
+        (T3.19.4).
 \end{itemize}
 \end{ojo}
 
 \begin{entregable}
-\redactar{Qué produce el lector al terminar: plantilla, hoja de cálculo, checklist o apartado del informe.}
+\begin{enumerate}
+  \item El \textbf{cálculo de energía y carrera} del atenuador: fuerza de meseta,
+        resistencia a aplastamiento y longitud, con la eficiencia de carrera
+        justificada.
+  \item La \textbf{comprobación de la AIP}: dimensiones, tornillos según T3.16.6 y
+        cálculo de la unión para el caso de $\SI{120}{\kilo\newton}$.
+  \item El \textbf{informe de datos del atenuador} con la plantilla de la
+        competición.
+  \item El \textbf{registro de ensayos} con datos brutos, fotos y trazabilidad del
+        material.
+\end{enumerate}
 \end{entregable}
 
 \begin{juez}
 \begin{enumerate}
-  \item \redactar{Pregunta tipo del design event sobre este capítulo.}
+  \item ¿Usáis el atenuador estándar o uno propio? ¿Qué condiciones de T3.17.7
+        cumplís?
+  \item ¿Qué energía absorbe y con qué fuerza media? ¿Qué longitud y qué eficiencia
+        de carrera?
+  \item ¿Cuál fue el pico de deceleración, y con qué datos, filtrados o sin filtrar?
+  \item ¿Cómo está fijada la AIP al mamparo y por qué ese número de tornillos?
+  \item ¿Qué pasa con la carga del atenuador después de la AIP? ¿Por dónde baja?
+  \item ¿Dónde están los objetos no aplastables y a qué distancia de la AIP?
+  \item ¿Son estos datos de esta temporada? Si no, ¿por qué siguen valiendo?
 \end{enumerate}
 \end{juez}

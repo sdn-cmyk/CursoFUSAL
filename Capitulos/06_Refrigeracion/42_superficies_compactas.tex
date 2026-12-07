@@ -1,60 +1,263 @@
 % !TeX root = ../../main.tex
 % =====================================================================
 %  Superficies compactas y correlaciones
-%  Responsable: 
-%  Última revisión: 
+%  Responsable:
+%  Última revisión:
 % =====================================================================
 \chapter{Superficies compactas y correlaciones}
 \label{ch:superficies_compactas}
 
 \begin{objetivos}
-  \item \redactar{Objetivo de aprendizaje 1 --- concreto y comprobable.}
-  \item \redactar{Objetivo 2.}
-  \item \redactar{Objetivo 3.}
+  \item Reconocer los tipos de aleta de un radiador y saber cuál tenemos delante.
+  \item Calcular el coeficiente de película del aire con los factores $j$ y $f$.
+  \item Calcular el rendimiento de aleta y la efectividad de superficie.
+  \item Montar un modelo de radiador a partir de la geometría medida y saber qué
+        dato manda en el resultado.
 \end{objetivos}
 
-\fichasesion{90 min}{\redactar{capítulos previos}}{\redactar{material}}
+\fichasesion{90 minutos}{Capítulo \ref{ch:fundamentos_intercambiadores}}%
+{Un radiador del taller, calibre, lupa y el modelo de refrigeración del equipo}
 
+El capítulo anterior redujo el radiador a un número, $\UA$. Este capítulo explica
+de dónde sale ese número: de la geometría del núcleo y de unas correlaciones
+empíricas. La referencia de cabecera es \textcite{hesselgreaves_compact_2017};
+los datos clásicos de superficies están en \textcite{kays_london_1984}.
+
+% ---------------------------------------------------------------------
 \section{Geometrías de aleta}
 \label{sec:superficies_compactas:01}
-\pendiente{Pendiente de redactar.}
+\index{aleta!tipos}
 
+Un radiador de automoción es un núcleo de tubos planos por los que va el agua,
+con aletas de chapa fina de aluminio soldadas entre ellos por las que pasa el
+aire. Las variantes que importan:
+
+\begin{description}
+  \item[Aleta lisa (\emph{plain}).] Canales rectos. La capa límite crece a lo largo
+        de toda la profundidad del núcleo. Poca pérdida de carga y poco
+        intercambio.
+  \item[Aleta con persianas (\emph{louvred}).] La chapa lleva cortes inclinados
+        que desvían el aire y rompen la capa límite una y otra vez. Es la aleta
+        normal de un radiador de coche moderno: intercambia del orden del doble
+        que la lisa con la misma geometría exterior.
+  \item[Aleta desplazada (\emph{offset strip}) y ondulada (\emph{wavy}).] Más
+        habituales en intercambiadores de aceite y en aeronáutica.
+\end{description}
+
+La diferencia entre lisa y con persianas no se ve desde lejos: hay que mirar la
+aleta de canto, con una lupa. Es la primera medida que hay que
+tomar de cualquier radiador.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    pared/.style={fusalPrim,line width=1.4pt},
+    aleta/.style={fusalPrim!80,line width=0.9pt},
+    flujo/.style={-{Latex[length=1.8mm]},fusalSec,semithick},
+    rotulo/.style={font=\sffamily\footnotesize}]
+% --- Aleta lisa ---
+\begin{scope}
+  \draw[pared] (0,0) -- (5,0);
+  \draw[pared] (0,1.6) -- (5,1.6);
+  \draw[aleta] (0,0.8) -- (5,0.8);
+  \draw[flujo] (-0.9,0.4) -- (-0.15,0.4);
+  \draw[flujo] (-0.9,1.2) -- (-0.15,1.2);
+  \draw[fusalGris,densely dashed] (0,0.8) .. controls (2.5,1.02) .. (5,1.12);
+  \draw[fusalGris,densely dashed] (0,0.8) .. controls (2.5,0.58) .. (5,0.48);
+  \node[rotulo,anchor=north] at (2.5,-0.15) {Aleta lisa};
+  \node[rotulo,font=\sffamily\scriptsize,text=fusalGris,anchor=west,align=left]
+       at (5.1,0.8) {capa límite\\que engorda};
+\end{scope}
+% --- Aleta con persianas ---
+\begin{scope}[xshift=8.4cm]
+  \draw[pared] (0,0) -- (5,0);
+  \draw[pared] (0,1.6) -- (5,1.6);
+  \draw[aleta] (0,0.8) -- (0.6,0.8);
+  \foreach \x in {0.85,1.35,...,4.35}
+     \draw[aleta] (\x-0.17,0.68) -- (\x+0.17,0.92);
+  \draw[aleta] (4.6,0.8) -- (5,0.8);
+  \draw[flujo] (-0.9,0.4) -- (-0.15,0.4);
+  \draw[flujo] (-0.9,1.2) -- (-0.15,1.2);
+  \node[rotulo,anchor=north] at (2.5,-0.15) {Aleta con persianas};
+\end{scope}
+\end{tikzpicture}
+\caption[Aleta lisa y aleta con persianas vistas de canto]{Aleta lisa y aleta
+con persianas vistas de canto (esquema, sin escala). En la lisa la capa límite
+crece a lo largo de toda la profundidad; en la de persianas cada lama la corta y
+la vuelve a empezar. El aire entra por la izquierda.}
+\label{fig:aleta_macro}
+\end{figure}
+
+% ---------------------------------------------------------------------
 \section{Factores j y f}
 \label{sec:superficies_compactas:02}
-\pendiente{Pendiente de redactar.}
+\index{factor de Colburn}\index{factor de fricción}
 
+Las superficies compactas se caracterizan con dos números adimensionales en
+función del Reynolds:
+
+\begin{equation}
+  j = St\,Pr^{2/3} = \frac{h}{G\,c_p}\,Pr^{2/3}, \qquad
+  f = \frac{\tau_w}{G^2/(2\rho)}
+  \label{eq:jf}
+\end{equation}
+
+donde $G=\mdot/A_c$ es la \textbf{velocidad másica} referida al área libre mínima
+$A_c$, $St$ el número de Stanton y $Pr$ el de Prandtl. El factor de Colburn $j$
+da el coeficiente de película ($h = j\,G\,c_p\,Pr^{-2/3}$) y el factor de fricción
+$f$ da la pérdida de carga del núcleo. Las dos curvas van de la mano: lo que sube
+$j$ casi siempre sube $f$. Para la mayoría de superficies compactas el cociente
+$j/f$ está entre \num{0,2} y \num{0,3} \parencite{hesselgreaves_compact_2017}.
+
+El área libre importa: en nuestro radiador alrededor del \SI{70}{\percent} de la
+cara es hueco y el resto es metal, así que el aire se acelera al entrar en el
+núcleo.
+
+% ---------------------------------------------------------------------
 \section{Eficiencia de aleta}
 \label{sec:superficies_compactas:03}
-\pendiente{Pendiente de redactar.}
+\index{rendimiento de aleta}
 
+La aleta no está a la temperatura del tubo: el calor la recorre por conducción
+mientras se escapa al aire. Resolviendo la aleta como una barra con convección
+lateral:
+
+\begin{equation}
+  \eta_f = \frac{\tanh(m\,l)}{m\,l}, \qquad
+  m = \sqrt{\frac{2h}{\lambda\,t_f}}, \qquad
+  \eta_0 = 1 - \big(1-\eta_f\big)\frac{A_{\text{aletas}}}{A_a}
+  \label{eq:eta_aleta}
+\end{equation}
+
+con $l$ la semialtura de aleta (de tubo a mitad de hueco), $t_f$ su espesor y
+$\lambda$ la conductividad del aluminio. La efectividad de superficie $\eta_0$ pondera la
+aleta con la superficie primaria (el tubo, a temperatura de pared).
+
+En nuestro radiador la aleta es el \SI{87}{\percent} de la superficie del lado del
+aire. Con aleta de \SI{0,2}{\milli\meter} y \SI{8}{\milli\meter} de altura, incluso
+en la hipótesis más exigente (aleta con persianas, $h\approx\SI{240}{\watt\per\meter\squared\per\kelvin}$)
+sale $m\,l=\num{0,45}$, $\eta_f=\num{0,94}$ y $\eta_0=\num{0,945}$: la aleta está
+bien dimensionada y su conductividad casi no importa (elasticidad \num{0,01} en el
+análisis de sensibilidad).
+
+% ---------------------------------------------------------------------
 \section{Correlaciones y su rango de validez}
 \label{sec:superficies_compactas:04}
-\pendiente{Pendiente de redactar.}
+\index{correlación!rango de validez}
 
+Una correlación es un ajuste a ensayos de una familia de superficies, y solo vale
+dentro de su rango de Reynolds y de geometría. Las que usa el modelo del equipo
+\parencite{fusal_modelo_refrigeracion}:
+
+\begin{center}
+\begin{tabular}{@{}p{0.27\linewidth}p{0.37\linewidth}p{0.28\linewidth}@{}}
+\toprule
+\textbf{Caso} & \textbf{Correlación} & \textbf{Comentario} \\
+\midrule
+Aleta con persianas & $j = 0,425\,Re_{L_p}^{-0,496}$ (Chang y Wang) &
+Reynolds con el paso de persiana $L_p$ \\
+Aleta lisa & $Nu_m = 0,664\,Pr^{-1/6}\,x^{*-1/2}$ (flujo en desarrollo) &
+El canal nunca se desarrolla: $x^*\approx\num{0,02}\ll\num{0,2}$ \\
+Fricción, persianas & $f \approx j/0,25$ & Orden de magnitud, no correlación \\
+Lado agua & Gnielinski ($Re>2300$); $Nu$ laminar si no &
+$Re\approx4300$: cerca de la transición \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Dos avisos. El lado del agua está cerca de la transición: cualquier cosa que baje
+el Reynolds por debajo de 2300 (menos caudal, o glicol, que casi triplica la
+viscosidad) hace caer $h_w$ un orden de magnitud y el lado del agua deja de ser
+despreciable. Y el factor $f$ de la aleta con persianas es una estimación: el
+punto de operación del ventilador que sale de él (capítulo \ref{ch:lado_aire})
+tiene esa incertidumbre.
+
+% ---------------------------------------------------------------------
 \section{Construcción de un modelo de radiador}
 \label{sec:superficies_compactas:05}
-\pendiente{Pendiente de redactar.}
+\index{modelo de radiador}
+
+El orden de cálculo para un radiador del que se conoce la geometría:
+
+\begin{enumerate}
+  \item \textbf{Geometría.} Medir tubos, aleta, paso, espesor y profundidad;
+        reconstruir el área libre, el diámetro hidráulico, la relación
+        $\sigma=A_c/A_{\text{frontal}}$ y las áreas mojadas de cada lado.
+  \item \textbf{Propiedades} de agua y aire a la temperatura media (iterando).
+  \item \textbf{Lado aire:} $G$, $Re$, $j$, $h_a$, $\eta_0$.
+  \item \textbf{Lado agua:} $Re$, $Nu$, $h_w$.
+  \item \textbf{$\UA$} con la ecuación \eqref{eq:UA} y \textbf{calor} con
+        $\efec$--$\NTU$.
+  \item \textbf{Pérdida de carga} de cada lado, para cortar con las curvas del
+        ventilador y de la bomba (capítulos \ref{ch:lado_aire} y
+        \ref{ch:lado_liquido}).
+\end{enumerate}
+
+Una vez montado, el modelo dice qué datos importan. La
+figura~\ref{fig:refri_sensibilidad} es el ranking de sensibilidad del modelo del
+equipo: la elasticidad $\partial\ln\Qdot/\partial\ln x$ de cada variable.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\linewidth]{refrigeracion/refri_sensibilidad.png}
+\caption[Sensibilidad del calor disipado]{Ranking de sensibilidad del calor
+disipado a cada variable del radiador y del montaje. El paso de aleta, el salto
+de temperatura y el área frontal mandan; la conductividad de la aleta y el
+conducto, casi nada \parencite{fusal_modelo_refrigeracion}.}
+\label{fig:refri_sensibilidad}
+\end{figure}
+
+\begin{clave}
+La geometría de la aleta no es un detalle: el paso de aleta tiene la mayor
+elasticidad del modelo (\num{-1,32}: un \SI{10}{\percent} menos de paso da un
+\SI{13}{\percent} más de calor) y el tipo de aleta cambia el resultado en un factor
+cercano a dos. \textbf{Antes de simular un radiador, hay que medirlo.}
+\end{clave}
 
 % ---------------------------------------------------------------------
 %  Cierre del capítulo: los cuatro recuadros son obligatorios.
 % ---------------------------------------------------------------------
 
-\begin{caso}
-\redactar{Qué hicimos nosotros: decisión tomada, datos de partida, resultado en pista y qué haríamos distinto.}
+\begin{caso}[la aleta que no tenía persianas]
+La primera versión del modelo suponía aleta con persianas, que es lo normal en
+automoción, y daba unos \SI{4,5}{\kilo\watt} por radiador con agua a
+\SI{80}{\celsius}. La documentación del modelo marcaba esa hipótesis como la de
+más impacto y pedía comprobarla. Al medir el radiador, la aleta era lisa y el paso
+real era de \SI{1,4}{\milli\meter} y no de los \SI{1,5}{} que se habían
+estimado. Con la geometría medida la capacidad cae aproximadamente a la mitad, y
+es la razón de que el capítulo \ref{ch:balance_termico} concluya que hacen falta
+dos módulos por circuito \parencite{fusal_modelo_refrigeracion}.
+
+\medskip
+\textbf{Qué haríamos distinto:} medir el radiador (o pedir su ficha de aleta) antes
+de dar por buena la primera estimación, y elegir el radiador por su aleta además
+de por su tamaño.
 \end{caso}
 
 \begin{ojo}
 \begin{itemize}
-  \item \redactar{Error que repetimos cada temporada en este tema.}
+  \item Usar una correlación de aleta con persianas para un radiador de aleta
+        lisa, o al revés.
+  \item Aplicar una correlación fuera de su rango de Reynolds.
+  \item Pasar a glicol sin recalcular el lado del agua.
+  \item Tratar $f\approx j/0,25$ como un dato fiable de pérdida de carga.
 \end{itemize}
 \end{ojo}
 
 \begin{entregable}
-\redactar{Qué produce el lector al terminar: plantilla, hoja de cálculo, checklist o apartado del informe.}
+\begin{enumerate}
+  \item La ficha geométrica del radiador elegido, medida, indicando el tipo de
+        aleta (lisa o con persianas) comprobado de canto.
+  \item El cálculo de $h_a$, $\eta_0$, $h_w$ y $\UA$ en el caso de diseño.
+  \item La tabla de sensibilidad con las tres variables que más mandan.
+\end{enumerate}
 \end{entregable}
 
 \begin{juez}
 \begin{enumerate}
-  \item \redactar{Pregunta tipo del design event sobre este capítulo.}
+  \item ¿Qué correlación usáis para el lado del aire y en qué rango vale?
+  \item ¿Cómo sabéis que vuestro radiador tiene ese tipo de aleta?
+  \item ¿Qué rendimiento de aleta tenéis? ¿Os compensa una aleta más fina?
+  \item ¿Qué pasa con el lado del agua si usáis glicol?
 \end{enumerate}
 \end{juez}

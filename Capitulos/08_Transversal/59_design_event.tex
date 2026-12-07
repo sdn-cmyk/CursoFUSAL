@@ -1,60 +1,172 @@
 % !TeX root = ../../main.tex
 % =====================================================================
 %  El Design Event
-%  Responsable: 
-%  Última revisión: 
+%  Responsable:
+%  Última revisión:
 % =====================================================================
 \chapter{El Design Event}
 \label{ch:design_event}
 
 \begin{objetivos}
-  \item \redactar{Objetivo de aprendizaje 1 --- concreto y comprobable.}
-  \item \redactar{Objetivo 2.}
-  \item \redactar{Objetivo 3.}
+  \item Saber qué evalúan los jueces de diseño.
+  \item Preparar la documentación previa con criterio.
+  \item Construir el árbol del porqué de cada decisión importante.
+  \item Ensayar la defensa con simulacros.
 \end{objetivos}
 
-\fichasesion{90 min}{\redactar{capítulos previos}}{\redactar{material}}
+\fichasesion{90 minutos}{Todo el curso}%
+{La \emph{Technical Vehicle Spec Document} (TVSD) del equipo y las preguntas de
+juez de cada capítulo}
 
+El Design Event vale 150 puntos (capítulo \ref{ch:formula_student}) y es donde
+se juzga lo que este curso intenta enseñar: no si el coche es bueno, sino si el
+equipo sabe por qué es como es.
+
+% ---------------------------------------------------------------------
 \section{Qué evalúan los jueces}
 \label{sec:design_event:01}
-\pendiente{Pendiente de redactar.}
+\index{Design Event}
 
+Los jueces son ingenieros de la industria. Buscan:
+
+\begin{itemize}
+  \item \textbf{Objetivos claros}: qué se quería conseguir con cada sistema y
+        cómo se relaciona con los puntos de la competición.
+  \item \textbf{Proceso}: alternativas consideradas, criterios y cómo se
+        eligió.
+  \item \textbf{Cálculo y simulación con criterio}: hipótesis, validación y
+        saber cuándo el modelo no vale.
+  \item \textbf{Validación}: ensayos y correlación con los modelos.
+  \item \textbf{Conocimiento personal}: que quien explica una pieza la haya
+        diseñado y la entienda.
+\end{itemize}
+
+Lo que no suma: cifras sin origen, simulaciones bonitas sin validar y
+respuestas aprendidas de memoria.
+
+% ---------------------------------------------------------------------
 \section{Preparación de la documentación}
 \label{sec:design_event:02}
-\pendiente{Pendiente de redactar.}
+\index{TVSD}
 
+Desde 2026 el reglamento sustituye el antiguo informe de diseño
+(\emph{Engineering Design Report}) y la hoja de especificaciones por un único
+documento, la \textbf{TVSD} (\emph{Technical Vehicle Spec Document}, S4.2 de FS
+Rules 2026 v1.0). Quien venga de temporadas anteriores tiene que saberlo: la
+preparación cambia.
+
+\begin{regla}[TVSD y puntuación, FS Rules 2026 v1.0]
+\begin{itemize}
+  \item \textbf{Entrega} (S4.2.2): en línea, antes del plazo que fija el manual
+        de la competición.
+  \item \textbf{Contenido gráfico} (S4.2.3): tres dibujos técnicos del coche
+        ---alzado, planta y perfil---, sin \emph{renders}, con la longitud, la
+        anchura y la altura totales acotadas al menos una vez.
+  \item \textbf{Respaldo} (S4.2.5): todo lo que la TVSD cite como prueba o
+        documentación complementaria tiene que estar disponible en la
+        competición.
+  \item \textbf{Reparto de los 150 puntos} (S4.5.2): concepto global del
+        vehículo, 20; \emph{software}, 10; prestaciones del vehículo, 30;
+        mecánica y estructuras, 15; sistema de tracción y grupo motor, 25;
+        electrónica de baja tensión, 10; funcionamiento autónomo, 20; interfaz
+        con el piloto, 10; y la propia TVSD, 10.
+\end{itemize}
+\end{regla}
+
+Como el documento es breve, el trabajo de fondo se traslada a la defensa oral y
+a la documentación de respaldo. La estructura útil por sistema sigue siendo la
+misma: objetivo, alternativas, decisión con datos, validación y qué se haría
+distinto. Cada cifra de la TVSD tiene que poder justificarse con un registro de
+decisión o un informe de análisis que se lleva a la competición.
+
+% ---------------------------------------------------------------------
 \section{El árbol del porqué}
 \label{sec:design_event:03}
-\pendiente{Pendiente de redactar.}
+\index{árbol del porqué}
 
+Para cada decisión importante se prepara la cadena de porqués hasta llegar a un
+objetivo del coche o a un dato. Por ejemplo:
+
+\begin{enumerate}
+  \item ¿Por qué dos módulos de radiador por circuito? Porque con uno el agua
+        del motor llega a \SI{82,6}{\celsius} en endurance a \SI{39}{\celsius} de
+        ambiente.
+  \item ¿Por qué ese caso de diseño? Porque es el más caluroso esperable en la
+        competición.
+  \item ¿Cómo lo sabéis? Por el modelo térmico con los mapas de pérdidas medidos
+        (capítulo \ref{ch:balance_termico}).
+  \item ¿Está validado? (Y aquí hay que tener la respuesta del capítulo
+        \ref{ch:validacion_termica}.)
+\end{enumerate}
+
+Las preguntas de juez del final de cada capítulo de este curso son el punto de
+partida de esos árboles.
+
+% ---------------------------------------------------------------------
 \section{Datos que hay que llevar}
 \label{sec:design_event:04}
-\pendiente{Pendiente de redactar.}
+\index{Design Event!datos}
 
+\begin{itemize}
+  \item Las cifras clave del coche (masa, reparto, alturas, rigideces,
+        frecuencias, $\ClA$, $\CdA$, relación, potencia y energía) en una hoja,
+        coherentes con la TVSD.
+  \item Las gráficas de validación: modelo frente a medida.
+  \item Piezas físicas representativas, sobre todo las que muestran un proceso
+        o una decisión (una pieza rota que llevó a un rediseño es muy buena).
+  \item El portátil con el CAD y los modelos abiertos, por si piden verlos.
+\end{itemize}
+
+\begin{ojo}
+Las cifras tienen que ser coherentes entre todos los documentos. Hoy no lo son:
+$\CdA$, velocidad punta, agarre y tiempo de aceleración difieren entre la hoja de
+cálculo, la simulación y otros documentos (capítulos \ref{ch:simulacion_vuelta}
+y \ref{ch:relacion_transmision}). Un juez que encuentre dos valores distintos
+del mismo dato dejará de creerse los demás.
+\end{ojo}
+
+% ---------------------------------------------------------------------
 \section{Simulacros y ensayo de la defensa}
 \label{sec:design_event:05}
-\pendiente{Pendiente de redactar.}
+\index{simulacro}
+
+Al menos dos simulacros antes de la competición, con jueces que no hayan diseñado
+ese sistema (antiguos miembros, profesores, ingenieros patrocinadores). Cada
+simulacro deja una lista de preguntas mal respondidas que se corrigen antes del
+siguiente. Reglas para la defensa: responder a lo que se pregunta, dar el dato y
+su origen, decir «no lo sabemos, y así lo comprobaríamos» cuando sea el caso, y
+no contradecir a un compañero delante del juez.
 
 % ---------------------------------------------------------------------
 %  Cierre del capítulo: los cuatro recuadros son obligatorios.
 % ---------------------------------------------------------------------
 
 \begin{caso}
-\redactar{Qué hicimos nosotros: decisión tomada, datos de partida, resultado en pista y qué haríamos distinto.}
+\pendientedato[puntuación del equipo en el Design Event de la última competición,
+comentarios de los jueces por sistema y preguntas que no supimos responder]
 \end{caso}
 
 \begin{ojo}
 \begin{itemize}
-  \item \redactar{Error que repetimos cada temporada en este tema.}
+  \item Describir el coche en lugar de defender decisiones.
+  \item Llevar cifras distintas en la TVSD, la hoja de cifras y la presentación.
+  \item Mandar a explicar un sistema a quien no lo ha diseñado.
+  \item Inventar una respuesta en lugar de admitir que no se sabe.
 \end{itemize}
 \end{ojo}
 
 \begin{entregable}
-\redactar{Qué produce el lector al terminar: plantilla, hoja de cálculo, checklist o apartado del informe.}
+\begin{enumerate}
+  \item El árbol del porqué de las tres decisiones principales de la sección.
+  \item La hoja de cifras clave, coherente con todos los documentos.
+  \item El acta de un simulacro con las preguntas falladas y su corrección.
+\end{enumerate}
 \end{entregable}
 
 \begin{juez}
 \begin{enumerate}
-  \item \redactar{Pregunta tipo del design event sobre este capítulo.}
+  \item ¿Cuál fue el objetivo de diseño principal de este coche?
+  \item ¿Qué decisión cambiaríais si empezarais de nuevo?
+  \item ¿Qué habéis validado y qué no?
 \end{enumerate}
 \end{juez}

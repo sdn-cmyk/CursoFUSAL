@@ -1,60 +1,167 @@
 % !TeX root = ../../main.tex
 % =====================================================================
 %  Diseño para fabricación y montaje
-%  Responsable: 
-%  Última revisión: 
+%  Responsable:
+%  Última revisión:
 % =====================================================================
 \chapter{Diseño para fabricación y montaje}
 \label{ch:dfm_dfa}
 
 \begin{objetivos}
-  \item \redactar{Objetivo de aprendizaje 1 --- concreto y comprobable.}
-  \item \redactar{Objetivo 2.}
-  \item \redactar{Objetivo 3.}
+  \item Aplicar reglas prácticas de diseño para fabricación (DFM) y montaje (DFA).
+  \item Acotar funcionalmente y usar lo básico de GD\&T.
+  \item Garantizar acceso de herramienta para montar y mantener.
+  \item Especificar tornillería, pares de apriete y frenado.
 \end{objetivos}
 
-\fichasesion{90 min}{\redactar{capítulos previos}}{\redactar{material}}
+\fichasesion{90 minutos}{Capítulos \ref{ch:fabricacion_i} y
+\ref{ch:fabricacion_ii}}%
+{Planos del equipo y una caja de herramientas}
 
+% ---------------------------------------------------------------------
 \section{Reglas prácticas de DFM}
 \label{sec:dfm_dfa:01}
-\pendiente{Pendiente de redactar.}
+\index{DFM}
 
+\begin{enumerate}
+  \item \textbf{Menos piezas.} Cada pieza es un plano, un pedido, una tolerancia
+        y un posible fallo.
+  \item \textbf{Piezas iguales.} Simetrías izquierda--derecha y delante--detrás
+        donde se pueda; si no son iguales, que no se puedan confundir.
+  \item \textbf{Materiales y espesores estándar}, de los que tiene el taller.
+  \item \textbf{Formas que el proceso hace bien} (capítulo \ref{ch:fabricacion_i}).
+  \item \textbf{Una sola referencia} de montaje por pieza, y que esté en el plano.
+\end{enumerate}
+
+% ---------------------------------------------------------------------
 \section{Acotación funcional y GD\&T básico}
 \label{sec:dfm_dfa:02}
-\pendiente{Pendiente de redactar.}
+\index{acotación funcional}\index{GD\&T}
 
+Acotar funcionalmente es acotar lo que importa para que la pieza funcione, desde
+las superficies que la posicionan. Un soporte de diferencial no se acota desde su
+borde exterior sino desde las caras que apoyan en el chasis y hacia los taladros
+del rodamiento.
+
+Lo básico de tolerancias geométricas que conviene saber:
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Tolerancia} & \textbf{Ejemplo en el coche} \\
+\midrule
+Planitud & Cara de apoyo de un soporte \\
+Perpendicularidad & Eje de un taladro respecto a su cara de apoyo \\
+Posición & Patrón de taladros de una brida \\
+Coaxialidad / concentricidad & Asientos de rodamiento de un buje \\
+Paralelismo & Caras de una horquilla de trapecio \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Y el análisis de cadena de cotas: cuando varias piezas se apilan (soporte, chasis,
+espaciador, rótula), sus tolerancias se suman. Se comprueba el caso peor o, con
+muchas piezas, el estadístico, y se decide dónde poner el ajuste
+(capítulo \ref{ch:montaje_alineacion}).
+
+% ---------------------------------------------------------------------
 \section{Accesibilidad de herramienta}
 \label{sec:dfm_dfa:03}
-\pendiente{Pendiente de redactar.}
+\index{accesibilidad}
 
+Cada tornillo del coche tiene que poder apretarse con una herramienta real, con
+espacio para girar la llave al menos un sexto de vuelta y para meter la
+dinamométrica si lleva par. Se comprueba en el CAD con una llave modelada y,
+sobre todo, en el primer montaje real. Lo que se desmonta a menudo (ruedas,
+carrocería, baterías, la tapa de la cadena) se diseña para hacerlo en la parrilla
+en minutos.
+
+% ---------------------------------------------------------------------
 \section{Tornillería, pares y frenado}
 \label{sec:dfm_dfa:04}
-\pendiente{Pendiente de redactar.}
+\index{tornillería}\index{par de apriete}\index{frenado de tornillos}
 
+\begin{itemize}
+  \item \textbf{Calidad} adecuada a la carga (8.8, 10.9, 12.9 en acero) y el
+        reglamento cuando impone un mínimo para uniones críticas.
+  \item \textbf{Par de apriete} calculado para la precarga que se quiere, con el
+        coeficiente de rozamiento real (seco, aceitado, con fijador)
+        \parencite{bickford_bolted_2007}. La tabla de pares va en el plano de
+        conjunto y en la hoja de montaje.
+  \item \textbf{Frenado positivo} en uniones críticas (tuercas autoblocantes,
+        alambre, pasadores) según exija el reglamento, y marca de pintura tras
+        apretar para ver si se ha movido.
+  \item \textbf{Longitud de rosca}: al menos uno a uno y medio diámetros de
+        engrane en acero, más en aluminio, o insertos.
+\end{itemize}
+
+\begin{regla}[tornillería crítica, FS Rules 2026 v1.0]
+\begin{itemize}
+  \item \textbf{Calidad mínima} (T10.1.2): los tornillos críticos son de acero,
+        de métrica 4 y calidad 8.8 como mínimo (métrica 3 y calidad 8.8 en piezas
+        comerciales sin modificar), o mayores si el artículo que los exige lo
+        pide. Por ejemplo, cada anclaje al chasis lleva al menos dos tornillos
+        M8 de calidad 8.8 (T3.16.3).
+  \item \textbf{Frenado positivo} (T10.2.2): alambre de frenado, pasadores,
+        tuercas autoblocantes de anillo de nailon (salvo donde se superen
+        \SI{80}{\celsius}), tuercas de par prevaleciente, chapas de bloqueo y
+        arandelas de lengüeta. Lo que se basa en la precarga o en un adhesivo
+        \emph{no} cuenta como frenado positivo.
+  \item \textbf{Rosca sobrante} (T10.2.4): de cualquier tuerca autoblocante
+        tienen que sobresalir al menos dos hilos completos.
+\end{itemize}
+\end{regla}
+
+% ---------------------------------------------------------------------
 \section{Los errores que repetimos cada año}
 \label{sec:dfm_dfa:05}
-\pendiente{Pendiente de redactar.}
+\index{lecciones aprendidas}
+
+Este apartado se rellena con la experiencia propia del equipo. Errores habituales
+en equipos de Formula Student, para empezar la lista:
+
+\begin{itemize}
+  \item Un tornillo que no se puede apretar con el motor montado.
+  \item Una pieza simétrica que se monta del revés.
+  \item Un rodamiento con ajuste a presión que nadie pidió en el plano.
+  \item Un soporte soldado antes de comprobar la interferencia con la
+        suspensión en bache.
+  \item Una rosca en aluminio que se pasa al tercer montaje.
+\end{itemize}
+
+\pendientedato[lista de errores reales de fabricación y montaje del equipo en las
+últimas temporadas, con la pieza y la corrección]
 
 % ---------------------------------------------------------------------
 %  Cierre del capítulo: los cuatro recuadros son obligatorios.
 % ---------------------------------------------------------------------
 
 \begin{caso}
-\redactar{Qué hicimos nosotros: decisión tomada, datos de partida, resultado en pista y qué haríamos distinto.}
+\pendientedato[ejemplo real de rediseño del equipo por fabricación o montaje:
+pieza antes y después, y qué se ganó]
 \end{caso}
 
 \begin{ojo}
 \begin{itemize}
-  \item \redactar{Error que repetimos cada temporada en este tema.}
+  \item Acotar desde las aristas y no desde las superficies funcionales.
+  \item No poner el par de apriete en ningún sitio.
+  \item Dejar el acceso de herramienta para el montaje real.
+  \item Usar arandela de presión como «frenado» en uniones críticas.
 \end{itemize}
 \end{ojo}
 
 \begin{entregable}
-\redactar{Qué produce el lector al terminar: plantilla, hoja de cálculo, checklist o apartado del informe.}
+\begin{enumerate}
+  \item La tabla de tornillería del subsistema con calidad, par y frenado.
+  \item El análisis de cadena de cotas de un conjunto crítico.
+  \item La revisión de accesibilidad de herramienta del subsistema.
+\end{enumerate}
 \end{entregable}
 
 \begin{juez}
 \begin{enumerate}
-  \item \redactar{Pregunta tipo del design event sobre este capítulo.}
+  \item ¿Cómo garantizáis que este tornillo tiene el par correcto?
+  \item ¿Qué tolerancias tiene este conjunto y dónde está el ajuste?
+  \item ¿Cuánto se tarda en cambiar esta pieza?
 \end{enumerate}
 \end{juez}

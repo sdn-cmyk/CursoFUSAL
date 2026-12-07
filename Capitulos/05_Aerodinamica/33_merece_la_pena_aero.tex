@@ -1,56 +1,211 @@
 % !TeX root = ../../main.tex
 % =====================================================================
 %  ¿Merece la pena el paquete aerodinámico?
-%  Responsable: 
-%  Última revisión: 
+%  Responsable:
+%  Última revisión:
 % =====================================================================
 \chapter{¿Merece la pena el paquete aerodinámico?}
 \label{ch:merece_la_pena_aero}
 
 \begin{objetivos}
-  \item \redactar{Objetivo de aprendizaje 1 --- concreto y comprobable.}
-  \item \redactar{Objetivo 2.}
-  \item \redactar{Objetivo 3.}
+  \item Calcular cuánto gana o pierde el coche en cada evento con y sin paquete
+        aerodinámico.
+  \item Plantear el compromiso entre carga, resistencia y masa con números, no
+        con intuiciones.
+  \item Situar el centro de presiones y comprobar su efecto en el equilibrio.
+  \item Defender ante un juez la decisión de llevar, o no llevar, alerones.
 \end{objetivos}
 
-\fichasesion{90 min}{\redactar{capítulos previos}}{\redactar{material}}
+\fichasesion{90 minutos}{Capítulos \ref{ch:simulacion_vuelta} y
+\ref{ch:fundamentos_aerodinamica}}%
+{El simulador \texttt{Codigo/dinamica/simulacion\_vuelta.py}}
 
+La pregunta del título es la que más discusiones provoca en un equipo de Formula
+Student, y casi siempre se discute mal: a favor, «todos los equipos buenos llevan
+alerones»; en contra, «pesan mucho y a esas velocidades no hacen nada». Las dos
+frases son ciertas a medias, y ninguna contesta la pregunta. La contesta el
+simulador de vuelta del capítulo \ref{ch:simulacion_vuelta}.
+
+% ---------------------------------------------------------------------
 \section{Sensibilidad de cada evento}
 \label{sec:merece_la_pena_aero:01}
-\pendiente{Pendiente de redactar.}
+\index{paquete aerodinámico}
 
+El paquete aerodinámico afecta a cada evento de forma distinta. El simulador,
+con los datos del coche y el agarre supuesto $\mu=\num{1,4}$, compara el coche con
+el paquete declarado ($\ClA = \SI{1,32}{\meter\squared}$,
+$\CdA=\SI{0,66}{\meter\squared}$, \SI{33}{\kilogram}) y sin él (sin carga,
+\SI{33}{\kilogram} menos y un $\CdA$ supuesto de \SI{0,40}{\meter\squared} para el
+coche desnudo):
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}Xrrr@{}}
+\toprule
+\textbf{Evento} & \textbf{Sin aero} & \textbf{Con aero} & \textbf{Diferencia} \\
+\midrule
+\textit{Acceleration} (\SI{75}{\meter}) & \SI{5,03}{\second} & \SI{5,30}{\second} & $+\SI{0,27}{\second}$ \\
+\textit{Skidpad} (una vuelta) & \SI{5,12}{\second} & \SI{5,05}{\second} & $-\SI{0,07}{\second}$ \\
+Vuelta de autocross (\SI{949}{\meter}) & \SI{56,53}{\second} & \SI{55,70}{\second} & $-\SI{0,82}{\second}$ \\
+\textit{Endurance} (\num{22} vueltas, aprox.) & --- & --- & $\approx -\SI{18}{\second}$ \\
+Energía en rueda por vuelta & \SI{232}{\watt\hour} & \SI{256}{\watt\hour} & $+\SI{11}{\percent}$ \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{clave}
+Con estos supuestos, el paquete \textbf{gana en los eventos que más puntúan}
+(autocross y endurance, donde la ganancia se multiplica por el número de vueltas),
+\textbf{pierde en la aceleración} y \textbf{cuesta un \SI{11}{\percent} de
+energía}, que se paga en el evento de eficiencia y en el tamaño del acumulador
+(capítulo \ref{ch:eficiencia_energetica}). La respuesta a «¿merece la pena?» no es
+sí o no: es este balance, pasado a puntos con las fórmulas de puntuación del
+reglamento.
+\end{clave}
+
+\begin{ojo}
+El resultado depende del $\CdA$ del coche sin alerones, que aquí es un
+\textbf{supuesto}, y del agarre, que también lo es. Antes de tomar la decisión
+con estos números hay que repetirla con el $\CdA$ medido o calculado del coche
+desnudo y con el $\mu$ del skidpad. La tendencia es sólida; las cifras, no.
+\end{ojo}
+
+% ---------------------------------------------------------------------
 \section{Compromiso carga-resistencia}
 \label{sec:merece_la_pena_aero:02}
-\pendiente{Pendiente de redactar.}
+\index{eficiencia aerodinámica}
 
+Más carga cuesta más resistencia y más masa. La figura
+\ref{fig:aero:barrido} barre el $\ClA$ del paquete manteniendo $L/D=2$ y sumando
+\SI{25}{\kilogram} por cada \si{\meter\squared} de $\ClA$ (una regla de masa
+ilustrativa): el tiempo de vuelta mejora de forma casi lineal, a razón de algo
+más de medio segundo por \si{\meter\squared}, porque en este circuito revirado la
+resistencia apenas penaliza.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[cursoplot, height=5.4cm, width=0.75\linewidth,
+  xlabel={$\ClA$ del paquete (\si{\meter\squared})},
+  ylabel={tiempo de vuelta (\si{\second})},
+  xmin=0, xmax=3, ymin=54.8, ymax=56.8]
+\addplot[curvaA,mark=*,mark size=1.2pt] table[x=ClA,y=t_vuelta] {Codigo/dinamica/vuelta_aero.dat};
+\draw[cursomarca] (axis cs:1.32,54.8) -- (axis cs:1.32,56.8);
+\node[cursonota,anchor=south west] at (axis cs:1.35,56.4) {\scriptsize paquete actual};
+\end{axis}
+\end{tikzpicture}
+\caption[Tiempo de vuelta frente a carga aerodinámica]{Tiempo de vuelta en el
+circuito sintético frente al $\ClA$ del paquete, con $L/D=2$ y una masa del
+paquete proporcional a su carga (supuestos ilustrativos). Datos de
+\texttt{Codigo/dinamica/simulacion\_vuelta.py}.}
+\label{fig:aero:barrido}
+\end{figure}
+
+Lo que la figura no enseña es el límite práctico: más $\ClA$ exige más superficie
+de alerón, que el reglamento limita en tamaño y posición; más ángulo, que acerca
+al desprendimiento; y más rigidez en los soportes. A partir de cierto punto la
+carga se paga con fiabilidad, que es la moneda más cara del capítulo
+\ref{ch:formula_student}.
+
+% ---------------------------------------------------------------------
 \section{Balance aerodinámico y centro de presiones}
 \label{sec:merece_la_pena_aero:03}
-\pendiente{Pendiente de redactar.}
+\index{centro de presiones}\index{balance aerodinámico}
 
+El \textbf{balance aerodinámico} es la fracción de la carga que cae sobre el eje
+delantero; el punto donde se aplica la resultante es el \textbf{centro de
+presiones} ($\CoP$). Si el balance aerodinámico es distinto del reparto de
+pesos, el reparto de carga vertical \emph{cambia con la velocidad}:
+
+\begin{equation}
+  \text{reparto delantero}(V) =
+  \frac{m\,g\,\chi_m + \chi_a\,\qdin\,\ClA}{m\,g + \qdin\,\ClA}
+  \label{eq:reparto_aero}
+\end{equation}
+
+con $\chi_m$ el reparto de masas delantero y $\chi_a$ el balance aerodinámico. Con
+$\chi_m = \num{0,40}$ y $\chi_a=\num{0,45}$, el reparto pasa del
+\SI{40,0}{\percent} parado al \SI{40,5}{\percent} a \SI{80}{\kilo\meter\per\hour}
+y al \SI{41}{\percent} a \SI{120}{\kilo\meter\per\hour}. Es un desplazamiento
+pequeño y hacia delante: el coche gana un poco de agarre delantero relativo con
+la velocidad, es decir, tiende ligeramente al sobreviraje en curvas rápidas.
+
+\begin{clave}
+La regla de partida es colocar el balance aerodinámico \textbf{cerca del reparto
+de pesos, o ligeramente por detrás}, para que el coche no se vuelva más
+sobrevirador al aumentar la velocidad. Un balance muy adelantado da un coche
+estupendo en el skidpad y nervioso en la curva más rápida del endurance.
+\end{clave}
+
+El balance tampoco es constante: cambia con la altura y el cabeceo, sobre todo si
+hay elementos en efecto suelo (capítulo \ref{ch:interaccion_aero_suspension}).
+
+% ---------------------------------------------------------------------
 \section{Decidir con datos, no con opiniones}
 \label{sec:merece_la_pena_aero:04}
-\pendiente{Pendiente de redactar.}
+
+El procedimiento para decidir, que se repite cada temporada:
+
+\begin{enumerate}
+  \item \textbf{Datos de partida}: masa y $\CdA$ del coche sin aerodinámica,
+        agarre medido, curva del motor, circuitos de la competición.
+  \item \textbf{Simulación} de los cuatro eventos con y sin paquete, y con dos o
+        tres paquetes candidatos (distinto $\ClA$, $L/D$ y masa).
+  \item \textbf{Paso a puntos} con las fórmulas de puntuación del reglamento
+        vigente. Un segundo en el endurance y un segundo en la aceleración no
+        valen lo mismo.
+  \item \textbf{Coste y riesgo}: horas de diseño y fabricación, coste en el
+        informe del capítulo \ref{ch:evento_costes}, y probabilidad de que un
+        soporte falle.
+  \item \textbf{Decisión escrita} en un registro de decisión (capítulo
+        \ref{ch:proceso_diseno}).
+\end{enumerate}
 
 % ---------------------------------------------------------------------
 %  Cierre del capítulo: los cuatro recuadros son obligatorios.
 % ---------------------------------------------------------------------
 
-\begin{caso}
-\redactar{Qué hicimos nosotros: decisión tomada, datos de partida, resultado en pista y qué haríamos distinto.}
+\begin{caso}[33 kilogramos a juicio]
+El coche lleva un paquete de \SI{33}{\kilogram}, el \SI{11}{\percent} de su masa
+sin piloto, con una prioridad declarada de baja resistencia
+\parencite{fusal_calcs_2026}. Con el simulador y los supuestos de este capítulo,
+el paquete compensa en autocross y endurance y cuesta en aceleración y energía.
+La conclusión es razonable, pero se apoya en tres números sin medir: el $\CdA$ del
+coche desnudo, el agarre y la carga real del paquete, que hoy procede de la hoja
+de cálculo y no de un ensayo.
+
+\medskip
+\pendientedato[la masa real del paquete pesada pieza a pieza, la carga medida en
+pista (capítulo \ref{ch:ensayos_pista_aero}), el $\CdA$ del coche desnudo y el
+paso de tiempos a puntos con las fórmulas del reglamento]
 \end{caso}
 
 \begin{ojo}
 \begin{itemize}
-  \item \redactar{Error que repetimos cada temporada en este tema.}
+  \item Decidir llevar alerones porque los llevan los demás.
+  \item Mirar solo la carga y olvidar masa, resistencia y energía.
+  \item Simular un circuito con rectas largas y concluir que la aerodinámica no
+        compensa (o al revés).
+  \item No pasar los segundos a puntos.
+  \item Colocar el balance aerodinámico muy por delante del reparto de pesos.
 \end{itemize}
 \end{ojo}
 
 \begin{entregable}
-\redactar{Qué produce el lector al terminar: plantilla, hoja de cálculo, checklist o apartado del informe.}
+\begin{enumerate}
+  \item La tabla de tiempos por evento con y sin paquete, y su paso a puntos.
+  \item El registro de decisión del paquete aerodinámico de la temporada.
+  \item El balance aerodinámico objetivo y su justificación.
+\end{enumerate}
 \end{entregable}
 
 \begin{juez}
 \begin{enumerate}
-  \item \redactar{Pregunta tipo del design event sobre este capítulo.}
+  \item ¿Cuántos puntos os da el paquete aerodinámico? ¿Cómo lo habéis calculado?
+  \item ¿Cuánto pesa y cuánto cuesta en energía?
+  \item ¿Dónde está el centro de presiones respecto del centro de gravedad?
+  \item ¿Qué cambia en el equilibrio del coche entre \SI{40}{} y
+        \SI{90}{\kilo\meter\per\hour}?
+  \item Si mañana os quitaran los alerones, ¿qué tiempo perderíais en el
+        endurance?
 \end{enumerate}
 \end{juez}

@@ -1,60 +1,149 @@
 % !TeX root = ../../main.tex
 % =====================================================================
 %  Procesos de fabricación II: unión, aditiva y compuestos
-%  Responsable: 
-%  Última revisión: 
+%  Responsable:
+%  Última revisión:
 % =====================================================================
 \chapter{Procesos de fabricación II: unión, aditiva y compuestos}
 \label{ch:fabricacion_ii}
 
 \begin{objetivos}
-  \item \redactar{Objetivo de aprendizaje 1 --- concreto y comprobable.}
-  \item \redactar{Objetivo 2.}
-  \item \redactar{Objetivo 3.}
+  \item Conocer el efecto de la soldadura TIG en acero y en aluminio.
+  \item Elegir tratamientos térmicos y superficiales con criterio.
+  \item Saber cuándo una pieza de fabricación aditiva puede ser estructural.
+  \item Diseñar uniones con adhesivo y evitar la corrosión galvánica.
 \end{objetivos}
 
-\fichasesion{90 min}{\redactar{capítulos previos}}{\redactar{material}}
+\fichasesion{90 minutos}{Capítulos \ref{ch:materiales_compuestos},
+\ref{ch:fabricacion_tubular} y \ref{ch:fabricacion_i}}%
+{Probetas soldadas y piezas impresas del taller}
 
+% ---------------------------------------------------------------------
 \section{Soldadura TIG de acero y aluminio}
 \label{sec:fabricacion_ii:01}
-\pendiente{Pendiente de redactar.}
+\index{soldadura TIG}
 
+La soldadura TIG es la habitual para el chasis tubular y los soportes. Lo que
+cambia entre materiales:
+
+\begin{description}
+  \item[Acero al carbono y de baja aleación.] Suelda bien. Los aceros de
+        temple y revenido (como el 25CrMo4 o el 4130) pierden resistencia en la
+        zona afectada térmicamente y pueden fragilizarse si se enfrían deprisa;
+        el cálculo se hace con las propiedades de la zona soldada, no con las del
+        tubo de catálogo (capítulo \ref{ch:fabricacion_tubular}).
+  \item[Aluminio.] Necesita corriente alterna, limpieza extrema y un soldador con
+        experiencia. Las aleaciones tratadas térmicamente (6061-T6, 7075-T6)
+        pierden buena parte de su resistencia junto al cordón, y el 7075 se
+        considera prácticamente no soldable. Un soporte de aluminio soldado se
+        calcula con las propiedades recocidas o se vuelve a tratar después.
+\end{description}
+
+La soldadura también deforma: el cordón contrae al enfriar y tira de la pieza.
+Utillaje, orden de soldadura y puntos de fijación controlan la deformación.
+
+% ---------------------------------------------------------------------
 \section{Tratamientos térmicos y superficiales}
 \label{sec:fabricacion_ii:02}
-\pendiente{Pendiente de redactar.}
+\index{tratamiento térmico}\index{anodizado}
 
+\begin{itemize}
+  \item \textbf{Temple y revenido} de piezas de acero (puntas de palier, ejes):
+        sube la resistencia y la de fatiga.
+  \item \textbf{Bonificado y envejecido} del aluminio después de mecanizar o
+        soldar, para recuperar el estado T6.
+  \item \textbf{Anodizado} del aluminio: protege contra la corrosión y aísla
+        eléctricamente. Añade algunas micras: hay que tenerlo en cuenta en
+        ajustes y roscas.
+  \item \textbf{Pintura o polvo} del chasis de acero, y \textbf{zincado} de piezas
+        pequeñas.
+\end{itemize}
+
+El tratamiento se indica en el plano, y su efecto (en dimensiones y en
+propiedades) se considera en el cálculo \parencite{ashby_materials_2016}.
+
+% ---------------------------------------------------------------------
 \section{Fabricación aditiva y su uso estructural}
 \label{sec:fabricacion_ii:03}
-\pendiente{Pendiente de redactar.}
+\index{fabricación aditiva}
 
+\begin{description}
+  \item[Polímero (FDM, SLS, resina).] Utillajes, plantillas, carcasas, conductos,
+        prototipos de ajuste. Estructural solo para cargas bajas y con mucho
+        margen: las propiedades dependen de la orientación de impresión, la
+        temperatura y la humedad.
+  \item[Metal (fusión de lecho de polvo).] Puede ser estructural, y es la vía
+        natural de las piezas de optimización topológica. Pero las propiedades a
+        fatiga dependen de la porosidad y del acabado superficial, y casi siempre
+        hace falta mecanizar las superficies funcionales y tratar la pieza.
+\end{description}
+
+Regla del equipo: una pieza impresa que lleve carga se calcula con propiedades
+medidas en probetas impresas en la misma orientación, o no se monta.
+
+% ---------------------------------------------------------------------
 \section{Compuestos y adhesivos estructurales}
 \label{sec:fabricacion_ii:04}
-\pendiente{Pendiente de redactar.}
+\index{adhesivo estructural}
 
+El laminado de compuestos se trata en el capítulo
+\ref{ch:materiales_compuestos}. Aquí interesa la unión: insertos metálicos en
+paneles sándwich, y uniones pegadas entre metal y compuesto o entre piezas de
+compuesto. Para que una unión pegada funcione:
+
+\begin{itemize}
+  \item preparación superficial (lijado, desengrase, a veces imprimación): es la
+        causa del fallo en la mayoría de uniones pegadas que fallan;
+  \item espesor de adhesivo controlado (con microesferas o separadores);
+  \item cargar la unión a cortadura, nunca a pelado;
+  \item curado según la ficha, con temperatura controlada;
+  \item validar con probetas del mismo proceso
+        \parencite{daniel_engineering_2006}.
+\end{itemize}
+
+% ---------------------------------------------------------------------
 \section{Corrosión galvánica}
 \label{sec:fabricacion_ii:05}
-\pendiente{Pendiente de redactar.}
+\index{corrosión galvánica}
+
+Dos metales distintos en contacto con un electrolito (agua, sal, refrigerante)
+forman una pila y el menos noble se corroe. Los pares peligrosos en el coche:
+\textbf{fibra de carbono con aluminio} (el carbono es muy noble y el aluminio se
+corroe rápido), acero inoxidable con aluminio, y cobre o latón con aluminio en el
+circuito de refrigeración. Se evita aislando: capa de fibra de vidrio entre carbono
+y aluminio, anodizado, arandelas aislantes o sellador.
 
 % ---------------------------------------------------------------------
 %  Cierre del capítulo: los cuatro recuadros son obligatorios.
 % ---------------------------------------------------------------------
 
 \begin{caso}
-\redactar{Qué hicimos nosotros: decisión tomada, datos de partida, resultado en pista y qué haríamos distinto.}
+\pendientedato[procedimiento de soldadura del chasis del equipo (material,
+aporte, quién suelda), piezas impresas que lleva el coche y uniones pegadas o con
+insertos]
 \end{caso}
 
 \begin{ojo}
 \begin{itemize}
-  \item \redactar{Error que repetimos cada temporada en este tema.}
+  \item Calcular una pieza soldada con las propiedades del material sin soldar.
+  \item Soldar 7075.
+  \item Montar una pieza impresa estructural sin probetas.
+  \item Atornillar aluminio directamente a fibra de carbono.
 \end{itemize}
 \end{ojo}
 
 \begin{entregable}
-\redactar{Qué produce el lector al terminar: plantilla, hoja de cálculo, checklist o apartado del informe.}
+\begin{enumerate}
+  \item La hoja de procesos de unión del subsistema con materiales y
+        tratamientos.
+  \item La justificación de cualquier pieza impresa que lleve carga.
+\end{enumerate}
 \end{entregable}
 
 \begin{juez}
 \begin{enumerate}
-  \item \redactar{Pregunta tipo del design event sobre este capítulo.}
+  \item ¿Qué propiedades usáis para la zona soldada?
+  \item ¿Cómo habéis validado esta unión pegada?
+  \item ¿Cómo evitáis la corrosión entre el carbono y el aluminio?
 \end{enumerate}
 \end{juez}

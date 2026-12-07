@@ -34,16 +34,91 @@ Revisión           & Qué haríamos distinto tras ver el resultado \\
 
 \section{Hoja de puesta a punto}
 \label{sec:plantilla_setup}
-\pendiente{Volcar aquí la hoja de setup real del equipo (capítulo \ref{ch:puesta_a_punto}).}
+Una hoja por salida a pista. Se rellena antes de salir (configuración) y al
+volver (comentario del piloto y datos). Capítulo \ref{ch:puesta_a_punto}.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.8}
+\begin{tabular}{@{}p{4.2cm}p{2.8cm}p{2.8cm}p{3.2cm}@{}}
+\toprule
+\textbf{Parámetro} & \textbf{Delante} & \textbf{Detrás} & \textbf{Cambio} \\
+\midrule
+Presión en frío (\si{\bar}) & & & \\
+Caída estática (\si{\degree}) & & & \\
+Convergencia (\si{\milli\meter} o \si{\degree}) & & & \\
+Altura de marcha (\si{\milli\meter}) & & & \\
+Muelle (\si{\newton\per\milli\meter}) & & & \\
+Amortiguador: clics bump / rebote & & & \\
+Barra estabilizadora & & & \\
+Reparto de frenada (\si{\percent}) & \multicolumn{2}{c}{} & \\
+Alerones (posición) & & & \\
+Relación / diferencial & \multicolumn{2}{c}{} & \\
+\midrule
+\multicolumn{4}{@{}l}{Piloto, pista, temperatura, neumáticos (juego y vueltas):} \\
+\multicolumn{4}{@{}l}{Comentario del piloto (entrada, vértice, salida):} \\
+\multicolumn{4}{@{}l}{Tiempos y canales de datos revisados:} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\pendiente{Sustituir por la hoja de setup real del equipo cuando exista.}
 
 \section{Parte de ensayo}
 \label{sec:plantilla_ensayo}
-\pendiente{Objetivo del ensayo, configuración, condiciones, resultados y conclusión (capítulo \ref{ch:piloto_ensayos_pista}).}
+Uno por ensayo (capítulos \ref{ch:ensayo_adquisicion_datos} y
+\ref{ch:piloto_ensayos_pista}).
+
+\begin{center}
+\begin{tabular}{@{}p{4cm}p{9.5cm}@{}}
+\toprule
+\textbf{Campo} & \textbf{Contenido} \\
+\midrule
+Identificador y fecha & ENS-\textit{aaaa}-\textit{mm}-\textit{dd}-\textit{nn} \\
+Objetivo e hipótesis & Qué pregunta responde y qué esperamos ver \\
+Configuración & Hoja de puesta a punto de referencia \\
+Condiciones & Pista, temperatura de aire y asfalto, piloto, neumáticos \\
+Instrumentación & Canales, frecuencias y calibraciones \\
+Plan & Tandas, vueltas y cambios entre tandas \\
+Resultados & Datos (ruta de la carpeta) y observaciones \\
+Incidencias & Fallos, roturas y su causa \\
+Conclusión & ¿Se confirma la hipótesis? ¿Qué se cambia? \\
+\bottomrule
+\end{tabular}
+\end{center}
 
 \section{Ficha de caso de carga}
 \label{sec:plantilla_cargas}
-\pendiente{Tabla de casos de carga con factores y coeficientes de seguridad (capítulo \ref{ch:casos_carga}).}
+Una por componente estructural (capítulo \ref{ch:casos_carga}).
+
+\begin{center}
+\renewcommand{\arraystretch}{1.8}
+\begin{tabular}{@{}p{2.8cm}p{1.6cm}p{1.6cm}p{1.6cm}p{2cm}p{2.2cm}@{}}
+\toprule
+\textbf{Caso} & $a_x$ (\si{\gacc}) & $a_y$ (\si{\gacc}) & $a_z$ (\si{\gacc}) &
+\textbf{Factor} & \textbf{CS mínimo} \\
+\midrule
+Frenada máxima & & & & & \\
+Curva máxima & & & & & \\
+Bache & & & & & \\
+Frenada en curva & & & & & \\
+Aceleración & & & & & \\
+\midrule
+\multicolumn{6}{@{}l}{Componente, material, criterio de fallo, origen de las
+aceleraciones:} \\
+\bottomrule
+\end{tabular}
+\end{center}
 
 \section{Documento de traspaso}
 \label{sec:plantilla_traspaso}
-\pendiente{Contenido mínimo del traspaso de un subsistema (capítulo \ref{ch:documentacion_traspaso}).}
+Contenido mínimo (capítulo \ref{ch:documentacion_traspaso}):
+
+\begin{enumerate}
+  \item Subsistema, autor, fecha y sucesor.
+  \item Estado: hecho, validado, pendiente.
+  \item Dónde está todo: CAD, cálculos, datos, planos (rutas).
+  \item Decisiones abiertas y por qué.
+  \item Problemas conocidos y datos que faltan.
+  \item Proveedores, patrocinadores y contactos.
+  \item Lo que haría distinto.
+\end{enumerate}

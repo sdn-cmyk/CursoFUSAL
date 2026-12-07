@@ -80,7 +80,7 @@ lateral, y es un momento que hay que llevar hasta la mangueta.
 \label{sec:mecanica_aplicada:02}
 \index{pandeo}
 
-\subsection{Las tres preguntas}
+\subsection{Las cuatro preguntas}
 
 Antes de dimensionar cualquier pieza hay que saber qué la limita, porque cada
 límite se combate de forma distinta y a veces con soluciones opuestas:
@@ -147,7 +147,7 @@ Empotrado--libre       & 2{,}0 & Voladizo \\
 \end{tabular}
 \end{center}
 
-Para el caso normal en suspensión --- rótula en los dos extremos --- $K = 1$, que
+Para el caso normal en suspensión ---rótula en los dos extremos--- $K = 1$, que
 es el peor caso razonable. Conviene usarlo aunque haya algo de empotramiento: la
 diferencia entre $K=1$ y $K=0{,}7$ duplica la carga crítica, y esa no es una
 apuesta que merezca la pena hacer.
@@ -159,7 +159,7 @@ $A \approx 2\pi r_m t$ e $I \approx \pi r_m^3 t$. Sustituyendo en
 $P_{cr} \propto r_m^2$.
 
 Traducido: \textbf{duplicar el diámetro de un tubo, adelgazando la pared para
-mantener el peso, multiplica por cuatro la carga de pandeo.} Por eso los
+mantener la masa, multiplica por cuatro la carga de pandeo.} Por eso los
 trapecios son tubos de diámetro grande y pared fina, y por eso el límite práctico
 no lo pone el cálculo sino la pared mínima que se puede soldar, el pandeo local
 de la pared y lo que exija el reglamento.
@@ -167,7 +167,7 @@ de la pared y lo que exija el reglamento.
 
 La fórmula de Euler solo vale para barras esbeltas. Para esbelteces bajas
 ($\lambda = KL/r_g$ pequeño, con $r_g=\sqrt{I/A}$ el radio de giro) el fallo pasa
-a ser plastificación y hay que usar una curva de transición --- por ejemplo la
+a ser plastificación y hay que usar una curva de transición ---por ejemplo la
 parábola de Johnson. En la práctica: si la carga de Euler sale por encima de la
 carga de plastificación $A\,S_y$, el pandeo no es el modo crítico y hay que
 comprobar resistencia.
@@ -240,7 +240,7 @@ El efecto de una entalla se recoge con el factor de concentración $K_t$
   \label{eq:kf}
 \end{equation}
 
-Y cuando la carga cíclica se superpone a una carga media --- lo habitual --- se
+Y cuando la carga cíclica se superpone a una carga media ---lo habitual--- se
 comprueba con un criterio como el de Goodman:
 
 \begin{equation}
@@ -251,7 +251,7 @@ comprueba con un criterio como el de Goodman:
 \begin{clave}
 En fatiga, la geometría manda sobre el material. Un radio de acuerdo generoso, un
 buen acabado superficial y evitar cambios bruscos de sección hacen más por la
-vida de una pieza que subir de grado de material --- que además, al ser más
+vida de una pieza que subir de grado de material ---que además, al ser más
 resistente, suele ser \emph{más} sensible a la entalla.
 \end{clave}
 
@@ -269,7 +269,7 @@ incorrecta.
 Un tornillo bien apretado no es un tornillo que sujeta: es un tornillo que
 \emph{comprime} las piezas entre sí con una fuerza mucho mayor que la carga
 externa. Mientras esa compresión no desaparezca, la unión no se mueve, no vibra y
---- esto es lo importante --- el tornillo apenas ve la carga variable.
+---esto es lo importante--- el tornillo apenas ve la carga variable.
 
 La precarga recomendada es una fracción alta de la carga de prueba del tornillo:
 
@@ -286,7 +286,7 @@ con $A_t$ el área resistente a tracción y $S_p$ la carga de prueba del grado:
 \toprule
 \textbf{Grado} & {$S_p$ (\si{\mega\pascal})} & {$S_{ut}$ (\si{\mega\pascal})} \\
 \midrule
-8.8  & 600 & 800 \\
+8.8  & 600 & 830 \\
 10.9 & 830 & 1040 \\
 12.9 & 970 & 1220 \\
 \bottomrule
@@ -306,8 +306,8 @@ con $d$ el diámetro nominal y $K$ un coeficiente que vale aproximadamente
 \num{0.20} en seco y \num{0.15} lubricado.
 
 \begin{ojo}
-El coeficiente $K$ tiene una dispersión enorme --- fácilmente $\pm\SI{25}{\percent}$
---- porque depende del rozamiento en la rosca y bajo la cabeza, que a su vez
+El coeficiente $K$ tiene una dispersión enorme ---fácilmente $\pm\SI{25}{\percent}$---
+porque depende del rozamiento en la rosca y bajo la cabeza, que a su vez
 depende del acabado, la lubricación y si el tornillo es nuevo. Es decir:
 \textbf{una llave dinamométrica controla el par, no la precarga}. Es lo mejor que
 tenemos en el taller, pero hay que saber que el número real de precarga tiene esa
@@ -355,10 +355,11 @@ punto es más importante que comprobar la tensión del tornillo.
 \begin{regla}[frenado de tornillería]
 El reglamento exige \emph{frenado positivo} en los tornillos críticos: elementos
 que impidan mecánicamente el aflojamiento, como tuercas autoblocantes, tuerca
-almenada con pasador o alambre de frenado. Los adhesivos de bloqueo de roscas
-habitualmente \textbf{no} se aceptan por sí solos como frenado positivo.
-Compruébalo en el artículo correspondiente del reglamento vigente antes de
-diseñar la unión: es un motivo clásico de rechazo en la revisión técnica.
+almenada con pasador o alambre de frenado. Los adhesivos de bloqueo de roscas y
+cualquier sistema que confíe solo en la precarga \textbf{no} cuentan como frenado
+positivo (T10.2.2, FS Rules 2026 v1.0). Compruébalo en la versión vigente antes
+de diseñar la unión: es un motivo clásico de rechazo en la revisión técnica. La
+lista completa está en el capítulo \ref{ch:dfm_dfa}.
 \end{regla}
 
 % ---------------------------------------------------------------------
@@ -368,7 +369,7 @@ diseñar la unión: es un motivo clásico de rechazo en la revisión técnica.
 
 \subsection{El dato que casi nadie espera}
 
-La rigidez específica --- módulo elástico dividido por densidad --- de casi todos
+La rigidez específica ---módulo elástico dividido por densidad--- de casi todos
 los metales estructurales es prácticamente la misma:
 
 \begin{center}
@@ -470,8 +471,8 @@ capítulo y solo se puede escribir mirando piezas rotas.}
         realmente la pieza.
   \item Aplicar un coeficiente de seguridad genérico a un caso de carga que nadie
         ha definido: el coeficiente no arregla que la carga esté mal.
-  \item Apretar «a sensación». La diferencia entre un tornillo M8 bien apretado y
-        uno apretado con fuerza es de más del doble de precarga.
+  \item Apretar «a sensación». Entre dos personas que aprietan el mismo M8 a
+        mano, la precarga puede variar más del doble.
   \item No documentar los pares de apriete: si no están en una tabla, en el
         montaje cada uno usa el suyo.
 \end{itemize}

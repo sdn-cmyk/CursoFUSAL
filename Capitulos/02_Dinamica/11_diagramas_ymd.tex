@@ -29,9 +29,9 @@ pero no dice qué margen de maniobra le queda al piloto cuando llega.
 
 El \textbf{diagrama de momento de guiñada} ---\emph{Yaw Moment Diagram} (YMD),
 o método del momento de Milliken (MMM)--- contesta las dos a la vez
-\cite{milliken_rcvd_1995}. Es, con diferencia, la herramienta de dinámica
-vehicular que más información da por línea de código, y la que mejor queda en
-un design event si se sabe explicar.
+\cite{milliken_rcvd_1995}. Es la herramienta de dinámica vehicular con mejor
+relación entre lo que cuesta implementarla y lo que aporta, y una de las que
+mejor demuestran criterio en el design event cuando se sabe interpretar.
 
 % ---------------------------------------------------------------------
 \section{Construcción del diagrama YMD/MMM}
@@ -82,11 +82,10 @@ ocultos del paquete aerodinámico que el capítulo
 
 \subsection{El bucle que hay que iterar}
 
-Hay una pescadilla que se muerde la cola: la transferencia de carga depende de
-$\ay$, y $\ay$ depende de las fuerzas laterales, que dependen de la carga de
-cada rueda. No se puede resolver de un tirón, así que se itera
-(\cref{fig:ymd:bucle}). Con relajación, porque cerca del límite el punto fijo
-oscila si se aplica entero.
+El cálculo es implícito: la transferencia de carga depende de $\ay$, y $\ay$
+depende de las fuerzas laterales, que a su vez dependen de la carga de cada
+rueda. No hay solución cerrada, así que se itera (\cref{fig:ymd:bucle}), y con
+relajación: cerca del límite el punto fijo oscila si se aplica entero.
 
 \begin{figure}[htbp]
 \centering
@@ -133,8 +132,8 @@ $\beta$ y $\delta$ de la malla.}
 \index{YMD!lectura}
 
 La \cref{fig:ymd:diagrama} es el diagrama de un coche de Formula Student
-genérico. Cuesta un rato entenderlo la primera vez, así que conviene leerlo por
-partes.
+genérico. No es un gráfico que se lea de un vistazo, así que conviene abordarlo
+por partes.
 
 \begin{description}[leftmargin=0pt,labelsep=0pt,style=nextline]
   \item[Las dos familias de líneas] Una familia es $\delta$ constante ---lo que
@@ -189,12 +188,13 @@ puede sostener.}
 \end{figure}
 
 \begin{ojo}
-El diagrama es \textbf{simétrico respecto del origen}, así que uno dado la
-vuelta parece perfectamente correcto. Es la trampa de signos del apartado
-\ref{sec:regimen_estacionario:01} otra vez, y aquí no se detecta a ojo: hay que
-comprobarla a propósito con un caso conocido. En \texttt{ymd.py} la
-comprobación es que girando el volante a la derecha salgan $\ay$ y $N$
-positivos, y que un coche con el peso muy adelantado salga estable.
+El diagrama es \textbf{simétrico respecto del origen}, de modo que uno con los
+signos invertidos resulta indistinguible de uno correcto. Es de nuevo la trampa
+del apartado \ref{sec:regimen_estacionario:01}, y aquí no basta con inspeccionar
+el resultado: hay que comprobarla explícitamente contra un caso de referencia.
+En \texttt{ymd.py} la comprobación consiste en verificar que girando el volante
+a la derecha resulten $\ay$ y $N$ positivos, y que un coche con el peso muy
+adelantado resulte estable.
 \end{ojo}
 
 % ---------------------------------------------------------------------
@@ -328,8 +328,8 @@ entradas de las que depende todo:
         sin la rigidez a balanceo del capítulo \ref{ch:regimen_estacionario}.
 \end{enumerate}
 
-Con lo que hay, el diagrama saldría, pero sería un dibujo bonito de un coche
-que no es el nuestro. Lo honesto ---y lo que hay que decir en el design
+Con lo que hay hoy el diagrama se podría generar, pero describiría un coche que
+no es el nuestro. Lo correcto ---y lo que hay que declarar en el design
 event--- es que el diagrama es el paso siguiente y no un paso dado.
 
 \medskip
@@ -340,8 +340,8 @@ trasero, o cuánto margen de $\LLTD$ hay antes de que el coche se vuelva
 desagradable. Eso vale desde hoy y no depende de tener el neumático.
 
 \medskip
-\otrodia[Faltan el diagrama con nuestros parámetros, el $\LLTD$ elegido y la
-justificación de por qué ese y no otro.]
+\pendientedato[el diagrama con nuestros parámetros, el $\LLTD$ elegido y la
+justificación de por qué ese y no otro]
 \end{caso}
 
 \begin{ojo}

@@ -1,60 +1,514 @@
 % !TeX root = ../../main.tex
 % =====================================================================
 %  Caminos de carga y diseño de nodos
-%  Responsable: 
-%  Última revisión: 
+%  Responsable:
+%  Última revisión:
 % =====================================================================
 \chapter{Caminos de carga y diseño de nodos}
 \label{ch:caminos_carga_nodos}
 
 \begin{objetivos}
-  \item \redactar{Objetivo de aprendizaje 1 --- concreto y comprobable.}
-  \item \redactar{Objetivo 2.}
-  \item \redactar{Objetivo 3.}
+  \item Seguir una carga desde el punto donde entra en el chasis hasta donde
+        sale y comprobar que cada tubo de la ruta trabaja a tracción o compresión.
+  \item Triangular una estructura y verificar con un recuento sencillo que no
+        es un mecanismo.
+  \item Diseñar un nodo en el que los ejes de los tubos concurran y las cargas
+        lleguen sin excentricidad.
+  \item Resolver los anclajes de suspensión de modo que la carga entre en un
+        nodo triangulado, y decidir cuándo un refuerzo local compensa.
+  \item Reconocer los errores de diseño de nodos que se repiten en los chasis
+        tubulares y detectarlos en una revisión.
 \end{objetivos}
 
-\fichasesion{90 min}{\redactar{capítulos previos}}{\redactar{material}}
+\fichasesion{90 minutos}{Capítulos \ref{ch:mecanica_aplicada},
+\ref{ch:casos_carga} y \ref{ch:rigidez_torsional}}%
+{Modelo CAD del chasis con los puntos de anclaje de la suspensión, y el
+script \texttt{Codigo/chasis/caminos\_carga.py}}
 
+Un chasis tubular no resiste las cargas por tener tubos gruesos, sino por darles
+un camino. Casi todos los problemas de un chasis, ya sea una grieta, un tubo
+pandeado, una rigidez inferior a la prevista o un anclaje que se afloja, son el
+mismo problema: una carga que no encontró un camino directo y fabricó uno a
+través de la flexión de un tubo, de una soldadura o de un tornillo.
+\textcite{seward_racecardesign_2014} lo resume en una regla de partida: las cargas
+deben entrar en los \emph{nodos}, y las barras deben trabajar a tracción y a
+compresión.
+
+\begin{clave}
+Una barra bien cargada trabaja a \textbf{axil}: sus esfuerzos están repartidos de
+forma uniforme en toda la sección y su rigidez es muy alta. Una barra cargada a
+\textbf{flexión} usa mal el material (las fibras del centro casi no trabajan) y es
+mucho más blanda. Diseñar el chasis es, en gran parte, conseguir que cada carga
+llegue a un nodo y se reparta entre barras que la reciben en su dirección.
+\end{clave}
+
+% ---------------------------------------------------------------------
 \section{Triangulación y transmisión de esfuerzos}
 \label{sec:caminos_carga_nodos:01}
-\pendiente{Pendiente de redactar.}
+\index{triangulación}\index{camino de carga}
 
+\subsection{Axil frente a flexión: cuánto más rígido es}
+
+Para un tubo de longitud $L$, módulo $E$, área $A$ e inercia $I$, la rigidez frente
+a una carga en su dirección y frente a una carga transversal en el centro son
+
+\begin{equation}
+  k_{\text{axil}} = \frac{E\,A}{L}, \qquad
+  k_{\text{flex}} = \frac{c\,E\,I}{L^{3}}
+  \label{eq:axil_flexion}
+\end{equation}
+con $c=192$ para extremos empotrados y $c=48$ para articulados.
+
+Para el tubo de $\SI{25.4}{\milli\meter}\times\SI{1.6}{\milli\meter}$
+($A=\SI{119.6}{\milli\meter\squared}$, $I=\SI{8509}{\milli\meter\tothe{4}}$), el
+cociente $k_{\text{axil}}/k_{\text{flex}}$ es:
+
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$L$ (\si{\milli\meter}) & 200 & 400 & 800 \\
+\midrule
+$k_{\text{axil}}/k_{\text{flex}}$, empotrado & 2,9 & 11,7 & 46,9 \\
+$k_{\text{axil}}/k_{\text{flex}}$, articulado & 11,7 & 46,9 & 187,5 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Un tubo de \SI{400}{\milli\meter} es entre doce y cuarenta y siete veces más rígido
+a lo largo que de través, y la diferencia crece con el cuadrado de la longitud.
+Esa es la razón de ser de la triangulación: \textbf{convertir cargas laterales
+en esfuerzos axiales de barras inclinadas}. Los números salen del script
+\texttt{caminos\_carga.py} (carpeta \texttt{Codigo/chasis}).
+
+\subsection{Un cuadrilátero no es una estructura}
+
+Cuatro barras unidas por articulaciones forman un mecanismo: se deforman en
+rombo sin oponer resistencia. Con uniones soldadas, el cuadrilátero sí resiste,
+pero solo porque las soldaduras trabajan a flexión, y lo hace con una rigidez
+muy inferior a la de un triángulo. Una diagonal lo corrige: el triángulo es la
+única figura que no se deforma sin cambiar la longitud de alguna barra.
+
+Para saber si una estructura articulada, plana o espacial, queda bien
+determinada, basta contar. Con $m$ barras, $r$ reacciones en los apoyos y $j$
+nudos, la condición necesaria (criterio de Maxwell) es
+
+\begin{equation}
+  m + r \;\geq\; 2\,j \quad (\text{plana}), \qquad
+  m + r \;\geq\; 3\,j \quad (\text{espacial})
+  \label{eq:maxwell}
+\end{equation}
+
+Cumplirla no basta ---las barras pueden estar mal repartidas y dejar una
+parte como mecanismo---, pero incumplirla garantiza que la estructura es
+deformable. Es un filtro de diez segundos antes de abrir el FEA, y es la forma de
+formular la comprobación de «está triangulado» del capítulo
+\ref{ch:chasis_reglamento}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>={Latex[length=2.2mm]}]
+  % (a) cuadrilatero
+  \begin{scope}
+    \draw[fusalGris,densely dashed] (0,0) rectangle (3,1.6);
+    \draw[fusalPrim,very thick] (0,0) -- (3,0) -- (3.5,1.6) -- (0.5,1.6) -- cycle;
+    \foreach \x/\y in {0/0,3/0,3.5/1.6,0.5/1.6} \fill[fusalPrim] (\x,\y) circle (2pt);
+    \draw[fusalSec,->,very thick] (-0.6,1.6) -- (0.35,1.6);
+    \node[cursonota] at (1.5,-0.55) {(a) cuadrilátero: mecanismo};
+  \end{scope}
+  % (b) con diagonal
+  \begin{scope}[xshift=5.5cm]
+    \draw[fusalPrim,very thick] (0,0) rectangle (3,1.6);
+    \draw[fusalPrim,very thick] (0,0) -- (3,1.6);
+    \foreach \x/\y in {0/0,3/0,3/1.6,0/1.6} \fill[fusalPrim] (\x,\y) circle (2pt);
+    \draw[fusalSec,->,very thick] (-0.6,1.6) -- (-0.05,1.6);
+    \node[cursonota] at (1.5,-0.55) {(b) con diagonal: estructura};
+    \node[cursonota,text=fusalSec] at (1.2,1.0) {$N_d$};
+  \end{scope}
+\end{tikzpicture}
+\caption[Cuadrilátero y triángulo]{(a) Un cuadrilátero articulado se deforma en
+rombo bajo una carga lateral. (b) Con una diagonal, la carga se convierte en un
+esfuerzo axial $N_d$ de la diagonal y la estructura deja de deformarse.}
+\label{fig:caminos:triangulo}
+\end{figure}
+
+\subsection{Cuánto carga la diagonal}
+
+Un corte ficticio por el vano (método de las secciones, capítulo
+\ref{ch:mecanica_aplicada}) da el esfuerzo de la diagonal. Si un vano de ancho $a$
+y alto $b$ tiene que transmitir un cortante $V$, el equilibrio vertical da
+$N_d\sin\alpha=V$, con $\alpha$ el ángulo de la diagonal con la horizontal:
+
+\begin{equation}
+  N_d = \frac{V}{\sin\alpha}= V\,\frac{\sqrt{a^{2}+b^{2}}}{b}
+  \label{eq:diagonal}
+\end{equation}
+
+Con $\alpha=\SI{45}{\degree}$ la diagonal soporta $\sqrt{2}\,V\approx 1{,}41\,V$; con
+$\alpha=\SI{20}{\degree}$ ya serían $2{,}9\,V$, y con $\alpha=\SI{10}{\degree}$,
+$5{,}8\,V$. Las diagonales muy tendidas pagan dos veces: cargan más y son más
+largas, y por tanto pandean antes. Como criterio de partida conviene
+quedarse cerca de \SI{45}{\degree} cuando el reglamento y el empaquetado lo permiten,
+y comprobar con las ecuaciones anteriores las que se alejen mucho.
+
+\subsection{Un tubo largo pandea antes de plastificar}
+
+Una diagonal larga y comprimida falla por pandeo, no por resistencia. La carga
+crítica de Euler de un tubo articulado es $P_{cr}=\pi^2 E I/L^2$, y la de
+plastificación $P_y=A\,\sigma_y$. Para el tubo anterior, con $E=\SI{210}{\giga\pascal}$
+y $\sigma_y=\SI{355}{\mega\pascal}$ (valor nominal del E355; el real sale del
+certificado), $P_y=\SI{42.5}{\kilo\newton}$ y:
+
+\begin{center}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$L$ (\si{\milli\meter}) & 200 & 400 & 600 & 800 & 1000 \\
+\midrule
+$P_{cr}$ (\si{\kilo\newton}) & 441 & 110 & 49,0 & 27,6 & 17,6 \\
+manda & \multicolumn{3}{c}{plastificación} & \multicolumn{2}{c}{pandeo} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+A partir de unos \SI{650}{\milli\meter} (donde $P_{cr}=P_y$) el tubo falla por pandeo antes de
+plastificar, y lo hace con una carga que \emph{ya es una cota superior}: un tubo
+real, con imperfecciones y zona afectada por la soldadura, pandea por debajo.
+Moraleja: partir los tubos largos que trabajan a compresión con un puntal
+intermedio es casi siempre más eficaz que aumentar el espesor.
+
+\begin{ojo}
+\textbf{Propiedades del SES.} El SES asume $E=\SI{200}{\giga\pascal}$ y un límite
+elástico de \SI{305}{\mega\pascal} sin soldar o de \SI{180}{\mega\pascal} soldado
+(T3.2.4, capítulo \ref{ch:chasis_reglamento}). Con esas cifras, $P_y$ baja a
+\SI{36.5}{\kilo\newton} y \SI{21.5}{\kilo\newton}, y el tubo pandea antes de plastificar
+a partir de unos \SI{680}{\milli\meter} y \SI{880}{\milli\meter} respectivamente.
+Los valores de la tabla anterior son los nominales del material; la
+comprobación que se presenta en el SES usa los del reglamento.
+\end{ojo}
+
+\begin{ojo}
+Hay que tratar con desconfianza cualquier diagonal comprimida de más de
+\SI{600}{\milli\meter} en el tubo mínimo. El FEA lineal no avisa del pandeo: da
+tensiones bajas y el tubo falla igual. Añade un análisis de pandeo lineal o la
+comprobación de Euler a mano.
+\end{ojo}
+
+\subsection{Seguir la carga}
+
+El ejercicio práctico es el siguiente. Para cada caso de carga del capítulo
+\ref{ch:casos_carga}, toma el punto donde la carga \emph{entra} (un anclaje de
+suspensión, un arnés, el motor) y dibuja a mano la ruta hasta donde la reacciona
+el resto del chasis, que en una curva es el otro lado del coche. En cada tramo
+pregunta:
+
+\begin{enumerate}
+  \item ¿Qué tubo recibe la carga y en qué dirección?
+  \item ¿Llega a un nodo, o a mitad de un tubo?
+  \item ¿Hay una barra que la lleve en su propia dirección, o tiene que hacerlo
+        flexionando una?
+  \item ¿Se cierra la ruta? Una carga sin camino de vuelta tira de algo hasta
+        que algo cede.
+\end{enumerate}
+
+La ruta que sale de este ejercicio es también la lista de tubos en los que
+conviene mirar tensiones en el FEA, y el origen de la rigidez que mide el capítulo
+\ref{ch:rigidez_torsional}.
+
+% ---------------------------------------------------------------------
 \section{Diseño de nodos}
 \label{sec:caminos_carga_nodos:02}
-\pendiente{Pendiente de redactar.}
+\index{nodo}\index{soldadura}
 
+\subsection{Un nodo es donde las barras se encuentran}
+
+El nodo es el sitio donde las barras se cortan, y el modelo de cálculo de barras
+da por hecho que los \textbf{ejes de todas las barras que llegan se cortan en un
+punto}. Si no es así, el nodo introduce un momento que el modelo no ve, y ahí es
+donde fallan los chasis.
+
+\begin{enumerate}
+  \item \textbf{Concurrencia de ejes.} Los ejes (no los bordes) de todos los tubos
+        de un nodo pasan por el mismo punto. Se comprueba en el CAD con las
+        líneas de eje del esqueleto, y es la primera comprobación de cada
+        revisión de nodos.
+  \item \textbf{Pocas barras por nodo.} Cada barra extra es un corte, una
+        soldadura y una deformación por calor. Un nodo con más de cuatro o cinco
+        tubos suele ser un nodo mal repartido.
+  \item \textbf{Soldadura accesible.} Si el soldador no llega con la antorcha, la
+        soldadura no será buena. El acceso se comprueba en el CAD antes de
+        fabricar (capítulo \ref{ch:fabricacion_tubular}).
+  \item \textbf{Soldadura continua y sin entallas.} El cordón rodea todo el
+        perímetro del tubo y no deja muescas ni socavaciones en el pie: la
+        grieta de fatiga empieza en la entalla.
+  \item \textbf{Ensamble de cortes.} Los tubos se cortan en «boca de pez»
+        (\emph{fish mouth}) para que ajusten al tubo que cruzan con una holgura
+        mínima; los cortes se generan en el CAD, no a ojo.
+\end{enumerate}
+
+\subsection{Cuánto cuesta una excentricidad}
+
+Cuando una carga axial $F$ llega a un tubo con una excentricidad $e$ respecto de su
+eje, aparece un momento $M=F\,e$ y una tensión de flexión adicional:
+
+\begin{equation}
+  \sigma_{b}=\frac{F\,e\,(D/2)}{I},\qquad
+  \sigma_{a}=\frac{F}{A},\qquad
+  \sigma = \sigma_a+\sigma_b
+  \label{eq:excentricidad}
+\end{equation}
+
+Con el tubo de $\SI{25.4}{\milli\meter}\times\SI{1.6}{\milli\meter}$ y $F=\SI{1000}{\newton}$,
+la tensión axial es de \SI{8.4}{\mega\pascal}; el efecto de la excentricidad es:
+
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$e$ (\si{\milli\meter}) & $\sigma_b$ (\si{\mega\pascal}) & $\sigma$ (\si{\mega\pascal}) & $\sigma/\sigma_a$ \\
+\midrule
+0 & 0 & 8,4 & 1,0 \\
+5 & 7,5 & 15,8 & 1,9 \\
+10 & 14,9 & 23,3 & 2,8 \\
+20 & 29,9 & 38,2 & 4,6 \\
+30 & 44,8 & 53,1 & 6,4 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Veinte milímetros de excentricidad, una distancia que se cuela en cualquier
+soporte soldado sin mirar, multiplican por 4,6 la tensión en el tubo, y además
+aparece justo al pie de la soldadura, el peor sitio para la fatiga.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>={Latex[length=2.2mm]}]
+  % nodo bueno
+  \begin{scope}
+    \draw[fusalPrim,very thick] (-1.6,0) -- (1.6,0);
+    \draw[fusalPrim,very thick] (0,-1.2) -- (0,1.2);
+    \draw[fusalPrim,very thick] (-1.1,-1.1) -- (1.1,1.1);
+    \fill[fusalSec] (0,0) circle (2.5pt);
+    \node[cursonota] at (0,-1.75) {(a) ejes concurrentes};
+  \end{scope}
+  % nodo malo
+  \begin{scope}[xshift=5.5cm]
+    \draw[fusalPrim,very thick] (-1.6,0) -- (1.6,0);
+    \draw[fusalPrim,very thick] (0.3,-1.2) -- (0.3,1.2);
+    \draw[fusalPrim,very thick] (-1.1,-1.1) -- (1.1,1.1);
+    \draw[<->,fusalSec] (0,-0.45) -- (0.3,-0.45);
+    \node[cursonota,text=fusalSec] at (0.15,-0.8) {$e$};
+    \node[cursonota] at (0,-1.75) {(b) ejes desplazados};
+  \end{scope}
+\end{tikzpicture}
+\caption[Concurrencia de ejes en un nodo]{(a) Los ejes de las tres barras se cortan
+en un punto y las cargas son axiales. (b) Con la barra vertical desplazada una
+excentricidad $e$, aparece un momento $M=Fe$ que la barra horizontal tiene que
+absorber a flexión.}
+\label{fig:caminos:nodo}
+\end{figure}
+
+\subsection{Tubo contra tubo, o con placa}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lXXX@{}}
+\toprule
+\textbf{Solución} & \textbf{Ventajas} & \textbf{Inconvenientes} & \textbf{Cuándo} \\
+\midrule
+Tubo contra tubo (\emph{fish mouth}) &
+ Ligero, simple, sin piezas extra &
+ Soldadura exigente; una holgura grande rompe la calidad &
+ Nodos de pocas barras \\
+Con casquillo o inserto &
+ Reparte la carga puntual en la pared del tubo &
+ Peso y una pieza más que soldar &
+ Anclajes y atornillado \\
+Con cartela (\emph{gusset}) &
+ Rigidiza un nodo cargado en su plano &
+ Concentración de tensiones en la punta de la cartela &
+ Nodos muy cargados, con diseño de cartela \\
+Pieza mecanizada o lámina cortada &
+ Control dimensional del anclaje &
+ Coste, y necesita fijar la pieza al tubo &
+ Anclajes de suspensión de precisión \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ---------------------------------------------------------------------
 \section{Anclajes de suspensión}
 \label{sec:caminos_carga_nodos:03}
-\pendiente{Pendiente de redactar.}
+\index{anclaje de suspensión}
 
+\subsection{Qué carga entra y por dónde}
+
+Los puntos de anclaje de la suspensión son donde el chasis recibe las mayores
+cargas locales de todo el coche, y los capítulos \ref{ch:casos_carga} y
+\ref{ch:componentes_suspension} dan los valores. Cada brazo es una barra que
+trabaja a axil (con una rótula en cada extremo, solo transmite fuerza en su
+dirección), de modo que lo que llega al chasis es una fuerza de dirección
+conocida, la del eje del brazo, aplicada en el centro de la rótula del anclaje.
+
+Esa línea de acción es lo que manda. La regla de diseño es:
+
+\begin{enumerate}
+  \item \textbf{El anclaje cae en un nodo, o al menos junto a uno}, y no a mitad de
+        un tubo largo. Es la regla más infringida.
+  \item \textbf{La fuerza del brazo tiene que poder descomponerse} en las barras
+        que llegan al nodo sin que ninguna tenga que flexionar. Se dibuja la
+        fuerza sobre el nodo y se descompone en las direcciones de las barras:
+        si hay una barra en cada dirección necesaria, el nodo está bien.
+  \item \textbf{La rótula o el casquillo trabajan en doble cortadura} siempre que
+        sea posible: una horquilla (\emph{clevis}) de dos orejetas sujeta el
+        tornillo por ambos lados y evita el momento que produce una orejeta
+        sencilla.
+  \item \textbf{La orejeta cierra el camino de carga:} la placa se suelda a los
+        dos tubos del nodo, no a uno, y su plano coincide con el plano de la
+        carga.
+\end{enumerate}
+
+\subsection{Comprobaciones}
+
+\begin{itemize}
+  \item \textbf{Posición.} La distancia entre el centro de la rótula y el nodo es
+        la excentricidad de la ecuación \eqref{eq:excentricidad}; hay que
+        reducirla todo lo que permita el empaquetado.
+  \item \textbf{Aplastamiento y desgarro de la orejeta.} Sección neta, aplastamiento
+        del taladro y distancia al borde, con los cálculos de uniones atornilladas
+        de \textcite{budynas_shigley_2020}.
+  \item \textbf{Soldadura.} Longitud y garganta de los cordones que unen la
+        orejeta al tubo, con la carga máxima del caso de carga.
+  \item \textbf{Rigidez.} Una orejeta delgada y alta es un muelle más en la cadena
+        de carga: su flexibilidad se suma a la del chasis, como en el capítulo
+        \ref{ch:rigidez_torsional}.
+  \item \textbf{Repetibilidad de posición.} Los anclajes definen la geometría de
+        la suspensión: 1\,mm de error en un punto de anclaje cambia la cinemática
+        de forma apreciable. Se trata en el capítulo \ref{ch:fabricacion_tubular}.
+\end{itemize}
+
+\begin{ojo}
+\textbf{El brazo que no está en el plano de la orejeta.} Un brazo de suspensión
+inclinado respecto de la placa carga la orejeta a flexión, no a tracción. Al
+diseñarla, se orienta la placa en el plano que contiene la línea de acción de la
+fuerza máxima, y se comprueba el caso de frenada, en el que la dirección de la
+carga cambia.
+\end{ojo}
+
+% ---------------------------------------------------------------------
 \section{Refuerzos locales}
 \label{sec:caminos_carga_nodos:04}
-\pendiente{Pendiente de redactar.}
+\index{refuerzo local}\index{cartela}
 
+Cuando una carga tiene que entrar en un sitio donde no hay un nodo, o cuando un
+tubo recibe una carga puntual perpendicular a su pared, hay que reforzar. Cada
+refuerzo es una masa y una soldadura, de modo que se justifica con un número y no
+con la intuición.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+\textbf{Refuerzo} & \textbf{Para qué sirve} & \textbf{Qué cuidar} \\
+\midrule
+Casquillo o inserto interior &
+ Evita aplastar la pared del tubo con un tornillo o un pasador &
+ Que ajuste bien y quede soldado o pegado; no deja huecos de acceso \\
+Cartela (\emph{gusset}) &
+ Reparte la carga de una orejeta o rigidiza una esquina &
+ Punta redondeada; una cartela con ángulos vivos concentra tensiones \\
+Puntal intermedio &
+ Acorta un tubo comprimido y sube la carga de pandeo &
+ Debe llegar a otro nodo, y no a la mitad de otro tubo \\
+Doblado de espesor &
+ Aumenta la pared en una zona concreta &
+ Cambio brusco de rigidez; la zona de transición es una entalla \\
+Diagonal adicional &
+ Triangula un vano que giraba &
+ Es masa permanente; comprueba antes dónde se concentra el giro \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{clave}
+El orden de las preguntas es: ¿puede resolverse \textbf{moviendo} el anclaje a un
+nodo? Si no, ¿puede resolverse \textbf{añadiendo una barra} que cree el nodo? Solo
+si ninguna de las dos es posible se pone un refuerzo local. Un refuerzo local
+sobre un mal diseño es la solución más cara en masa y la que menos arregla.
+\end{clave}
+
+% ---------------------------------------------------------------------
 \section{Errores frecuentes}
 \label{sec:caminos_carga_nodos:05}
-\pendiente{Pendiente de redactar.}
+\index{errores de diseño}
+
+\begin{enumerate}
+  \item \textbf{Anclajes a mitad de un tubo largo.} La carga flexiona el tubo, que
+        es decenas de veces más blando en esa dirección, y la fuerza se reparte mal.
+  \item \textbf{Nodos con ejes que no concurren} por dibujar los tubos en vez de los
+        ejes, o por mover un tubo para que quepa algo.
+  \item \textbf{Una diagonal que no llega a ningún nodo}, o que termina en un tubo
+        a mitad de su longitud.
+  \item \textbf{Tubos largos comprimidos sin comprobar el pandeo}, porque el FEA
+        lineal no lo detecta.
+  \item \textbf{Orejetas en cortadura sencilla} con un tornillo largo, que acaban
+        flexionando la placa.
+  \item \textbf{Cambios bruscos de rigidez} (un doble espesor que termina de golpe)
+        que concentran la tensión justo al final del refuerzo.
+  \item \textbf{Soldaduras inaccesibles} que el soldador resuelve como puede.
+  \item \textbf{Confiar en el modelo de barras} cuando la geometría real tiene
+        excentricidades que no están en él.
+\end{enumerate}
 
 % ---------------------------------------------------------------------
 %  Cierre del capítulo: los cuatro recuadros son obligatorios.
 % ---------------------------------------------------------------------
 
-\begin{caso}
-\redactar{Qué hicimos nosotros: decisión tomada, datos de partida, resultado en pista y qué haríamos distinto.}
+\begin{caso}[Las cargas de los anclajes y el modelo de barras]
+Los casos de carga del capítulo \ref{ch:casos_carga} dan las cargas axiales de
+cada brazo de la suspensión, y el modelo de elementos viga del chasis las lleva
+a los nodos donde se declararon. El modelo supone que el centro de cada rótula
+coincide con el nodo; en el coche, la distancia real es una geometría de
+orejeta, y con la ecuación \eqref{eq:excentricidad} se convierte en un
+sobrecoste en tensión de entre \num{1.9} y \num{4.6} veces la axial para 5 y
+\SI{20}{\milli\meter} en el tubo de \SI{25.4}{\milli\meter}.
+
+\medskip
+\pendientedato[la distancia real entre el centro de cada rótula y el nodo más
+próximo en el CAD, las cargas de diseño por anclaje y el resultado en pista o en
+banco, si lo hubo, de los anclajes del coche]
 \end{caso}
 
 \begin{ojo}
 \begin{itemize}
-  \item \redactar{Error que repetimos cada temporada en este tema.}
+  \item Colocar un anclaje donde hay espacio y no donde hay un nodo.
+  \item Dibujar los tubos con su diámetro y olvidarse de que lo que concurre son
+        los ejes.
+  \item Dar por buena la rigidez del FEA sin comprobar las orejetas, que el modelo
+        de barras suele suponer rígidas.
+  \item No comprobar el pandeo de las diagonales y puntales comprimidos.
+  \item Añadir un refuerzo local sin haber intentado antes mover el anclaje.
+  \item Soldar una orejeta a un solo tubo.
 \end{itemize}
 \end{ojo}
 
 \begin{entregable}
-\redactar{Qué produce el lector al terminar: plantilla, hoja de cálculo, checklist o apartado del informe.}
+\begin{enumerate}
+  \item El \textbf{mapa de caminos de carga}: para cada caso de carga, la ruta
+        desde el punto de entrada hasta la reacción, tubo a tubo.
+  \item La \textbf{lista de nodos críticos}, con el número de barras, la
+        concurrencia de ejes verificada en el CAD y la accesibilidad de
+        soldadura.
+  \item La \textbf{hoja de anclajes de suspensión}: posición, excentricidad,
+        carga, tipo de unión y comprobación de orejeta y soldadura.
+  \item La \textbf{comprobación de pandeo} de los tubos comprimidos más largos.
+\end{enumerate}
 \end{entregable}
 
 \begin{juez}
 \begin{enumerate}
-  \item \redactar{Pregunta tipo del design event sobre este capítulo.}
+  \item ¿Por dónde baja la carga de este anclaje de suspensión hasta el resto del
+        chasis?
+  \item ¿Por qué este punto de anclaje no está en un nodo?
+  \item ¿Concurren los ejes de los tubos en este nodo? ¿Cómo lo habéis comprobado?
+  \item ¿Esta diagonal comprimida pandea? ¿Con qué comprobación?
+  \item ¿Por qué esta orejeta está en cortadura sencilla, y no doble?
+  \item ¿Qué refuerzos locales habéis añadido y por qué compensan su masa?
+  \item ¿Qué pasa con la rigidez si la orejeta es más blanda que el chasis?
 \end{enumerate}
 \end{juez}

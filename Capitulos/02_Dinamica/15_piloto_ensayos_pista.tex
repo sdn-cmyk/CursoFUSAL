@@ -1,56 +1,247 @@
 % !TeX root = ../../main.tex
 % =====================================================================
 %  Piloto y ensayos en pista
-%  Responsable: 
-%  Última revisión: 
+%  Responsable:
+%  Última revisión:
 % =====================================================================
 \chapter{Piloto y ensayos en pista}
 \label{ch:piloto_ensayos_pista}
 
 \begin{objetivos}
-  \item \redactar{Objetivo de aprendizaje 1 --- concreto y comprobable.}
-  \item \redactar{Objetivo 2.}
-  \item \redactar{Objetivo 3.}
+  \item Seleccionar pilotos con criterios medibles y planificar su entrenamiento.
+  \item Organizar un día de test con objetivos, papeles y un orden de trabajo que
+        aproveche cada minuto de pista.
+  \item Traducir lo que dice el piloto a una fase de la curva, una magnitud y un
+        ajuste.
+  \item Registrar cada salida de forma que se pueda reproducir y analizar meses
+        después.
 \end{objetivos}
 
-\fichasesion{90 min}{\redactar{capítulos previos}}{\redactar{material}}
+\fichasesion{90 minutos}{Capítulos \ref{ch:ensayo_adquisicion_datos} y
+\ref{ch:puesta_a_punto}}%
+{La hoja de puesta a punto, el parte de ensayo y la checklist «antes de rodar»
+de los anexos \ref{ch:plantillas} y \ref{ch:checklists}}
 
+Un día de pista es el recurso más escaso de la temporada: pocas fechas, un circuito
+prestado, un coche que todavía falla y un equipo cansado. Lo que separa un día útil
+de uno perdido no es el coche, sino la preparación. Este capítulo trata de las dos
+mitades de un ensayo: el piloto, que es el sensor más complejo del coche, y el
+procedimiento, que es lo que convierte vueltas en información.
+
+% ---------------------------------------------------------------------
 \section{Selección y entrenamiento de pilotos}
 \label{sec:piloto_ensayos_pista:01}
-\pendiente{Pendiente de redactar.}
+\index{piloto}
 
+\subsection{Qué se busca}
+
+El mejor piloto para el equipo no es necesariamente el más rápido en el karting.
+Se buscan tres cosas, por este orden:
+
+\begin{enumerate}
+  \item \textbf{Consistencia.} Vueltas con poca dispersión. Un piloto que rueda con
+        \SI{0,3}{\second} de dispersión permite ver cambios de ajuste de
+        \SI{0,5}{\second}; uno con \SI{1,5}{\second}, no. En el endurance,
+        además, la consistencia es lo que evita el trompo que deja el coche
+        fuera.
+  \item \textbf{Capacidad de describir.} Saber decir en qué fase de la curva pasa
+        algo y qué ha cambiado respecto de la salida anterior.
+  \item \textbf{Velocidad.} Importa, pero un piloto rápido e inconsistente rompe
+        coches y produce datos que no se pueden comparar.
+\end{enumerate}
+
+\subsection{Cómo se selecciona}
+
+Con una prueba igual para todos los candidatos, en el mismo día y con las mismas
+condiciones: karting de alquiler o, mejor, el propio coche en un circuito de conos
+sencillo. Se anota el mejor tiempo, la media de las cinco mejores vueltas y la
+desviación típica. La desviación típica pesa más que el mejor tiempo.
+
+\subsection{Entrenamiento}
+
+\begin{itemize}
+  \item \textbf{Egress.} Salir del coche en el tiempo del reglamento (capítulo
+        \ref{ch:chasis_reglamento}) se entrena hasta que es automático, con el
+        equipo completo puesto.
+  \item \textbf{Procedimientos}: arranque, señales de los comisarios, banderas,
+        qué hacer si se enciende un testigo del sistema de alta tensión.
+  \item \textbf{Simulador o karting} fuera de temporada, para el ritmo.
+  \item \textbf{Vocabulario común} con los ingenieros (apartado
+        \ref{sec:piloto_ensayos_pista:03}).
+  \item \textbf{Kilómetros en el coche}: es el entrenamiento que más cuenta, y el
+        que más se recorta cuando el coche llega tarde.
+\end{itemize}
+
+% ---------------------------------------------------------------------
 \section{Protocolo de un día de test}
 \label{sec:piloto_ensayos_pista:02}
-\pendiente{Pendiente de redactar.}
+\index{día de test}
 
+\subsection{Antes del día}
+
+\begin{itemize}
+  \item \textbf{Plan de ensayos} escrito, con la lista de pruebas en orden de
+        prioridad, la hipótesis de cada una y el criterio de éxito (capítulo
+        \ref{ch:ensayo_adquisicion_datos}). Si el día se tuerce, se sabe qué se
+        sacrifica.
+  \item \textbf{Checklist «antes de rodar»} (anexo \ref{ch:checklists}) pasada en
+        el taller, no en el circuito.
+  \item \textbf{Material}: repuestos de lo que más se rompe, herramienta, cargador
+        de batería, extintor, conos, cronómetro, pirómetro y manómetro.
+\end{itemize}
+
+\subsection{Papeles}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Papel} & \textbf{Responsabilidad} \\
+\midrule
+Jefe de test & Decide qué se hace y cuándo. Única voz que da salida al coche \\
+Ingeniero de pista & Hoja de puesta a punto, cambios, conversación con el piloto \\
+Datos & Registrador, descarga y primera revisión de cada salida \\
+Mecánicos & Cambios de ajuste, revisión entre salidas, presiones \\
+Seguridad & Extintor, comunicación con el piloto, procedimiento de alta tensión \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+En un equipo pequeño una persona tiene varios papeles, pero cada papel tiene
+siempre un nombre asignado antes de llegar.
+
+\subsection{El orden del día}
+
+\begin{enumerate}
+  \item \textbf{Instalación} y revisión con la checklist.
+  \item \textbf{Vueltas de instalación}: el piloto comprueba frenos, dirección y
+        que nada suena raro. No se mide nada.
+  \item \textbf{Referencia}: configuración base, tres a cinco vueltas válidas.
+  \item \textbf{Ensayos} del plan, con el método A--B--A.
+  \item \textbf{Referencia final}, para comprobar que las condiciones no han
+        cambiado.
+  \item \textbf{Revisión del coche} completa antes de recoger: lo que se encuentre
+        aflojado o roto se apunta.
+  \item \textbf{Reunión de cierre} de diez minutos: qué se aprendió, qué se rompió,
+        qué se hace la semana siguiente.
+\end{enumerate}
+
+\begin{clave}
+Entre cada salida hay una pequeña revisión fija: presiones en caliente,
+temperaturas de neumático, fugas, tornillos marcados, carga de batería. Es la
+misma cada vez y la hace la misma persona. Es la que detecta el fallo antes de que
+se convierta en accidente.
+\end{clave}
+
+% ---------------------------------------------------------------------
 \section{Traducir el feedback del piloto a números}
 \label{sec:piloto_ensayos_pista:03}
-\pendiente{Pendiente de redactar.}
+\index{feedback del piloto}
 
+El piloto dice «el coche no gira». El ingeniero necesita saber \emph{dónde},
+\emph{cuánto} y \emph{comparado con qué}. Para ello conviene un formato fijo de
+conversación al volver a boxes:
+
+\begin{enumerate}
+  \item \textbf{¿Qué fase?} Entrada, vértice o salida (capítulo
+        \ref{ch:puesta_a_punto}).
+  \item \textbf{¿Qué tipo de curva?} Lenta o rápida, horquilla o curva larga.
+  \item \textbf{¿Mejor o peor que la salida anterior?} En una escala fija, por
+        ejemplo de $-3$ a $+3$.
+  \item \textbf{¿Algo nuevo?} Ruidos, vibraciones, olores, testigos.
+\end{enumerate}
+
+Y el lenguaje se acuerda antes:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{El piloto dice} & \textbf{Significa} \\
+\midrule
+«No gira», «empuja» & Subviraje: el delantero satura antes que el trasero \\
+«Se me va la trasera», «suelto» & Sobreviraje: el trasero satura antes \\
+«Perezoso» & Respuesta lenta al volante (transitorio) \\
+«Nervioso» & Respuesta excesiva o poco amortiguada \\
+«Volante ligero» & El par autoalineante cae: el delantero está en el límite
+  (capítulo \ref{ch:neumatico}) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Siempre que se pueda, lo que dice el piloto se contrasta con los datos: el ángulo
+de volante frente a la aceleración lateral confirma o desmiente el subviraje; el
+recorrido de suspensión confirma si un eje toca topes.
+
+\begin{ojo}
+Preguntar al piloto «¿va mejor?». La pregunta induce la respuesta, sobre todo si
+el piloto sabe qué se ha cambiado. Para las comparaciones importantes, el piloto
+no sabe qué configuración lleva (ensayo ciego).
+\end{ojo}
+
+% ---------------------------------------------------------------------
 \section{Registro y trazabilidad de los ensayos}
 \label{sec:piloto_ensayos_pista:04}
-\pendiente{Pendiente de redactar.}
+\index{parte de ensayo}
+
+Un ensayo que no está registrado no ha existido. El registro mínimo de cada día:
+
+\begin{itemize}
+  \item \textbf{Parte de ensayo} (anexo \ref{ch:plantillas}): fecha, circuito,
+        condiciones, piloto, plan y resultado de cada prueba.
+  \item \textbf{Hoja de puesta a punto} con el identificador de cada salida.
+  \item \textbf{Datos} con el mismo identificador en el nombre del fichero.
+  \item \textbf{Kilometraje} acumulado del coche y de las piezas con vida limitada
+        (capítulo \ref{ch:montaje_alineacion}): palieres, rótulas, tornillos de
+        rueda, cadena.
+  \item \textbf{Incidencias}: todo lo que falló o se aflojó, aunque se arreglara en
+        el momento. Es la entrada del análisis de fiabilidad del capítulo
+        \ref{ch:planificacion_fiabilidad}.
+\end{itemize}
 
 % ---------------------------------------------------------------------
 %  Cierre del capítulo: los cuatro recuadros son obligatorios.
 % ---------------------------------------------------------------------
 
-\begin{caso}
-\redactar{Qué hicimos nosotros: decisión tomada, datos de partida, resultado en pista y qué haríamos distinto.}
+\begin{caso}[antes del primer día de pista]
+El equipo todavía no ha hecho una campaña de ensayos con el coche, así que este
+capítulo es la preparación del primer día. La prioridad del primer test no es la
+puesta a punto: es \textbf{rodar sin incidencias}, comprobar frenos y dirección, y
+medir lo que no necesita instrumentación (skidpad y aceleración cronometrados)
+para calibrar el agarre del simulador (capítulos \ref{ch:modelado_neumatico} y
+\ref{ch:simulacion_vuelta}).
+
+\medskip
+\pendientedato[los pilotos seleccionados y sus tiempos de la prueba de selección,
+el primer plan de ensayos, el parte del primer día y el kilometraje acumulado]
 \end{caso}
 
 \begin{ojo}
 \begin{itemize}
-  \item \redactar{Error que repetimos cada temporada en este tema.}
+  \item Llegar al circuito sin plan y decidir qué probar allí.
+  \item No dar salida al coche sin la revisión entre tandas.
+  \item Elegir piloto por velocidad y no por consistencia.
+  \item Preguntar «¿va mejor?» y creerse la respuesta.
+  \item No anotar las incidencias que se arreglaron en el momento.
+  \item Usar todo el tiempo de pista en ajustar y no dejar kilómetros para
+        fiabilidad.
 \end{itemize}
 \end{ojo}
 
 \begin{entregable}
-\redactar{Qué produce el lector al terminar: plantilla, hoja de cálculo, checklist o apartado del informe.}
+\begin{enumerate}
+  \item La prueba de selección de pilotos con sus resultados.
+  \item El plan del primer día de test, con prioridades, papeles y criterio de
+        éxito de cada prueba.
+  \item El parte de ensayo rellenado del día, con los identificadores de
+        configuración y de datos.
+\end{enumerate}
 \end{entregable}
 
 \begin{juez}
 \begin{enumerate}
-  \item \redactar{Pregunta tipo del design event sobre este capítulo.}
+  \item ¿Cuántos kilómetros ha hecho el coche? ¿Qué se rompió?
+  \item ¿Cómo elegisteis a los pilotos?
+  \item ¿Cómo organizáis un día de test?
+  \item Cuando el piloto dice que el coche subvira, ¿cómo lo comprobáis?
+  \item ¿Qué cambiasteis en el coche a raíz de un ensayo?
 \end{enumerate}
 \end{juez}
