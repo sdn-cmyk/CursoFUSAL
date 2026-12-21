@@ -274,6 +274,47 @@ saliera a tracción, habría que revisar la geometría o el caso.}
 \label{fig:cargas:envolvente}
 \end{figure}
 
+La \cref{fig:cargas:flujo} junta la cadena completa, de la aceleración a la pieza.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[sincorte, node distance=5mm and 10mm]
+  \node[terminal] (ini) {tabla de casos:\\$\ax$, $\ay$, $a_z$};
+  \node[decision, below=of ini] (eli) {¿dentro de la elipse?};
+  \node[proceso, below=of eli, text width=44mm] (tra)
+       {carga vertical de cada rueda, con transferencia (cap. \ref{ch:regimen_estacionario})};
+  \node[proceso, below=of tra, text width=44mm] (hue)
+       {fuerza en la huella $\vect{F}$};
+  \node[proceso, below=of hue, text width=44mm] (sis)
+       {resolver el sistema $6\times6$, ec. \eqref{eq:equilibrio_esquina}};
+  \node[decision, below=of sis] (mas) {¿quedan casos?};
+  \node[proceso, below=of mas, text width=44mm] (env)
+       {envolvente de cada barra: tracción y compresión máximas};
+  \node[proceso, right=of eli, text width=28mm] (rec) {recortar $\ax$ y $\ay$ sobre la elipse};
+  \node[nota, right=of sis] (chk)
+       {antes del primer caso: \SI{1000}{\newton} verticales deben devolver
+        \SI{1000}{\newton}. Si no, hay un signo o un punto mal};
+  \node[terminal, below left=8mm and -14mm of env] (bar) {barras y uniones:\\capítulo \ref{ch:componentes_suspension}};
+  \node[terminal, below right=8mm and -14mm of env] (fea) {mangueta, balancín y anclajes: FEA};
+  \draw[flujo] (ini) -- (eli);
+  \draw[flujo] (eli) -- node[etiq,right] {sí} (tra);
+  \draw[flujo] (eli) -- node[etiq,above] {no} (rec);
+  \draw[flujo] (rec.south) |- (tra.east);
+  \draw[flujo] (tra) -- (hue);
+  \draw[flujo] (hue) -- (sis);
+  \draw[flujo] (sis) -- (mas);
+  \draw[flujo] (mas) -- node[etiq,right] {no} (env);
+  \draw[flujo] (mas.west) -- node[etiq,above,pos=0.4] {sí} ++(-1.5,0) |- (eli.west);
+  \draw[flujo] (env.south) -- ++(0,-0.3) -| (bar.north);
+  \draw[flujo] (env.south) -- ++(0,-0.3) -| (fea.north);
+  \draw[aviso] (chk) -- (sis);
+\end{tikzpicture}
+\caption[Cadena de cálculo de las cargas]{De la aceleración a la carga de cada
+pieza. El coeficiente de seguridad no aparece porque no es parte de esta cadena:
+se aplica una sola vez, al dimensionar cada pieza.}
+\label{fig:cargas:flujo}
+\end{figure}
+
 % ---------------------------------------------------------------------
 \section{Verificación por FEA}
 \label{sec:casos_carga:04}

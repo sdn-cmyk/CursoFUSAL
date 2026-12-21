@@ -12,6 +12,8 @@
         resistencia lo que manda.
   \item Diseñar la unión del tubo con la rótula de forma que no sea el eslabón
         débil.
+  \item Calcular el par de apriete de una rótula en doble cortadura a partir de lo
+        que aguanta el apilamiento, y no de la tabla del tornillo.
   \item Plantear una mangueta a partir de sus interfaces, y elegir material y
         proceso con criterio.
   \item Seleccionar y montar los rodamientos de rueda con la precarga correcta.
@@ -121,6 +123,469 @@ De todas las comprobaciones de este capítulo, la que más fallos reales evita e
 de una unión adhesiva depende de la preparación de la superficie, del espesor de
 la línea de pegado y de la ejecución, y ninguno de esos tres factores aparece en
 una hoja de cálculo. Unas horas de prensa resuelven la duda.
+\end{clave}
+
+% ---------------------------------------------------------------------
+\section{Par de apriete en uniones con rótula en doble cortadura}
+\label{sec:componentes_suspension:apriete}
+\index{par de apriete!rótula en doble cortadura}\index{precarga!ventana de}
+\index{espaciador}\index{rótula!apriete}
+
+La unión que más se repite en la suspensión es la de la \cref{fig:rotula:union}:
+una rótula entre dos chapas, centrada por dos espaciadores y atravesada por un
+tornillo. Así se ancla al chasis cada brazo de trapecio. El apartado
+\ref{sec:mecanica_aplicada:04} explica cómo se pasa de la precarga al par; aquí
+se trata la pregunta anterior, que es \textbf{cuánta precarga admite este
+apilamiento}. La respuesta no está en la tabla de pares del tornillo.
+
+\subsection{Cómo funciona y por dónde va cada carga}
+
+Por la unión pasan dos cargas distintas, y conviene no mezclarlas:
+
+\begin{itemize}
+  \item \textbf{La carga del brazo} entra por el cuerpo de la rótula, pasa a la
+        esfera y llega a las dos chapas a través del tornillo, que trabaja sobre
+        todo a cortadura en dos planos.
+  \item \textbf{La precarga $\Fpre$} la crea la tuerca y se cierra dentro del
+        propio paquete: comprime \emph{en serie} chapa, espaciador, esfera,
+        espaciador y chapa. Al ir en serie, \textbf{todos los elementos soportan
+        el \SI{100}{\percent} de $\Fpre$}, y su misión es bloquear la esfera por
+        fricción para que el giro ocurra en la superficie esférica y no entre la
+        esfera y el tornillo.
+\end{itemize}
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[x=2.45mm,y=2.45mm,>={Latex[length=2mm]}]
+  % mitades superior e inferior (simetría respecto al eje del tornillo)
+  \foreach \s in {1,-1}{
+    % orejetas
+    \foreach \x in {-13,10}
+      \draw[fusalGris,fill=fusalGris!35] (\x,\s*4.1) rectangle (\x+3,\s*14);
+    % arandelas
+    \foreach \x in {-14.6,13}
+      \draw[fusalGris,fill=fusalGris!65] (\x,\s*4.2) rectangle (\x+1.6,\s*8);
+    % espaciadores cónicos
+    \draw[teal!65!black,fill=teal!25]
+      (-10,\s*4.1) -- (-10,\s*7) -- (-6,\s*5.2) -- (-6,\s*4.1) -- cycle;
+    \draw[teal!65!black,fill=teal!25]
+      (10,\s*4.1) -- (10,\s*7) -- (6,\s*5.2) -- (6,\s*4.1) -- cycle;
+    % esfera
+    \begin{scope}
+      \clip (-6,\s*4) rectangle (6,\s*8.2);
+      \fill[fusalPrim!30] (0,0) circle (7.94);
+    \end{scope}
+    \draw[fusalPrim,thick] (-6,\s*4) -- (-6,\s*5.2);
+    \draw[fusalPrim,thick] (6,\s*4) -- (6,\s*5.2);
+    % recorrido de la precarga
+    \draw[fusalSec,densely dashed,thick] (-14.6,\s*4.7) -- (14.6,\s*4.7);
+  }
+  \draw[fusalPrim,thick] (6,5.2) arc[start angle=40.9,end angle=139.1,radius=7.94];
+  \draw[fusalPrim,thick] (6,-5.2) arc[start angle=-40.9,end angle=-139.1,radius=7.94];
+  % cuerpo exterior de la rótula
+  \foreach \s in {1,-1}
+    \draw[orange!80!black,fill=orange!25]
+      (-4.5,\s*6.75) arc[start angle={\s*123.7},end angle={\s*56.3},radius=8.1]
+      -- (4.5,\s*12) -- (-4.5,\s*12) -- cycle;
+  \draw[orange!80!black,fill=orange!25] (-3,12) rectangle (3,17);
+  % tornillo y tuerca
+  \draw[fusalGris!80!black,fill=white] (-19.9,-6.5) rectangle (-14.6,6.5);
+  \draw[fusalGris!80!black,fill=white] (-14.6,-4) rectangle (24.5,4);
+  \draw[fusalGris!80!black,fill=white] (14.6,-6.5) rectangle (22.1,6.5);
+  \draw[fusalGris!80!black] (14.6,-4) -- (22.1,-4) (14.6,4) -- (22.1,4);
+  \foreach \x in {13.8,14.6,...,24.4}
+    \draw[fusalGris] (\x,-4) -- (\x+0.5,4);
+  \draw[fusalGris,dash dot] (-21.5,0) -- (26,0);
+  % planos de cortadura
+  \foreach \x in {-10,10}
+    \draw[cursomarca] (\x,-16) -- (\x,-3.2);
+  \node[cursonota,anchor=north,text=fusalSec] at (0,-14.2)
+       {planos de cortadura:\\siempre en caña lisa};
+  \draw[fusalSec,->] (-5.6,-15.6) -- (-9.7,-15.6);
+  \draw[fusalSec,->] (5.6,-15.6) -- (9.7,-15.6);
+  % fuerzas
+  \draw[fusalSec,->,very thick] (0,17) -- (0,21.5)
+       node[cursonota,anchor=west,text=fusalSec] {\,carga del brazo, $F$};
+  \draw[fusalSec,->,very thick] (-24,0) -- (-20.1,0);
+  \node[cursonota,text=fusalSec,anchor=south] at (-22.5,0.4) {$\Fpre$};
+  \draw[fusalSec,->,very thick] (28.4,0) -- (24.7,0);
+  \node[cursonota,text=fusalSec,anchor=south] at (27.2,0.4) {$\Fpre$};
+  % rótulos
+  \draw[fusalGris] (-11.5,12.5) -- (-15,15.5)
+       node[cursonota,anchor=south] {orejeta};
+  \draw[fusalGris] (-8.6,5.6) -- (-8.6,17.5)
+       node[cursonota,anchor=south] {espaciador};
+  \draw[fusalGris] (4.2,10.5) -- (8,17.5)
+       node[cursonota,anchor=south west] {cuerpo exterior:\\sin precarga ni contacto};
+  \draw[fusalGris] (3.2,-6.2) -- (15.5,-11)
+       node[cursonota,anchor=west] {esfera (pista interior)};
+  \draw[fusalGris] (-13.8,-7) -- (-17,-11)
+       node[cursonota,anchor=north] {arandela\\endurecida};
+\end{tikzpicture}
+\caption[Unión de rótula en doble cortadura]{Sección por el eje del tornillo de
+una unión chapa--espaciador--esfera--espaciador--chapa. La línea roja
+discontinua es el camino de la precarga: atraviesa los cinco elementos en serie
+y no toca el cuerpo exterior, que tiene que quedar libre para bascular. La carga
+del brazo entra perpendicular y cruza el tornillo por los dos planos de
+cortadura.}
+\label{fig:rotula:union}
+\end{figure}
+
+\begin{clave}
+\textbf{El elemento más débil del apilamiento limita la precarga, y casi nunca
+es el tornillo.} El par de una tabla de tornillería supone que el tornillo
+aprieta algo más resistente que él. Aquí aprieta un espaciador que apoya en una
+corona de \SI{32}{\milli\meter\squared} contra la esfera. Con un M8 de calidad
+8.8, el par de tabla en seco (\SI{26}{\newton\meter}) pone más de
+\SI{500}{\mega\pascal} en esa cara: aplasta un espaciador de aluminio, incluso
+de 7075.
+\end{clave}
+
+El \textbf{cuerpo exterior de la rótula no recibe nunca precarga} ni toca los
+espaciadores o las chapas. Si los toca, el brazo deja de estar biarticulado, el
+vástago pasa a flexión y todo el cálculo del capítulo \ref{ch:casos_carga} deja
+de valer. Por eso el espaciador es cónico: ancho contra la chapa, para repartir,
+y estrecho contra la esfera, para dejar bascular el cuerpo.
+
+\subsection{Del par a la precarga}
+
+Con tuerca autoblocante, parte del par se gasta en vencer el anillo de frenado y
+no comprime nada. A la ecuación \eqref{eq:par_apriete} hay que sumarle ese
+\textbf{par de frenado} $\Tprev$:
+
+\begin{equation}
+  T_{\text{total}} = K\,\Fpre\,d + \Tprev
+  \label{eq:par_rotula}
+\end{equation}
+
+$\Tprev$ se \textbf{mide}: es lo que marca la llave al girar la tuerca con el
+anillo ya engranado y antes de que toque la arandela. El coeficiente $K$ depende
+del estado de la superficie:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lcX@{}}
+\toprule
+\textbf{Estado de rosca y apoyo} & $K$ & \textbf{Comentario} \\
+\midrule
+Seco, sin tratar & \num{0.20} & El que suponen muchas tablas de pares \\
+Zincado o aceitado & \numrange{0.15}{0.18} & Lo habitual en tornillería comercial \\
+$\mathrm{MoS_2}$ o fijador húmedo & \numrange{0.12}{0.15} & Con fijador manda la
+  ficha del producto; no cuenta como frenado positivo \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+$K$ es un número de taller. Para justificar el par se usa el desglose de la VDI
+2230 \parencite{vdi2230_2015}, que separa adónde va cada parte:
+
+\begin{equation}
+  T_{\text{total}} = \Fpre\left(
+     \underbrace{\frac{P}{2\pi}}_{\text{estira el tornillo}}
+   + \underbrace{0{,}577\,d_2\,\muG}_{\text{rozamiento en rosca}}
+   + \underbrace{\frac{\DKm}{2}\,\muK}_{\text{rozamiento bajo tuerca}}
+   \right) + \Tprev
+  \label{eq:par_vdi}
+\end{equation}
+
+con $P$ el paso, $d_2$ el diámetro medio de la rosca, $\muG$ y $\muK$ los
+coeficientes de rozamiento en la rosca y bajo la cara que gira, y $\DKm$ el
+diámetro medio de esa cara. El \num{0.577} es $1/(2\cos\SI{30}{\degree})$, por el
+flanco de \SI{60}{\degree} de la rosca métrica. Dividiendo el paréntesis entre
+$d$ se obtiene el $K$ equivalente. Para un M8 con $\DKm=\SI{10}{\milli\meter}$:
+
+\begin{center}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+$\muG=\muK$ & $K$ \textbf{equivalente} & \textbf{Estira} & \textbf{Rosca} &
+  \textbf{Bajo tuerca} \\
+\midrule
+\num{0.08} & \num{0.116} & \SI{21}{\percent} & \SI{36}{\percent} & \SI{43}{\percent} \\
+\num{0.12} & \num{0.162} & \SI{15}{\percent} & \SI{38}{\percent} & \SI{46}{\percent} \\
+\num{0.16} & \num{0.208} & \SI{12}{\percent} & \SI{40}{\percent} & \SI{48}{\percent} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Casi todo el par, entre el \SI{79}{\percent} y el \SI{88}{\percent}, es
+rozamiento. Por eso engrasar sin bajar el par es peligroso: pasar de
+$K=\num{0.20}$ a \num{0.15} sube la precarga un tercio.
+
+\subsection{La ventana de precarga}
+\label{sec:componentes_suspension:ventana}
+
+La precarga correcta no es un valor sino un intervalo,
+$\Fimin \le \Fpre \le \Fimax$.
+
+\paragraph{Límite superior.} Es el menor de los que aguanta cada elemento:
+
+\begin{equation}
+  \Fimax = \min\left\{\;
+    \underbrace{(\num{0.70}\text{--}\num{0.75})\,S_p\,A_t}_{\text{tornillo}},\quad
+    \underbrace{\frac{S_{y,\text{esp}}}{SF}\,\Acon}_{\text{espaciador}},\quad
+    \underbrace{\frac{S_{y,\text{ch}}}{SF}\,A_{\text{apoyo}}}_{\text{chapa}}
+  \;\right\}
+  \label{eq:fimax}
+\end{equation}
+
+El área que decide es la corona de contacto entre espaciador y esfera. La fija el
+diámetro de la cara plana de la esfera, $\dkrot$, que viene en el catálogo o sale
+del diámetro de la esfera $D_e$ y de su ancho $B$:
+
+\begin{equation}
+  \dkrot = \sqrt{D_e^2 - B^2}, \qquad
+  \Acon = \frac{\pi}{4}\left(\dkrot^2 - d_h^2\right)
+  \label{eq:area_contacto}
+\end{equation}
+
+con $d_h$ el taladro del espaciador. Si la punta del espaciador es más estrecha
+que $\dkrot$, se usa su diámetro. Con cotas de rótula de la serie K, tornillo 8.8
+y $SF=\num{1.5}$:
+
+\begin{center}
+\begin{tabular}{@{}lccrrrr@{}}
+\toprule
+& & & \multicolumn{4}{c}{\textbf{Precarga máxima} (\si{\kilo\newton})} \\
+\cmidrule(l){4-7}
+\textbf{Métrica} & $\dkrot$ (\si{\milli\meter}) & $\Acon$ (\si{\milli\meter\squared}) &
+ Tornillo & 6082-T6 & 7075-T6 & 17-4PH H900 \\
+\midrule
+M6  & \num{9.0}  & \num{32.9} & \num{9.0}  & \num{5.5} & \num{11.0} & \num{25.6} \\
+M8  & \num{10.4} & \num{32.0} & \num{16.5} & \num{5.3} & \num{10.7} & \num{25.0} \\
+M10 & \num{12.9} & \num{49.4} & \num{26.1} & \num{8.2} & \num{16.5} & \num{38.5} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Límites elásticos tomados: \num{250}, \num{500} y \SI{1170}{\mega\pascal}. Una
+M8 tiene la misma corona de contacto que una M6: pasar de M6 a M8 casi duplica la
+capacidad del tornillo y no sube nada la del espaciador.
+
+Los otros dos elementos del paquete:
+
+\begin{itemize}
+  \item \textbf{Las chapas} se aplastan bajo la cabeza, la tuerca y la base del
+        espaciador. Es crítico en aluminio, en insertos de panel y en chapa de
+        acero \emph{soldada}, donde se cuenta con
+        $S_y=\SI{180}{\mega\pascal}$ (capítulo \ref{ch:chasis_reglamento}). Se
+        resuelve con arandelas endurecidas y con una base de espaciador ancha.
+  \item \textbf{La esfera} soporta toda la precarga, pero rara vez limita: es
+        acero templado. Lo único que hay que vigilar es el tacto: al comprimirse,
+        se ensancha por efecto Poisson unas pocas micras, y en rótulas con forro
+        de PTFE sin juego eso puede subir el rozamiento de arranque
+        (\emph{stiction}) con precargas extremas.
+\end{itemize}
+
+\paragraph{Límite inferior.} Tiene que cumplir dos condiciones con la carga del
+brazo $F$, que forma un ángulo $\psi$ con el plano perpendicular al tornillo:
+
+\begin{align}
+  \text{que no se separen las caras:} \quad
+    & \Fpre \ge S\,F\sin\psi
+    \label{eq:fimin_sep} \\
+  \text{que la esfera no gire sobre el tornillo:} \quad
+    & \Fpre \ge S\,\frac{\mu_r\,F\cos\psi\;D_e}{4\,\mu_c\,r_m},
+      \qquad r_m = \frac{\dkrot + d_h}{4}
+    \label{eq:fimin_giro}
+\end{align}
+
+La primera desprecia la ayuda de la rigidez de las piezas, el factor $(1-C)$ de
+la ecuación \eqref{eq:reparto_carga}, y queda del lado de la seguridad. La
+segunda iguala dos pares: el que arrastra la esfera al bascular el brazo, con
+$\mu_r$ el rozamiento de la rótula, y el que la sujeta por sus dos caras, con
+$\mu_c$ el rozamiento contra el espaciador. $\Fimin$ es la mayor de las dos.
+
+\begin{ojo}
+\textbf{La ventana útil es más estrecha que la calculada.} La precarga real se
+dispersa en torno a $\pm\SI{25}{\percent}$ aunque el par sea exacto (apartado
+\ref{sec:mecanica_aplicada:04}), así que la precarga \emph{nominal} tiene que
+cumplir
+
+\begin{equation}
+  \frac{\Fimin}{1-\varepsilon} \;\le\; \Fpre \;\le\; \frac{\Fimax}{1+\varepsilon},
+  \qquad \varepsilon \approx \num{0.25}
+  \label{eq:ventana_dispersion}
+\end{equation}
+
+Es decir, hace falta $\Fimax \ge \num{1.67}\,\Fimin$. Con menos, no hay ningún
+par de apriete que garantice la unión.
+\end{ojo}
+
+\subsection{Procedimiento de cálculo y montaje}
+
+La \cref{fig:rotula:flujo} ordena las comprobaciones. La primera es geométrica:
+\textbf{no puede haber holgura axial} entre las orejetas y el paquete. Si la hay,
+el tornillo gasta la precarga en doblar las chapas hasta cerrarla: la esfera queda
+peor sujeta de lo que dice la llave, y el cordón de la orejeta se queda con una
+tensión media permanente que penaliza su fatiga, ecuación \eqref{eq:goodman}. Se
+corrige con láminas de ajuste (\emph{shims}) o en la tolerancia de la horquilla,
+nunca con la tuerca.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[sincorte, node distance=5mm and 8mm]
+  % --- columna de cálculo
+  \node[terminal] (ini) at (0,0) {cotas, materiales y cargas de la unión};
+  \node[decision, below=of ini] (hol) {¿holgura axial en la horquilla?};
+  \node[proceso, below=of hol, text width=32mm] (max)
+       {calcular $\Fimax$:\\ecuación \eqref{eq:fimax}};
+  \node[proceso, below=of max, text width=32mm] (min)
+       {calcular $\Fimin$:\\ecs. \eqref{eq:fimin_sep} y \eqref{eq:fimin_giro}};
+  \node[decision, below=of min] (ven) {¿hay ventana?\\ec. \eqref{eq:ventana_dispersion}};
+  \node[proceso, below=of ven, text width=32mm] (par)
+       {elegir $\Fpre$ y calcular\\$T_{\text{total}}$: ec. \eqref{eq:par_rotula}};
+  \node[proceso, left=of hol, text width=22mm] (shim) {\emph{shims} o corregir la tolerancia};
+  \node[proceso, left=of ven, text width=22mm] (red)
+       {rediseñar lo que limita: material, área o arandela};
+  % --- columna de montaje
+  \node[decision] (cana) at (6.1,0 |- hol) {¿caña lisa en los dos planos?};
+  \node[proceso, text width=32mm] (apr) at (6.1,0 |- min)
+       {medir $\Tprev$ y apretar con dinamométrica};
+  \node[decision] (gira) at (6.1,0 |- ven) {¿gira libre y suave?};
+  \node[proceso, below=of gira, text width=32mm] (mar)
+       {marcar con pintura testigo y anotar el par};
+  \node[terminal, below=of mar] (fin) {unión validada};
+  \node[proceso, right=of cana, text width=20mm] (torn) {otra longitud de tornillo o arandela};
+  \node[proceso, right=of gira, text width=20mm] (des)
+       {desmontar: roce del cuerpo o forro bloqueado};
+  % --- flujo
+  \draw[flujo] (ini) -- (hol);
+  \draw[flujo] (hol) -- node[etiq,right] {no} (max);
+  \draw[flujo] (hol) -- node[etiq,above] {sí} (shim);
+  \draw[flujo] (shim.north) |- (ini.west);
+  \draw[flujo] (max) -- (min);
+  \draw[flujo] (min) -- (ven);
+  \draw[flujo] (ven) -- node[etiq,right] {sí} (par);
+  \draw[flujo] (ven) -- node[etiq,above] {no} (red);
+  \draw[flujo] (red.north) |- (max.west);
+  \draw[flujo] (par.east) -- ++(0.95,0) |- ($(cana.north)+(0,0.55)$) -- (cana.north);
+  \draw[flujo] (cana) -- node[etiq,right] {sí} (apr);
+  \draw[flujo] (cana) -- node[etiq,above] {no} (torn);
+  \draw[flujo] (torn.north) |- ($(cana.north)+(0,0.3)$);
+  \draw[flujo] (apr) -- (gira);
+  \draw[flujo] (gira) -- node[etiq,right] {sí} (mar);
+  \draw[flujo] (gira) -- node[etiq,above] {no} (des);
+  \node[conector, above=6mm of des] (A1) {A};
+  \node[conector, above=4mm of ini] (A0) {A};
+  \draw[flujo] (des) -- (A1);
+  \draw[flujo] (A0) -- (ini);
+  \draw[flujo] (mar) -- (fin);
+\end{tikzpicture}
+\caption[Cálculo y montaje de la unión de rótula]{Cálculo (izquierda) y montaje
+(derecha) de una unión de rótula en doble cortadura. Que no haya ventana no se
+arregla apretando más ni menos: obliga a cambiar la pieza que limita y a
+recalcular. En el montaje, una rótula que gira dura no se afloja hasta que gire
+bien; se desmonta, se busca la
+causa y se vuelve al principio (A).}
+\label{fig:rotula:flujo}
+\end{figure}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Si limita} & \textbf{Cómo se rediseña} \\
+\midrule
+El espaciador & 7075-T6, 17-4PH endurecido o 4130 \emph{templado y revenido}; el
+  4130 normalizado ($S_y\approx\SI{435}{\mega\pascal}$) no mejora al 7075-T6 \\
+El área de contacto & Punta del espaciador hasta cubrir $\dkrot$; ajustar el
+  taladro $d_h$; rótula de cara plana mayor \\
+La chapa & Arandela endurecida bajo cabeza y tuerca, base del espaciador más ancha,
+  o casquillo soldado en la orejeta \\
+El tornillo & Subir de calidad; es el caso menos frecuente \\
+$\Fimin$ demasiado alta & Orientar el tornillo para reducir $\psi$; rótula con
+  forro de menor rozamiento \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{ojo}
+Los dos planos de cortadura caen sobre la \textbf{caña lisa}, nunca sobre la
+rosca. Pero la caña tampoco puede ser tan larga que la tuerca haga tope en el
+final de la rosca: entonces la llave marca el par y \textbf{el paquete no tiene
+precarga}. Se comprueba con la cadena de cotas del apilamiento, se ajusta con la
+arandela y se mira que sobresalgan los dos hilos que pide el reglamento
+(capítulo \ref{ch:dfm_dfa}).
+\end{ojo}
+
+\subsection{Ejemplo: anclaje de un trapecio inferior con M8}
+
+Se toma la mayor tracción de la \cref{fig:cargas:envolvente},
+$F=\SI{5164}{\newton}$ en el brazo delantero del trapecio inferior, con
+$\psi=\SI{15}{\degree}$, rótula M8 de la serie K ($D_e=\SI{15.875}{\milli\meter}$,
+$B=\SI{12}{\milli\meter}$), orejetas de acero soldado de \SI{3}{\milli\meter},
+espaciadores de \SI{4}{\milli\meter} con base de \SI{14}{\milli\meter},
+$\mu_r=\num{0.08}$, $\mu_c=\num{0.15}$ y $S=SF=\num{1.5}$. Son cotas genéricas:
+el programa \texttt{precarga\_rotula.py} (anexo \ref{ch:codigo}) repite la cuenta
+con las del coche.
+
+\begin{enumerate}
+  \item \textbf{Mínima.} Separación: \SI{2.0}{\kilo\newton}. Giro de la esfera:
+        \SI{3.4}{\kilo\newton}. Manda el giro: $\Fimin=\SI{3.4}{\kilo\newton}$, y
+        con la dispersión la nominal no puede bajar de \SI{4.5}{\kilo\newton}.
+  \item \textbf{Máxima.} Tornillo, \SI{16.5}{\kilo\newton}; orejeta bajo la
+        arandela, \SI{17.5}{\kilo\newton}; orejeta bajo el espaciador,
+        \SI{12.1}{\kilo\newton}; espaciador, según el material.
+  \item \textbf{Ventana} (\cref{fig:rotula:ventana}). Con 6082-T6 no existe. Con
+        7075-T6 va de \num{4.5} a \SI{8.5}{\kilo\newton}. Con 17-4PH deja de
+        limitar el espaciador y pasa a limitar la orejeta: el acero aporta poco
+        si no se ensancha también la base.
+  \item \textbf{Par.} Espaciador de 7075-T6, $\Fpre=\SI{7.5}{\kilo\newton}$,
+        $K=\num{0.18}$ y $\Tprev=\SI{1.5}{\newton\meter}$ medido:
+        $T_{\text{total}} = \num{0.18}\cdot\num{7500}\cdot\num{0.008}+\num{1.5}
+        = \SI{12.3}{\newton\meter}$. Se especifican \SI{12}{\newton\meter},
+        \textbf{menos de la mitad} de los \SI{26}{\newton\meter} de tabla.
+\end{enumerate}
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}
+\begin{axis}[cursoplot, height=4.4cm, width=0.72\linewidth,
+  xlabel={precarga (\si{\kilo\newton})},
+  xmin=0, xmax=18, ymin=0.4, ymax=3.75,
+  ytick={1,2,3}, yticklabels={6082-T6,7075-T6,17-4PH H900},
+  grid=none, xmajorgrids=true]
+\foreach \f/\a/\b in {1/3.407/5.338,2/3.407/10.675,3/3.407/12.135}{
+  \edef\tmp{\noexpand\fill[fusalPrim!22] (axis cs:\a,\f-0.22) rectangle (axis cs:\b,\f+0.22);}\tmp}
+\foreach \f/\a/\b in {2/4.543/8.540,3/4.543/9.708}{
+  \edef\tmp{\noexpand\fill[fusalPrim!80] (axis cs:\a,\f-0.22) rectangle (axis cs:\b,\f+0.22);}\tmp}
+\draw[cursomarca] (axis cs:16.47,0.4) -- (axis cs:16.47,3.3);
+\node[cursonota,anchor=south east,text=fusalSec] at (axis cs:17.9,3.25)
+     {par de tabla del M8 8.8};
+\node[cursonota,anchor=west] at (axis cs:5.6,1) {la dispersión se come la ventana};
+\fill[white] (axis cs:7.5,2) circle (2.4pt);
+\node[cursonota,anchor=west] at (axis cs:10.9,2) {punto elegido: \SI{7.5}{\kilo\newton}};
+\end{axis}
+\end{tikzpicture}
+\caption[Ventana de precarga según el espaciador]{Ventana de precarga del ejemplo
+para tres materiales de espaciador. En claro, el intervalo entre $\Fimin$ y
+$\Fimax$; en oscuro, el que queda para la precarga nominal al descontar la
+dispersión de $\pm\SI{25}{\percent}$. El par de tabla queda fuera de las tres.
+Datos de \texttt{Codigo/suspension/precarga\_rotula.py}.}
+\label{fig:rotula:ventana}
+\end{figure}
+
+\subsection{Y si se pierde la precarga}
+
+Queda comprobar el tornillo en el caso malo: precarga perdida y todo el esfuerzo
+en la caña. Entonces ya no trabaja solo a cortadura, porque los espaciadores
+separan la esfera de las chapas y aparece un momento flector:
+
+\begin{equation}
+  \tau = \frac{F\cos\psi}{2\,A}, \qquad
+  M = \frac{F\cos\psi}{2}\left(\frac{t}{2} + g + \frac{B}{4}\right), \qquad
+  \sigma = \frac{32\,M}{\pi d^3}
+  \label{eq:tornillo_sin_precarga}
+\end{equation}
+
+con $t$ el espesor de la orejeta y $g$ la longitud del espaciador. En el ejemplo
+la cortadura es de \SI{50}{\mega\pascal}, con coeficiente \num{7.4}, y la flexión
+de \SI{422}{\mega\pascal}, con coeficiente \num{1.5}.
+
+\begin{clave}
+En esta unión \textbf{la cortadura casi nunca dimensiona el tornillo; lo hace la
+flexión}, y la flexión la decide la longitud del espaciador. El espaciador se
+hace tan corto como permita el ángulo de basculación de la rótula en todo el
+recorrido de suspensión. Mientras hay precarga, el paquete comprimido se lleva la
+mayor parte de esa flexión: es la otra razón para no quedarse corto de par.
 \end{clave}
 
 % ---------------------------------------------------------------------
@@ -292,6 +757,10 @@ comprar frente a fabricar]
         rótula, o calcular en la posición nominal en vez de en la más sacada.
   \item Montar rótulas en simple cortadura donde cabía doble.
   \item Fiarse de un inserto pegado sin haber roto uno a propósito.
+  \item Apretar una rótula en doble cortadura con el par de tabla del tornillo y
+        aplastar el espaciador.
+  \item Cerrar con la tuerca la holgura de la horquilla en vez de poner un
+        \emph{shim}.
   \item Escribir una designación de aleación sin confirmarla.
   \item Comprobar la mangueta a tensión y no a rigidez.
   \item Montar rodamientos sin precarga definida y sin dejarla escrita.
@@ -311,6 +780,10 @@ comprar frente a fabricar]
         llanta.
   \item La \textbf{selección de rodamientos} con carga equivalente, vida
         estimada en kilómetros y precarga especificada.
+  \item La \textbf{hoja de apriete de rótulas}, una fila por anclaje: material del
+        espaciador, $\Fimin$, $\Fimax$, precarga elegida, $\Tprev$ medido y par. De
+        ella salen las filas de la tabla de pares del capítulo
+        \ref{ch:montaje_alineacion}.
   \item El \textbf{informe de ensayo de inserto}, con montaje, carga de rotura y
         modo de fallo.
   \item La \textbf{lista de comprobación de montabilidad}, rellenada pieza a
@@ -323,6 +796,7 @@ comprar frente a fabricar]
   \item ¿Qué limita este trapecio: resistencia, rigidez o pandeo?
   \item ¿Con qué longitud habéis calculado el pandeo?
   \item ¿Habéis ensayado la unión del tubo con la rótula?
+  \item ¿De dónde sale el par de apriete de esta rótula y qué pieza lo limita?
   \item ¿Por qué esta aleación y no otra?
   \item ¿Cuánto flecta el balancín a carga máxima y cuánto cambia eso el $\MR$?
   \item ¿Cómo habéis definido la precarga del rodamiento?
