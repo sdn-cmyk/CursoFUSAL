@@ -65,6 +65,46 @@ La hipótesis de la hoja es conservadora para un diferencial abierto y razonable
 para un autoblocante. Lo que falta es la comprobación a fatiga y el factor de
 servicio por picos.
 
+La \cref{fig:palier:flujo} sitúa este cálculo dentro del dimensionado completo, que
+sigue en los dos apartados siguientes.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[sincorte, node distance=5mm and 12mm]
+  \node[proceso, text width=36mm] (mot) at (-2.3,0) {par del motor en el eje, según el diferencial};
+  \node[proceso, text width=36mm] (aga) at (2.3,0) {agarre de una rueda, $F_{x,\text{rueda}}\,r$};
+  \node[proceso, text width=44mm] (dis) at (0,-2.0)
+       {par de diseño: el menor de los dos por el factor de servicio};
+  \node[proceso, below=of dis, text width=44mm] (tau)
+       {$\tau$ y $n$ en el tubo, ec. \eqref{eq:palier}};
+  \node[decision, below=of tau] (d1) {¿$n$ suficiente en el tubo?};
+  \node[decision, below=of d1] (d2) {¿aguantan a fatiga las transiciones?};
+  \node[decision, below=of d2] (d3) {¿caben ángulo y recorrido en los topes?};
+  \node[terminal, below=of d3] (fin) {palier validado};
+  \node[proceso, right=of d1, text width=30mm] (r1) {más diámetro antes que más pared};
+  \node[proceso, right=of d2, text width=30mm] (r2) {radios, tratamiento o mover la soldadura};
+  \node[proceso, right=of d3, text width=30mm] (r3) {otra junta, otra longitud o mover el diferencial};
+  \draw[flujo] (mot.south) |- ($(dis.north)+(0,0.4)$) -- (dis.north);
+  \draw[flujo] (aga.south) |- ($(dis.north)+(0,0.4)$) -- (dis.north);
+  \draw[flujo] (dis) -- (tau);
+  \draw[flujo] (tau) -- (d1);
+  \draw[flujo] (d1) -- node[etiq,right] {sí} (d2);
+  \draw[flujo] (d2) -- node[etiq,right] {sí} (d3);
+  \draw[flujo] (d3) -- node[etiq,right] {sí} (fin);
+  \draw[flujo] (d1) -- node[etiq,above] {no} (r1);
+  \draw[flujo] (d2) -- node[etiq,above] {no} (r2);
+  \draw[flujo] (d3) -- node[etiq,above] {no} (r3);
+  \draw[flujo] (r1.north) |- (tau.east);
+  \coordinate (v) at ($(r3.east)+(0.6,0)$);
+  \draw[flujo] (r3.east) -- (v) |- ([yshift=1.5mm]tau.east);
+  \draw[draw=fusalPrim!85,semithick] (r2.east) -- (r2.east -| v);
+\end{tikzpicture}
+\caption[Dimensionado de un palier]{Dimensionado de un palier. El tubo es la parte
+fácil: las dos últimas preguntas, fatiga en las transiciones y geometría en los
+topes, son las que deciden si dura.}
+\label{fig:palier:flujo}
+\end{figure}
+
 % ---------------------------------------------------------------------
 \section{Ángulos de trabajo y desplazamiento axial}
 \label{sec:palieres_juntas:02}

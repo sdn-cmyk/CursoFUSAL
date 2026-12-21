@@ -173,6 +173,48 @@ bomba (sube la presión, pero también alarga el recorrido) o subir el radio
 eficaz o el área de pinza (cuesta dinero y peso).
 \end{clave}
 
+La \cref{fig:frenos:flujo} encadena esas palancas con las demás comprobaciones del
+capítulo.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[sincorte, node distance=5mm and 12mm]
+  \node[terminal] (ini) {fuerza del piloto y datos de partida};
+  \node[proceso, below=of ini, text width=44mm] (pre)
+       {varilla, barra compensadora y presión de cada circuito};
+  \node[proceso, below=of pre, text width=44mm] (par)
+       {par de frenado y deceleración teórica};
+  \node[decision, below=of par] (d1) {¿supera el agarre con margen?};
+  \node[decision, below=of d1] (d2) {¿cabe el recorrido de pedal?};
+  \node[decision, below=of d2] (d3) {¿bloquea antes el eje delantero?};
+  \node[decision, below=of d3] (d4) {¿aguanta la temperatura en endurance?};
+  \node[terminal, below=of d4] (fin) {sistema dimensionado};
+  \node[proceso, right=of d1, text width=30mm] (a1) {más relación de pedal, bomba menor, más radio o pinza};
+  \node[proceso, right=of d2, text width=30mm] (a2) {menos relación de pedal o bomba mayor, y compensar en pinza};
+  \node[proceso, left=of d3, text width=24mm] (a3) {mover la barra compensadora};
+  \node[proceso, right=of d4, text width=30mm] (a4) {más masa de disco, ventilación o pastilla};
+  \draw[flujo] (ini) -- (pre);
+  \draw[flujo] (pre) -- (par);
+  \draw[flujo] (par) -- (d1);
+  \draw[flujo] (d1) -- node[etiq,right] {sí} (d2);
+  \draw[flujo] (d2) -- node[etiq,right] {sí} (d3);
+  \draw[flujo] (d3) -- node[etiq,right] {sí} (d4);
+  \draw[flujo] (d4) -- node[etiq,right] {sí} (fin);
+  \draw[flujo] (d1) -- node[etiq,above] {no} (a1);
+  \draw[flujo] (d2) -- node[etiq,above] {no} (a2);
+  \draw[flujo] (d3) -- node[etiq,above] {no} (a3);
+  \draw[flujo] (d4) -- node[etiq,above] {no} (a4);
+  \draw[flujo] (a1.north) |- (pre.east);
+  \draw[flujo] (a2.east) -- ++(0.6,0) |- ([yshift=2mm]pre.east);
+  \draw[flujo] (a3.north) |- (pre.west);
+  \draw[flujo] (a4.east) -- ++(1.0,0) |- (ini.east);
+\end{tikzpicture}
+\caption[Dimensionado del sistema de frenos]{Dimensionado del sistema de frenos.
+Las dos primeras preguntas tiran en sentidos opuestos: casi todo lo que sube la
+presión alarga el recorrido. Por eso se comprueban juntas y en cada vuelta.}
+\label{fig:frenos:flujo}
+\end{figure}
+
 \begin{ojo}
 Todo lo que sube la presión \textbf{alarga el recorrido del pedal}, porque el
 volumen desplazado tiene que ser el mismo. Un sistema con mucha presión y poco
