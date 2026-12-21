@@ -172,6 +172,47 @@ parábola de Johnson. En la práctica: si la carga de Euler sale por encima de l
 carga de plastificación $A\,S_y$, el pandeo no es el modo crítico y hay que
 comprobar resistencia.
 
+La frontera exacta con la parábola de Johnson está algo antes, cuando la carga de
+Euler llega a la \emph{mitad} de la de plastificación, $A\,S_y/2$. La
+\cref{fig:mecanica:pandeo} resume qué fórmula toca en cada caso.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[sincorte, node distance=5mm and 10mm]
+  \node[terminal] (ini) {tubo $D\times t$, longitud $L$ y carga $N$};
+  \node[proceso, below=of ini, text width=44mm] (lam)
+       {$A$, $I$, $r_g=\sqrt{I/A}$ y $\lambda=KL/r_g$\\con $L$ en el ajuste más sacado};
+  \node[decision, below=of lam] (d1) {¿$\lambda > \pi\sqrt{2E/S_y}$?};
+  \node[proceso, below left=7mm and 2mm of d1, text width=34mm] (eul)
+       {\textbf{Euler}\\[2pt]$P_{cr}=\dfrac{\pi^2EI}{(KL)^2}$};
+  \node[proceso, below right=7mm and 2mm of d1, text width=38mm] (joh)
+       {\textbf{Johnson}\\[2pt]$P_{cr}=A\,S_y\left(1-\dfrac{S_y\lambda^2}{4\pi^2E}\right)$};
+  \node[decision, below=26mm of d1] (d2) {¿$P_{cr}\ge n\,N$?};
+  \node[decision, below=of d2] (d3) {¿pared soldable y sin pandeo local?};
+  \node[terminal, below=of d3] (fin) {sección válida};
+  \node[proceso, right=22mm of d2] (mas) {más diámetro, no más pared};
+  \node[proceso, right=22mm of d3] (par) {más pared, o menos diámetro};
+  \draw[flujo] (ini) -- (lam);
+  \draw[flujo] (lam) -- (d1);
+  \draw[flujo] (d1.west) -| node[etiq,above,pos=0.25] {sí} (eul.north);
+  \draw[flujo] (d1.east) -| node[etiq,above,pos=0.25] {no} (joh.north);
+  \draw[flujo] (eul.south) |- ($(d2.north)+(0,0.3)$) -- (d2.north);
+  \draw[flujo] (joh.south) |- ($(d2.north)+(0,0.3)$) -- (d2.north);
+  \draw[flujo] (d2) -- node[etiq,right] {sí} (d3);
+  \draw[flujo] (d2) -- node[etiq,above] {no} (mas);
+  \draw[flujo] (d3) -- node[etiq,right] {sí} (fin);
+  \draw[flujo] (d3) -- node[etiq,above] {no} (par);
+  \coordinate (v) at ($(par.east)+(0.7,0)$);
+  \draw[flujo] (par.east) -- (v) |- (lam.east);
+  \draw[draw=fusalPrim!85,semithick] (mas.east) -- (mas.east -| v);
+\end{tikzpicture}
+\caption[Comprobación de un tubo a compresión]{Comprobación de un tubo a
+compresión. La esbeltez decide la fórmula; con $S_y=\SI{305}{\mega\pascal}$ la
+frontera cae en $\lambda\approx\num{114}$. Las dos curvas se encuentran en ese
+punto, así que no hay salto al cambiar de una a otra.}
+\label{fig:mecanica:pandeo}
+\end{figure}
+
 % ---------------------------------------------------------------------
 \section{Fatiga}
 \label{sec:mecanica_aplicada:03}
@@ -351,6 +392,11 @@ punto es más importante que comprobar la tensión del tornillo.
         permite ver de un vistazo si algo se ha aflojado, tanto en el taller como
         en la revisión técnica.
 \end{itemize}
+
+Todo esto supone que el tornillo es el elemento más débil de la unión. Cuando
+aprieta piezas pequeñas o blandas no lo es, y la precarga la limita otra cosa. El
+caso más repetido del coche, la rótula entre dos orejetas, está resuelto en el
+apartado \ref{sec:componentes_suspension:apriete}.
 
 \begin{regla}[frenado de tornillería]
 El reglamento exige \emph{frenado positivo} en los tornillos críticos: elementos

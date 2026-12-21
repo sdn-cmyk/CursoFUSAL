@@ -101,6 +101,43 @@ mecánico:
         malla: es una singularidad.}
 \end{enumerate}
 
+La \cref{fig:fea:convergencia} es el mismo procedimiento con sus salidas.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[sincorte, node distance=5mm and 14mm]
+  \node[terminal] (ini) {magnitud elegida y estimación a mano};
+  \node[proceso, below=of ini, text width=40mm] (res) {resolver y anotar la magnitud\\y los grados de libertad};
+  \node[decision, below=of res] (tres) {¿tres mallas o más?};
+  \node[decision, below=of tres] (con) {¿cambia menos del umbral?};
+  \node[decision, below=of con] (man) {¿cuadra con la estimación?};
+  \node[terminal, below=of man] (fin) {resultado con gráfica de convergencia};
+  \node[proceso, left=of tres] (ref) {refinar la malla};
+  \node[decision, right=of con] (cre) {¿crece sin parar?};
+  \node[proceso, below=of cre, text width=34mm] (sin)
+       {\textbf{singularidad}: modelar el radio, repartir la carga o cambiar de magnitud};
+  \node[proceso, left=of man] (cc) {revisar unidades, apoyos y cargas};
+  \draw[flujo] (ini) -- (res);
+  \draw[flujo] (res) -- (tres);
+  \draw[flujo] (tres) -- node[etiq,right] {sí} (con);
+  \draw[flujo] (tres) -- node[etiq,above] {no} (ref);
+  \draw[flujo] (ref.north) |- (res.west);
+  \draw[flujo] (con) -- node[etiq,right] {sí} (man);
+  \draw[flujo] (con) -- node[etiq,above] {no} (cre);
+  \draw[flujo] (cre.north) |- node[etiq,right,pos=0.2] {no: refinar} (res.east);
+  \draw[flujo] (cre) -- node[etiq,right] {sí} (sin);
+  \draw[flujo] (man) -- node[etiq,right] {sí} (fin);
+  \draw[flujo] (man) -- node[etiq,above] {no} (cc);
+  \draw[flujo] (cc.west) -- ++(-0.5,0) |- (ini.west);
+\end{tikzpicture}
+\caption[Estudio de convergencia de malla]{Estudio de convergencia. Hay dos
+formas de no converger y se tratan al revés: si la curva todavía se está
+aplanando se refina, y si crece sin parar refinar no sirve de nada. Que converja
+tampoco basta: una malla perfecta con un apoyo mal puesto converge al número
+equivocado.}
+\label{fig:fea:convergencia}
+\end{figure}
+
 \subsection{Singularidades}
 \index{singularidad}
 
