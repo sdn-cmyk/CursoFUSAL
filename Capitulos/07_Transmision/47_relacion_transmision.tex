@@ -160,6 +160,45 @@ la hoja como máximo. Ninguno de los dos es el coche real: hace falta la curva
 rpm--par medida del AXM2 con su inversor.
 \end{ojo}
 
+Con esa curva en la mano, la elección sigue la \cref{fig:relacion:flujo}.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[sincorte, node distance=5mm and 12mm]
+  \node[terminal] (ini) {elegir la relación $i$};
+  \node[decision, below=of ini] (d0) {¿curva de par medida?};
+  \node[proceso, below=of d0, text width=44mm] (ran)
+       {intervalo de $i$: la mayor la\\fija $v_{\max}$, ec.~\eqref{eq:vmax_relacion}};
+  \node[proceso, below=of ran, text width=44mm] (bar)
+       {barrer $i$ en el simulador: vuelta, aceleración y energía};
+  \node[proceso, below=of bar, text width=44mm] (pun)
+       {convertir a puntos y tomar la mejor};
+  \node[decision, below=of pun] (d1) {¿la aguanta el modelo térmico?};
+  \node[decision, below=of d1] (d2) {¿hay piñón y corona, y caben?};
+  \node[terminal, below=of d2] (fin) {montar y verificar en pista};
+  \node[proceso, right=of d0, text width=30mm] (med) {medirla en banco; sin ella solo hay tendencias};
+  \node[proceso, right=of d1, text width=30mm] (des) {descartarla y tomar la siguiente};
+  \node[proceso, left=of d2, text width=24mm] (den) {la combinación de dientes más próxima};
+  \draw[flujo] (ini) -- (d0);
+  \draw[flujo] (d0) -- node[etiq,right] {sí} (ran);
+  \draw[flujo] (d0) -- node[etiq,above] {no} (med);
+  \draw[flujo] (med.south) |- (ran.east);
+  \draw[flujo] (ran) -- (bar);
+  \draw[flujo] (bar) -- (pun);
+  \draw[flujo] (pun) -- (d1);
+  \draw[flujo] (d1) -- node[etiq,right] {sí} (d2);
+  \draw[flujo] (d1) -- node[etiq,above] {no} (des);
+  \draw[flujo] (des.north) |- (pun.east);
+  \draw[flujo] (d2) -- node[etiq,right] {sí} (fin);
+  \draw[flujo] (d2) -- node[etiq,above] {no} (den);
+  \draw[flujo] (den.north) |- (bar.west);
+\end{tikzpicture}
+\caption[Elección de la relación de transmisión]{Elección de la relación de
+transmisión. La primera pregunta es la que hoy está sin contestar, y mientras siga
+así el barrido solo dice hacia dónde moverse, no cuánto.}
+\label{fig:relacion:flujo}
+\end{figure}
+
 % ---------------------------------------------------------------------
 \section{Verificación en pista}
 \label{sec:relacion_transmision:04}
