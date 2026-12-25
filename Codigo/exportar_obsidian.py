@@ -19,11 +19,13 @@ escribe a mano en ellas se pierde. Para corregir el contenido hay que tocar el
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
 
@@ -125,9 +127,49 @@ BLOQUES = {
                     "cinemática, puntos duros, muelles, casos de carga, "
                     "componentes, dirección, frenos y montaje.",
     },
+    "Chasis": {
+        "area": "Dinámica Vehicular",
+        "etiqueta": "proyecto/dinamica-vehicular",
+        "resumen": "La estructura que une todo y protege al piloto.",
+        "objetivo": "Diseñar, justificar y fabricar un chasis que cumpla el "
+                    "reglamento con la rigidez que pide la suspensión.",
+    },
+    "Aerodinámica": {
+        "area": "Dinámica Vehicular",
+        "etiqueta": "proyecto/dinamica-vehicular",
+        "resumen": "Carga vertical sin masa: cuánto da, cuánto cuesta y cómo "
+                   "se demuestra.",
+        "objetivo": "Decidir con números si el paquete aerodinámico compensa, "
+                    "y poder defender el CFD con ensayos en pista.",
+    },
+    "Refrigeración": {
+        "area": "Dinámica Vehicular",
+        "etiqueta": "proyecto/dinamica-vehicular",
+        "resumen": "El calor que la cadena de tracción no convierte en "
+                   "movimiento y cómo se saca del coche.",
+        "objetivo": "Dimensionar y validar el circuito de refrigeración.",
+    },
+    "Transmisión": {
+        "area": "Dinámica Vehicular",
+        "etiqueta": "proyecto/dinamica-vehicular",
+        "resumen": "Del eje del motor a la rueda: relación, cadena, "
+                   "diferencial, palieres y energía.",
+        "objetivo": "Elegir la relación de transmisión con la curva real del "
+                    "motor, dimensionar cada elemento con el par que ve de "
+                    "verdad y terminar el endurance con la batería que hay.",
+    },
+    "Gestión y Fabricación": {
+        "area": "Formula Student",
+        "etiqueta": "proyecto/formula-student",
+        "resumen": "Lo que convierte un diseño en un coche a tiempo: costes, "
+                   "procesos, planificación y defensa.",
+        "objetivo": "Fabricar lo que se diseña, dentro del plazo y del "
+                    "presupuesto, y llegar a los eventos estáticos con cifras "
+                    "coherentes y documentadas.",
+    },
 }
 
-# (fichero, bloque, número, nota de una línea para el hilo del proyecto)
+# (fichero, bloque, número, nota de una línea para el hilo del bloque)
 CAPITULOS = [
     ("Capitulos/01_Tronco/01_formula_student.tex", "Fundamentos FS", 1,
      "Qué es la competición y cómo se puntúa. Explica por qué se diseña así."),
@@ -141,6 +183,8 @@ CAPITULOS = [
      "La mecánica que se usa de verdad: estática, resistencia y fatiga."),
     ("Capitulos/01_Tronco/06_elementos_finitos.tex", "Fundamentos FS", 6,
      "Elementos finitos sin autoengaño: qué valida y qué no."),
+    ("Capitulos/01_Tronco/07_ensayo_adquisicion_datos.tex", "Fundamentos FS", 7,
+     "Qué medir, con qué sensor y cómo pasar del dato a la decisión."),
 
     ("Capitulos/02_Dinamica/08_neumatico.tex", "Neumáticos", 8,
      "Cómo genera fuerza un neumático. La base de todo lo demás."),
@@ -151,6 +195,14 @@ CAPITULOS = [
      "Transferencia de carga, subviraje y balance en curva sostenida."),
     ("Capitulos/02_Dinamica/11_diagramas_ymd.tex", "Comportamiento Dinámico", 11,
      "El diagrama de momento de guiñada: qué pasa *en* el límite."),
+    ("Capitulos/02_Dinamica/12_regimen_transitorio.tex", "Comportamiento Dinámico", 12,
+     "Cómo entra el coche en la curva: inercia de guiñada, retardos y amortiguamiento."),
+    ("Capitulos/02_Dinamica/13_simulacion_vuelta.tex", "Comportamiento Dinámico", 13,
+     "El simulador cuasi-estacionario: GGV, circuito y sensibilidades."),
+    ("Capitulos/02_Dinamica/14_puesta_a_punto.tex", "Comportamiento Dinámico", 14,
+     "Qué hace cada ajuste y cómo cambiarlos de uno en uno."),
+    ("Capitulos/02_Dinamica/15_piloto_ensayos_pista.tex", "Comportamiento Dinámico", 15,
+     "Elegir pilotos, organizar un día de test y convertir sensaciones en números."),
 
     ("Capitulos/03_Suspension/16_cinematica_suspension.tex", "Suspensión", 16,
      "Centro de balanceo, ganancia de caída, bump steer. El capítulo largo."),
@@ -168,6 +220,85 @@ CAPITULOS = [
      "Reparto de frenada, discos, pinzas y pedalier."),
     ("Capitulos/03_Suspension/23_montaje_alineacion.tex", "Suspensión", 23,
      "Lo que pasa cuando el diseño se convierte en piezas reales."),
+
+    ("Capitulos/04_Chasis/24_chasis_reglamento.tex", "Chasis", 24,
+     "Estructura primaria, plantillas, tubos mínimos y SES."),
+    ("Capitulos/04_Chasis/25_tubular_vs_monocasco.tex", "Chasis", 25,
+     "Peso, coste y capacidad del equipo: la decisión, con matriz."),
+    ("Capitulos/04_Chasis/26_rigidez_torsional.tex", "Chasis", 26,
+     "Cuánta rigidez hace falta frente a la de la suspensión, y cómo medirla."),
+    ("Capitulos/04_Chasis/27_caminos_carga_nodos.tex", "Chasis", 27,
+     "Triangulación, nodos y anclajes de suspensión."),
+    ("Capitulos/04_Chasis/28_materiales_compuestos.tex", "Chasis", 28,
+     "Laminados, sándwich, insertos, curado y probetas."),
+    ("Capitulos/04_Chasis/29_fabricacion_tubular.tex", "Chasis", 29,
+     "Utillaje, soldadura, distorsión y control dimensional."),
+    ("Capitulos/04_Chasis/30_estructuras_impacto.tex", "Chasis", 30,
+     "Atenuador, placa antiintrusión, ensayo e informe."),
+    ("Capitulos/04_Chasis/31_ergonomia_packaging.tex", "Chasis", 31,
+     "Piloto, volante, pedalera, arneses y cortafuegos."),
+
+    ("Capitulos/05_Aerodinamica/32_fundamentos_aerodinamica.tex", "Aerodinámica", 32,
+     "Coeficientes, capa límite, efecto suelo y Reynolds a nuestra escala."),
+    ("Capitulos/05_Aerodinamica/33_merece_la_pena_aero.tex", "Aerodinámica", 33,
+     "El paquete puesto a juicio, evento por evento."),
+    ("Capitulos/05_Aerodinamica/34_elementos_aerodinamicos.tex", "Aerodinámica", 34,
+     "Alerones, ranuras, derivas, fondo y pontones."),
+    ("Capitulos/05_Aerodinamica/35_cfd_montaje_caso.tex", "Aerodinámica", 35,
+     "Dominio, malla, turbulencia, suelo móvil y convergencia."),
+    ("Capitulos/05_Aerodinamica/36_cfd_validacion.tex", "Aerodinámica", 36,
+     "Cuánto creerse un CFD: malla, referencias y pista."),
+    ("Capitulos/05_Aerodinamica/37_ensayos_pista_aero.tex", "Aerodinámica", 37,
+     "Lanas, presiones, coastdown y células de carga."),
+    ("Capitulos/05_Aerodinamica/38_fabricacion_aero.tex", "Aerodinámica", 38,
+     "Moldes, laminado, anclajes y reglamento."),
+    ("Capitulos/05_Aerodinamica/39_interaccion_aero_suspension.tex", "Aerodinámica", 39,
+     "Altura, cabeceo y hundimiento: cuando el muelle mueve el alerón."),
+
+    ("Capitulos/06_Refrigeracion/40_balance_termico.tex", "Refrigeración", 40,
+     "De dónde sale el calor y qué caso dimensiona."),
+    ("Capitulos/06_Refrigeracion/41_fundamentos_intercambiadores.tex", "Refrigeración", 41,
+     "UA, LMTD, ε–NTU y dónde está el cuello de botella."),
+    ("Capitulos/06_Refrigeracion/42_superficies_compactas.tex", "Refrigeración", 42,
+     "Aletas, factores j y f, y el modelo de radiador."),
+    ("Capitulos/06_Refrigeracion/43_lado_aire.tex", "Refrigeración", 43,
+     "Ventilador, conductos y colocación del radiador."),
+    ("Capitulos/06_Refrigeracion/44_lado_liquido.tex", "Refrigeración", 44,
+     "Bomba, circuito, purga y qué fluido admite el reglamento."),
+    ("Capitulos/06_Refrigeracion/45_validacion_termica.tex", "Refrigeración", 45,
+     "Sensores, ensayos y corrección del modelo."),
+
+    ("Capitulos/07_Transmision/46_arquitectura_transmision.tex", "Transmisión", 46,
+     "Motor único y cadena frente a las alternativas."),
+    ("Capitulos/07_Transmision/47_relacion_transmision.tex", "Transmisión", 47,
+     "Límite de tracción y qué relación da mejor vuelta."),
+    ("Capitulos/07_Transmision/48_elementos_transmision.tex", "Transmisión", 48,
+     "Cadena, correa y engranajes: dimensionado y pérdidas."),
+    ("Capitulos/07_Transmision/49_diferencial.tex", "Transmisión", 49,
+     "Abierto, autoblocante o vectorización, y qué le hace al coche."),
+    ("Capitulos/07_Transmision/50_palieres_juntas.tex", "Transmisión", 50,
+     "Par de diseño, ángulos, fatiga y montaje."),
+    ("Capitulos/07_Transmision/51_soportes_seguridad.tex", "Transmisión", 51,
+     "Rigidez de anclajes, alineación y resguardos."),
+    ("Capitulos/07_Transmision/52_eficiencia_energetica.tex", "Transmisión", 52,
+     "Si la batería llega al final del endurance, y cómo se puntúa."),
+
+    ("Capitulos/08_Transversal/53_evento_costes.tex", "Gestión y Fabricación", 53,
+     "Informe, BOM, costeo de procesos y Real Case Scenario."),
+    ("Capitulos/08_Transversal/54_coste_real_compras.tex", "Gestión y Fabricación", 54,
+     "Presupuesto, fabricar o comprar, patrocinio y plazos."),
+    ("Capitulos/08_Transversal/55_fabricacion_i.tex", "Gestión y Fabricación", 55,
+     "Torno, fresa, corte y plegado: qué pedir y qué tolerancia esperar."),
+    ("Capitulos/08_Transversal/56_fabricacion_ii.tex", "Gestión y Fabricación", 56,
+     "Soldadura, tratamientos, impresión, compuestos y corrosión galvánica."),
+    ("Capitulos/08_Transversal/57_dfm_dfa.tex", "Gestión y Fabricación", 57,
+     "Acotar, dejar sitio a la herramienta y frenar los tornillos."),
+    ("Capitulos/08_Transversal/58_planificacion_fiabilidad.tex", "Gestión y Fabricación", 58,
+     "Ruta crítica, congelaciones, AMFE y kilómetros."),
+    ("Capitulos/08_Transversal/59_design_event.tex", "Gestión y Fabricación", 59,
+     "Qué evalúan los jueces, y la tabla de cifras de referencia del coche."),
+    ("Capitulos/08_Transversal/60_documentacion_traspaso.tex", "Gestión y Fabricación", 60,
+     "Handbook, registros de decisión y traspaso."),
 ]
 
 FRONTAL = [
@@ -205,6 +336,11 @@ MACROS = {
     "Dh": "D_h", "LMTD": r"\Delta T_{\mathrm{ml}}",
     "itot": r"i_{\mathrm{tot}}", "Tmot": r"T_{\mathrm{mot}}",
     "rdin": r"r_{\mathrm{din}}",
+    "Fpre": "F_i", "Fimin": r"F_{i,\min}", "Fimax": r"F_{i,\max}",
+    "Tprev": "T_p", "muG": r"\mu_G", "muK": r"\mu_K",
+    "DKm": "D_{km}", "dkrot": "d_k", "Acon": r"A_{\text{contacto}}",
+    "Kchas": r"K_{\mathrm{ch}}", "Krollf": r"K_{\phi,\mathrm{f}}",
+    "Krollr": r"K_{\phi,\mathrm{r}}", "etarep": r"\eta_{K}",
 }
 
 # Unidades de siunitx. El libro escribe la coma decimal, así que el número
@@ -216,7 +352,7 @@ UNIDADES = {
     "hertz": "Hz", "joule": "J", "watt": "W", "pascal": "Pa",
     "kelvin": "K", "celsius": "°C", "degree": "°", "radian": "rad",
     "percent": "%", "bar": "bar", "rpm": "rpm", "gacc": "g",
-    "EUR": "€", "litre": "L", "ampere": "A", "volt": "V", "ohm": "Ω",
+    "EUR": "€", "litre": "L", "liter": "L", "tonne": "t", "ampere": "A", "volt": "V", "ohm": "Ω",
 }
 
 PREFIJOS = {"milli": "m", "centi": "c", "deci": "d", "kilo": "k",
@@ -248,6 +384,20 @@ BIB = {
     "hesselgreaves_compact_2017": ("Hesselgreaves, 2017", "Hesselgreaves, John E. *Compact Heat Exchangers*, 2017."),
     "incropera_heat_2011": ("Incropera, 2011", "Incropera, Frank P. *et al.* *Fundamentals of Heat and Mass Transfer*, 2011."),
     "kays_london_1984": ("Kays y London, 1984", "Kays, W. M. y London, A. L. *Compact Heat Exchangers*, 1984."),
+    "shah_sekulic_2003": ("Shah y Sekulić, 2003", "Shah, Ramesh K. y Sekulić, Dušan P. *Fundamentals of Heat Exchanger Design*, 2003."),
+    "norton_machinedesign_2019": ("Norton, 2019", "Norton, Robert L. *Machine Design: An Integrated Approach*, 2019."),
+    "riley_chassis_2002": ("Riley y George, 2002", "Riley, William B. y George, Albert R. *Design, Analysis and Testing of a Formula SAE Car Chassis*, SAE, 2002."),
+    "daniel_engineering_2006": ("Daniel e Ishai, 2006", "Daniel, Isaac M. e Ishai, Ori. *Engineering Mechanics of Composite Materials*, 2006."),
+    "gibson_principles_2016": ("Gibson, 2016", "Gibson, Ronald F. *Principles of Composite Material Mechanics*, 2016."),
+    "zenkert_sandwich_1995": ("Zenkert, 1995", "Zenkert, Dan. *An Introduction to Sandwich Construction*, 1995."),
+    "vdi2230_2015": ("VDI 2230, 2015", "Verein Deutscher Ingenieure. *VDI 2230 Blatt 1: Systematische Berechnung hochbeanspruchter Schraubenverbindungen*, 2015."),
+    "fsg_rules_2026": ("FS Rules 2026", "Formula Student Germany. *Formula Student Rules 2026*, v1.0. Existe una v1.1."),
+    "fusal_calcs_2026": ("Fusal calcs, 2026", "Equipo FUSAL. *Hoja de cálculo «Fusal calcs»*. Documento interno, 2026."),
+    "fusal_modelo_refrigeracion": ("Modelo de refrigeración FUSAL, 2026", "Equipo FUSAL. *Modelo de refrigeración: motor AXM2 e inversor DTI HV-550*. Documento interno, 2026."),
+    "beyond_axm2": ("Beyond Motors, ficha AXM2", "Beyond Motors. *AXM2: Product Data Sheet*. <https://cdn.jsdelivr.net/gh/malicmartin/Beyondmotors-images@master/AXM2.pdf>"),
+    "beyond_manual": ("Beyond Motors, manual", "Beyond Motors. *User Manual: AXM2, AXM3 and AXM4*. <https://cdn.jsdelivr.net/gh/malicmartin/Beyondmotors-images@master/BEYOND_User_Manual.pdf>"),
+    "dti_manual": ("DTI, manual V1.3", "Drivetrain Innovation. *DTI HV-550/HV-850 (R4) User Manual, V1.3*. <https://docs.drivetraininnovation.com/assets/hv850/documents/DTI_HV550_850_R4_UserManual_V1.3.pdf>"),
+    "molicel_p50b": ("Molicel, ficha P50B", "E-One Moli Energy. *INR-21700-P50B: Product Data Sheet*. <https://www.fsaeonline.com/content/Molicel-TDS--INR-21700-P50B-80122.pdf>"),
 }
 
 # Recuadros del libro -> callouts de Obsidian.
@@ -368,6 +518,9 @@ def quitar_comentarios(texto: str) -> str:
 #  CONVERSIÓN DE TEXTO EN LÍNEA
 # =====================================================================
 
+SUPER = str.maketrans("0123456789-", "⁰¹²³⁴⁵⁶⁷⁸⁹⁻")
+
+
 def unidad(u: str) -> str:
     """\\per\\second -> /s ; \\milli\\meter -> mm ; \\newton\\meter -> N·m ;
     \\gram\\per\\cubic\\centi\\meter -> g/cm³
@@ -375,8 +528,11 @@ def unidad(u: str) -> str:
     siunitx admite el exponente delante (\\cubic\\meter) y detrás
     (\\meter\\cubed), así que hay que aceptar los dos."""
     piezas, per, prefijo, exponente = [], False, "", ""
-    for tok in re.findall(r"\\([a-zA-Z]+)", u):
-        if tok == "per":
+    for tok, pot in re.findall(r"\\([a-zA-Z]+)(?:\{(\d+)\})?", u):
+        if tok == "tothe":
+            if piezas:
+                piezas[-1] = (piezas[-1][0], piezas[-1][1] + pot.translate(SUPER))
+        elif tok == "per":
             per = True
         elif tok in ("square", "cubic"):
             exponente = "²" if tok == "square" else "³"
@@ -390,6 +546,9 @@ def unidad(u: str) -> str:
             s = prefijo + UNIDADES.get(tok, tok) + exponente
             piezas.append(("/" if per else "·", s))
             per, prefijo, exponente = False, "", ""
+    if piezas and piezas[0][0] == "/":          # \\per\\kelvin a secas: K⁻¹
+        s = piezas[0][1]
+        piezas[0] = ("·", s + "⁻¹" if s[-1] not in "²³" else "1/" + s)
     return "".join(s if i == 0 else sep + s
                    for i, (sep, s) in enumerate(piezas))
 
@@ -397,7 +556,36 @@ def unidad(u: str) -> str:
 def numero(n: str) -> str:
     """El libro escribe 1.566 y siunitx lo imprime 1,566."""
     n = n.strip()
+    m = re.fullmatch(r"(-?[\d.,]+)[eE]([-+]?\d+)", n)
+    if m:
+        return m.group(1).replace(".", ",") + "·10" + m.group(2).lstrip("+").translate(SUPER)
     return n.replace(".", ",") if re.fullmatch(r"-?[\d.]+", n) else n
+
+
+def unidades_en_formula(t: str) -> str:
+    """Lo mismo dentro de $…$: la unidad va recta y separada, y la coma decimal
+    entre llaves para que MathJax no le ponga un espacio detrás."""
+    def recta(u: str) -> str:
+        return unidad(u).replace("%", r"\%")
+
+    def num(n: str) -> str:
+        n = n.strip()
+        m = re.fullmatch(r"(-?[\d.,]+)[eE]\+?(-?\d+)", n)
+        if m:
+            return m.group(1).replace(".", ",").replace(",", "{,}") + r"\cdot10^{" + m.group(2) + "}"
+        return numero(n).replace("{,}", ",").replace(",", "{,}")
+
+    def con(n: str, u: str) -> str:
+        u = recta(u)
+        return (num(n) + (r"\ \text{" + u + "}" if u else "")).strip()
+
+    t = comando(t, "SIrange", lambda a, b, u: num(a) + r"\text{–}" + con(b, u), 3)
+    t = comando(t, "numrange", lambda a, b: num(a) + r"\text{–}" + num(b), 2)
+    t = comando(t, "SI", con, 2)
+    t = comando(t, "qty", con, 2)
+    t = comando(t, "num", num, 1)
+    t = comando(t, "si", lambda u: r"\text{" + recta(u) + "}", 1)
+    return comando(t, "unit", lambda u: r"\text{" + recta(u) + "}", 1)
 
 
 def unidades_siunitx(t: str) -> str:
@@ -423,9 +611,54 @@ def expandir_macros(t: str) -> str:
     return t
 
 
+# Los anexos no se exportan: se citan por su letra, que es como salen en el PDF.
+ANEXOS = {
+    "ch:plantillas": "A", "ch:checklists": "B", "ch:planos": "C", "ch:codigo": "D",
+    "sec:plantilla_ddr": "A", "sec:plantilla_setup": "A", "sec:plantilla_ensayo": "A",
+    "sec:plantilla_cargas": "A", "sec:plantilla_traspaso": "A",
+    "sec:check_rodaje": "B", "sec:check_scrutineering": "B",
+    "sec:check_congelacion": "B", "sec:check_design": "B",
+    "sec:check_fin_temporada": "B", "sec:indice_planos": "C",
+    "sec:codigo_refrigeracion": "D", "sec:codigo_dinamica": "D",
+    "sec:codigo_suspension": "D", "sec:codigo_chasis": "D", "sec:codigo_aero": "D",
+    "sec:codigo_transmision": "D", "sec:codigo_utilidades": "D",
+}
+NUMEROS: dict[str, str] = {}      # etiqueta -> número en el PDF; lo llena main()
+
+
+def numerar(texto: str, capitulo: int) -> None:
+    """Número que tendrá cada etiqueta en el PDF: capítulos, ecuaciones y los
+    elementos de lista. Hace falta dentro de las figuras, donde no hay enlaces."""
+    for et in re.findall(r"\\label\{(ch:[^{}]+)\}", texto):
+        NUMEROS[et] = str(capitulo)
+    n = 0
+    for m in re.finditer(r"\\begin\{(equation|align)\}(.*?)\\end\{\1\}", texto, re.S):
+        filas = [m.group(2)] if m.group(1) == "equation" else m.group(2).split(r"\\")
+        for fila in filas:
+            if r"\notag" in fila or r"\nonumber" in fila or not fila.strip():
+                continue
+            n += 1
+            for et in re.findall(r"\\label\{([^{}]+)\}", fila):
+                NUMEROS[et] = f"{capitulo}.{n}"
+    for m in re.finditer(r"\\begin\{enumerate\}(.*?)\\end\{enumerate\}", texto, re.S):
+        for k, item in enumerate(re.split(r"\\item\b", m.group(1))[1:], 1):
+            for et in re.findall(r"\\label\{(item:[^{}]+)\}", item):
+                NUMEROS[et] = str(k)
+
+
 def en_linea(t: str, enlaces: dict) -> str:
     """Todo lo que no cambia la estructura del párrafo."""
+    # «La figura~\ref{x}»: el enlace ya dice «la figura», así que sobra el nombre.
+    t = re.sub(r"(?:\b([Ll])a\s+)?\b(?:figura|tabla|ecuación)[~\s]+\\ref\{((?:fig|tab|eq):[^{}]*)\}",
+               lambda m: (r"\Cref{" if m.group(1) == "L" else r"\cref{") + m.group(2) + "}", t)
+    t = re.sub(r"\bLa\s+\\cref\{((?:fig|tab|eq):)", r"\\Cref{\1", t)
+    t = re.sub(r"\bla\s+\\cref\{((?:fig|tab|eq):)", r"\\cref{\1", t)
+    t = re.sub(r"\b(el\s+|del\s+)?apartado[~\s]+\\ref\{(sec:[^{}]*)\}",
+               lambda m: ("de " if (m.group(1) or "").startswith("del") else "")
+               + r"\cref{" + m.group(2) + "}"
+               if m.group(2) not in ANEXOS else m.group(0), t)
     t = expandir_macros(t)
+    t = re.sub(r"(?<!\\)\$[^$]+?(?<!\\)\$", lambda m: unidades_en_formula(m.group(0)), t)
     t = unidades_siunitx(t)
 
     t = re.sub(r"\\index\{[^{}]*\}", "", t)
@@ -461,9 +694,17 @@ def en_linea(t: str, enlaces: dict) -> str:
             texto_visible = ETIQ.get(clave.split(":")[0], "esto")
             aqui = "" if nota == actual else nota
             return f"[[{aqui}{destino}|{texto_visible}]]"
+        if clave in ANEXOS:
+            return ANEXOS[clave]
+        if clave in NUMEROS:
+            return NUMEROS[clave]
         return ETIQ.get(clave.split(":")[0], "*(referencia del libro)*")
 
-    for c in ("cref", "Cref", "ref", "autoref", "nameref"):
+    def ref_mayuscula(clave: str) -> str:
+        return re.sub(r"(^|\|)la ", r"\1La ", ref(clave), count=1)
+
+    t = comando(t, "Cref", ref_mayuscula, 1)
+    for c in ("cref", "ref", "autoref", "nameref"):
         t = comando(t, c, ref, 1)
 
     # \eqref se escribe detrás del sustantivo («la ecuación \eqref{...}»), así
@@ -526,7 +767,15 @@ def en_linea(t: str, enlaces: dict) -> str:
     t = re.sub(r"\\caption\[[^\]]*\]", r"\\caption", t)
     t = comando(t, "caption", lambda a: a.strip(), 1)
 
-    # Símbolos.
+    # Símbolos. Las fórmulas se apartan antes: dentro de $…$, un \\% sin la barra
+    # es un comentario de MathJax y se come el resto.
+    formulas = []
+
+    def guardar(m):
+        formulas.append(re.sub(r"\s+", " ", m.group(0)))
+        return f"\x02{len(formulas) - 1}\x02"
+
+    t = re.sub(r"(?<!\\)\$[^$]*(?<!\\)\$", guardar, t)
     reemplazos = [
         (r"\ldots", "…"), (r"\dots", "…"),
         (r"\%", "%"), (r"\&", "&"), (r"\#", "#"), (r"\$", "$"),
@@ -545,13 +794,7 @@ def en_linea(t: str, enlaces: dict) -> str:
     # Se aparta la fórmula para que un «{$x$ (MPa)}» pierda solo las llaves de
     # fuera; si se partiera el texto en trozos, esas dos llaves caerían en
     # trozos distintos y no se verían como pareja.
-    formulas = []
-
-    def guardar(m):
-        formulas.append(m.group(0))
-        return f"\x02{len(formulas) - 1}\x02"
-
-    t = re.sub(r"\$[^$\n]*\$", guardar, t)
+    t = t.replace("~", " ")
     anterior = None
     while anterior != t:
         anterior = t
@@ -621,7 +864,7 @@ def envolver_todo(lineas: list[str]) -> list[str]:
 def matematicas(t: str) -> str:
     """Ecuaciones sueltas. Dentro de $...$ no se toca el formato de texto."""
     t = expandir_macros(t)
-    t = unidades_siunitx(t)
+    t = unidades_en_formula(t)
     t = re.sub(r"\\label\{[^{}]*\}", "", t)
     t = re.sub(r"\\index\{[^{}]*\}", "", t)
     t = t.replace(r"\ldots", r"\dots")
@@ -738,6 +981,24 @@ def listado(parrafo: str, enlaces: dict) -> list[str]:
     return fuera
 
 
+def ancla_tabla(cuerpo: str, enlaces: dict) -> list[str]:
+    """Identificador de bloque tras la tabla, para que los enlaces lleguen."""
+    fuera = []
+    for et in re.findall(r"\\label\{(tab:[^{}]+)\}", cuerpo)[:1]:
+        if et in enlaces.get("anclas", {}):
+            fuera += ["", "^" + enlaces["anclas"][et][1].lstrip("#^"), ""]
+    return fuera
+
+
+def figuras_en_recuadro(texto: str) -> str:
+    """Dentro de un recuadro el libro no puede usar figure y pone un center con
+    \\captionof. Para el vault es una figura como las demás."""
+    return re.sub(r"\\begin\{center\}((?:(?!\\end\{center\}).)*?)\\captionof\{figure\}"
+                  r"(.*?)\\end\{center\}",
+                  lambda m: r"\begin{figure}" + m.group(1) + r"\caption" + m.group(2)
+                  + r"\end{figure}", texto, flags=re.S)
+
+
 def convertir(texto: str, enlaces: dict) -> list[str]:
     """LaTeX -> líneas de Markdown. Recursivo: los entornos se convierten
     por dentro antes de envolverse."""
@@ -790,6 +1051,8 @@ def convertir(texto: str, enlaces: dict) -> list[str]:
                     _, p = bloque(resto.lstrip(), 0)
                     resto = resto.lstrip()[p:]
             salida += tabla(resto, enlaces)
+            if nombre == "longtable":
+                salida += ancla_tabla(cuerpo, enlaces)
         elif nombre in ("center", "minipage", "quote", "table"):
             resto = cuerpo
             if nombre == "minipage":
@@ -797,7 +1060,11 @@ def convertir(texto: str, enlaces: dict) -> list[str]:
                     if resto.lstrip().startswith("{"):
                         _, p = bloque(resto.lstrip(), 0)
                         resto = resto.lstrip()[p:]
+            if nombre == "table":
+                resto = comando(resto, "newcolumntype", lambda _a, _b: "", 2)
             salida += convertir(resto, enlaces)
+            if nombre == "table":
+                salida += ancla_tabla(cuerpo, enlaces)
         elif nombre == "verbatim":
             salida += ["```", cuerpo.strip("\n"), "```"]
         elif nombre == "figure":
@@ -971,6 +1238,9 @@ def figuras_del_capitulo(texto: str) -> list[tuple[str, str, str]]:
 
 
 def compilar_figura(dibujo: str, tmp: Path, nombre: str) -> Path | None:
+    # En la figura no hay enlaces: se pone el número que tiene en el PDF.
+    dibujo = comando(dibujo, "eqref", lambda k: f"({NUMEROS.get(k, '?')})", 1)
+    dibujo = comando(dibujo, "ref", lambda k: ANEXOS.get(k, NUMEROS.get(k, "?")), 1)
     tex = tmp / f"{nombre}.tex"
     tex.write_text(CABECERA_FIGURA + dibujo + "\n\\end{document}\n", encoding="utf-8")
     r = subprocess.run(
@@ -1076,6 +1346,8 @@ def main() -> int:
     titulos: dict[str, str] = {}
     for ruta, proyecto, numero, _ in CAPITULOS:
         texto = quitar_comentarios((RAIZ / ruta).read_text(encoding="utf-8"))
+        texto = figuras_en_recuadro(texto)
+        numerar(texto, numero)
         fuentes[ruta] = texto
         titulos[ruta] = titulo_capitulo(texto)
         nota = nombre_nota(numero, titulos[ruta])
@@ -1092,23 +1364,22 @@ def main() -> int:
         preparar_estilos(tmp)
         if not args.simular:
             dir_img.mkdir(parents=True, exist_ok=True)
-        total, hechas = 0, 0
-        for ruta, _, numero, _ in CAPITULOS:
-            figs = figuras_del_capitulo(fuentes[ruta])
-            if not figs:
-                continue
-            print(f"  Figuras de {Path(ruta).name}: {len(figs)}")
-            for clave, dibujo, _pie in figs:
-                total += 1
+        tareas = []
+        for ruta, *_ in CAPITULOS:
+            for clave, dibujo, _pie in figuras_del_capitulo(fuentes[ruta]):
                 base = "curso-" + re.sub(r"[^a-z0-9]+", "-", clave.lower()).strip("-")
-                png = compilar_figura(dibujo, tmp, base)
-                if png:
-                    hechas += 1
-                    imagenes[clave] = base + ".png"
-                    if not args.simular:
-                        shutil.copy(png, dir_img / (base + ".png"))
-                else:
-                    print(f"      no compila: {clave}")
+                tareas.append((clave, dibujo, base))
+        total, hechas = len(tareas), 0
+        with ThreadPoolExecutor(max_workers=max(1, (os.cpu_count() or 2) // 2)) as grupo:
+            pngs = list(grupo.map(lambda t: compilar_figura(t[1], tmp, t[2]), tareas))
+        for (clave, _dibujo, base), png in zip(tareas, pngs):
+            if not png:
+                print(f"      no compila: {clave}")
+                continue
+            hechas += 1
+            imagenes[clave] = base + ".png"
+            if not args.simular:
+                shutil.copy(png, dir_img / (base + ".png"))
         print(f"  Figuras: {hechas}/{total}\n")
         shutil.rmtree(tmp, ignore_errors=True)
     # Lo que no se ha compilado ahora pero ya estaba en el vault se conserva:
@@ -1140,17 +1411,18 @@ def main() -> int:
         figs = figuras_del_capitulo(texto)
         final, k = [], 0
         for l in lineas:
-            if l == "\x01FIGURA\x01":
+            pre = l[:-len("\x01FIGURA\x01")]
+            if l.endswith("\x01FIGURA\x01") and not pre.strip("> "):
                 if k < len(figs):
                     clave, _, pie = figs[k]
                     if clave in imagenes:
-                        final.append(f"![[{imagenes[clave]}]]")
+                        final.append(f"{pre}![[{imagenes[clave]}]]")
                     elif not pie:
-                        final.append("*(figura del libro, todavía sin exportar)*")
+                        final.append(pre + "*(figura del libro, todavía sin exportar)*")
                     if pie:
-                        final.append(f"*{en_linea(pie, enlaces)}*")
+                        final.append(f"{pre}*{en_linea(pie, enlaces)}*")
                     if clave in anclas:
-                        final.append("^" + anclas[clave][1].lstrip("#^"))
+                        final.append(pre + "^" + anclas[clave][1].lstrip("#^"))
                 k += 1
                 continue
             final.append(l)
