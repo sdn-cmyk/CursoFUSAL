@@ -188,6 +188,44 @@ que saber defender:
 \end{tabularx}
 \end{center}
 
+En la práctica la cuenta no acaba en el paso 5, porque los muelles se compran en
+rigideces fijas. La \cref{fig:muelles:flujo} añade la vuelta atrás.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[sincorte, node distance=5mm and 12mm]
+  \node[terminal] (ini) {$m_s$ y $\fr$ objetivo de cada eje};
+  \node[proceso, below=of ini, text width=44mm] (km)
+       {$K_{\text{marcha}} = m_s(2\pi\fr)^2$};
+  \node[proceso, below=of km, text width=44mm] (kw)
+       {descontar el neumático, \eqref{eq:rigidez_serie}: $\Kw$};
+  \node[proceso, below=of kw, text width=44mm] (ks)
+       {$\Ks=\Kw/\MR^2$ y muelle comercial más próximo};
+  \node[proceso, below=of ks, text width=44mm] (rec)
+       {con ese muelle, recalcular $\Kw$ y $\fr$};
+  \node[decision, below=of rec] (d1) {¿$\fr$ sigue en objetivo?};
+  \node[decision, below=of d1] (d2) {¿cabe el recorrido en bache?};
+  \node[terminal, below=of d2] (fin) {pasar a barras y amortiguador};
+  \node[proceso, right=of d1, text width=30mm] (mr) {cambiar $\MR$ en el balancín, o de muelle};
+  \node[proceso, right=of d2, text width=30mm] (sub) {subir $\fr$, precargar o cambiar $\MR$};
+  \draw[flujo] (ini) -- (km);
+  \draw[flujo] (km) -- (kw);
+  \draw[flujo] (kw) -- (ks);
+  \draw[flujo] (ks) -- (rec);
+  \draw[flujo] (rec) -- (d1);
+  \draw[flujo] (d1) -- node[etiq,right] {sí} (d2);
+  \draw[flujo] (d1) -- node[etiq,above] {no} (mr);
+  \draw[flujo] (mr.north) |- (ks.east);
+  \draw[flujo] (d2) -- node[etiq,right] {sí} (fin);
+  \draw[flujo] (d2) -- node[etiq,above] {no} (sub);
+  \draw[flujo] (sub.east) -- ++(0.7,0) |- (km.east);
+\end{tikzpicture}
+\caption[Dimensionado del muelle]{Del objetivo de frecuencia al muelle que se
+compra. Se hace una vez por eje, y las dos comprobaciones finales se hacen con la
+rigidez del muelle real, no con la calculada.}
+\label{fig:muelles:flujo}
+\end{figure}
+
 \begin{center}
 \begin{tabularx}{\textwidth}{@{}lXl@{}}
 \toprule

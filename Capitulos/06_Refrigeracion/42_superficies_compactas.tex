@@ -193,6 +193,49 @@ El orden de cálculo para un radiador del que se conoce la geometría:
         \ref{ch:lado_liquido}).
 \end{enumerate}
 
+El orden no es una línea recta, porque las propiedades dependen de unas
+temperaturas y unos caudales que son también resultado. Son dos lazos, uno dentro
+del otro (\cref{fig:radiador:flujo}).
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[sincorte, node distance=5mm and 14mm]
+  \node[terminal] (ini) {geometría medida y temperaturas de entrada};
+  \node[proceso, below=of ini, text width=44mm] (sup)
+       {suponer caudales de aire y agua y temperaturas medias};
+  \node[proceso, below=of sup, text width=44mm] (pro)
+       {propiedades de los dos fluidos};
+  \node[proceso, below=of pro, text width=44mm] (h)
+       {aire: $Re$, $j$, $h_a$, $\eta_0$\\agua: $Re$, $\Nus$, $h_w$};
+  \node[proceso, below=of h, text width=44mm] (ua)
+       {$\UA$, $\NTU$, $\efec$, $\Qdot$ y temperaturas de salida};
+  \node[decision, below=of ua] (d1) {¿misma temperatura media?};
+  \node[proceso, below=of d1, text width=44mm] (dp)
+       {pérdida de carga y corte con las curvas de ventilador y bomba};
+  \node[decision, below=of dp] (d2) {¿mismos caudales?};
+  \node[terminal, below=of d2] (fin) {calor en el punto de operación};
+  \node[proceso, right=of d1] (r1) {actualizar temperaturas};
+  \node[proceso, left=of d2] (r2) {actualizar caudales};
+  \draw[flujo] (ini) -- (sup);
+  \draw[flujo] (sup) -- (pro);
+  \draw[flujo] (pro) -- (h);
+  \draw[flujo] (h) -- (ua);
+  \draw[flujo] (ua) -- (d1);
+  \draw[flujo] (d1) -- node[etiq,right] {sí} (dp);
+  \draw[flujo] (d1) -- node[etiq,above] {no} (r1);
+  \draw[flujo] (r1.north) |- (pro.east);
+  \draw[flujo] (dp) -- (d2);
+  \draw[flujo] (d2) -- node[etiq,right] {sí} (fin);
+  \draw[flujo] (d2) -- node[etiq,above] {no} (r2);
+  \draw[flujo] (r2.north) |- (pro.west);
+\end{tikzpicture}
+\caption[Cálculo iterativo de un radiador]{Cálculo de un radiador de geometría
+conocida. El lazo de la derecha cierra las temperaturas y el de la izquierda, los
+caudales. Dar el calor con el caudal de catálogo del ventilador es saltarse el
+segundo lazo.}
+\label{fig:radiador:flujo}
+\end{figure}
+
 Una vez montado, el modelo dice qué datos importan. La
 figura~\ref{fig:refri_sensibilidad} es el ranking de sensibilidad del modelo del
 equipo: la elasticidad $\partial\ln\Qdot/\partial\ln x$ de cada variable.

@@ -73,6 +73,43 @@ integral de $\dif s/V$. Es lo que hace \texttt{simulacion\_vuelta.py}, en un
 centenar de líneas, y lo que hacen en esencia los programas comerciales de
 masa puntual como OptimumLap.
 
+La \cref{fig:vuelta:algoritmo} es ese algoritmo, con el lazo que lo convierte en una
+herramienta de decisión.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[sincorte, node distance=6mm and 7mm]
+  \node[terminal] (ini) {circuito: $s$ y $R(s)$; parámetros del coche};
+  \node[proceso, below=of ini, text width=44mm] (cur)
+       {velocidad límite en cada punto:\\ecuación \eqref{eq:v_curva}};
+  \node[proceso, below left=9mm and -9mm of cur, text width=44mm] (ade)
+       {\textbf{hacia delante}: acelerar con el menor entre motor y agarre libre};
+  \node[proceso, below right=9mm and -9mm of cur, text width=44mm] (atr)
+       {\textbf{hacia atrás}: frenar con el agarre libre de las cuatro ruedas};
+  \node[proceso, below=29mm of cur, text width=44mm] (mi)
+       {$V(s)$: la menor de las tres};
+  \node[proceso, below=of mi, text width=44mm] (int)
+       {tiempo de vuelta: $\int \dif s/V$};
+  \node[decision, below=of int] (d) {¿quedan valores que barrer?};
+  \node[terminal, below=of d] (fin) {sensibilidad: segundos por unidad de cambio};
+  \draw[flujo] (ini) -- (cur);
+  \draw[flujo] (cur.south) -- ++(0,-0.35) -| (ade.north);
+  \draw[flujo] (cur.south) -- ++(0,-0.35) -| (atr.north);
+  \draw[flujo] (ade.south) |- ($(mi.north)+(0,0.4)$) -- (mi.north);
+  \draw[flujo] (atr.south) |- ($(mi.north)+(0,0.4)$) -- (mi.north);
+  \draw[flujo] (mi) -- (int);
+  \draw[flujo] (int) -- (d);
+  \draw[flujo] (d) -- node[etiq,right] {no} (fin);
+  \coordinate (v) at ($(ade.west)+(-0.5,0)$);
+  \draw[flujo] (d.west) -- node[etiq,above,pos=0.2] {sí} (d.west -| v) |- (cur.west);
+\end{tikzpicture}
+\caption[Algoritmo de las tres pasadas]{El simulador de masa puntual por dentro.
+Las dos pasadas parten de la misma velocidad límite y son independientes entre
+sí. El lazo exterior es el que da el resultado útil: se cambia un parámetro, se
+repite la vuelta y se apunta la diferencia.}
+\label{fig:vuelta:algoritmo}
+\end{figure}
+
 \subsection{Cuándo hace falta más}
 
 \begin{center}

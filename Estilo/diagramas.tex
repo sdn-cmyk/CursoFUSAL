@@ -36,5 +36,12 @@
   flujoprop/.style={-{Latex[length=2mm,width=1.6mm]}, draw=fusalSec,
     dashed, dash pattern=on 2pt off 1.5pt, semithick},
   aviso/.style={-{Latex[length=1.6mm,width=1.3mm]}, draw=fusalGris},
-  etiq/.style={font=\sffamily\tiny, inner sep=1.5pt, fill=white}
+  etiq/.style={font=\sffamily\tiny, inner sep=1.5pt, fill=white},
+  % opción de tikzpicture: no parte palabras dentro de las cajas y deja que se
+  % vea la flecha detrás de los rótulos sí/no
+  sincorte/.style={
+    proceso/.append style={align=flush center},
+    decision/.append style={align=flush center},
+    terminal/.append style={align=flush center},
+    etiq/.append style={fill=none, outer sep=2pt}}
 }

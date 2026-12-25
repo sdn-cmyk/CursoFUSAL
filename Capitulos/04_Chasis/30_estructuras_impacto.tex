@@ -178,6 +178,47 @@ hay que partir de la ficha, comprobar con una probeta aplastada en prensa y
 cerrar con el ensayo.
 \end{ojo}
 
+El orden de las decisiones, con lo que se cambia cuando algo no sale, está en la
+\cref{fig:impacto:flujo}.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[sincorte, node distance=5mm and 12mm]
+  \node[terminal] (ini) {$m$, $v$ y hueco disponible en el morro};
+  \node[proceso, below=of ini, text width=44mm] (a)
+       {elegir la deceleración media $a$, por debajo de \SI{20}{\gacc}};
+  \node[proceso, below=of a, text width=44mm] (l)
+       {$F=ma$ y longitud $L=v^2/(2a\,\eta_s)$};
+  \node[decision, below=of l] (d1) {¿cabe $L$ en el morro?};
+  \node[proceso, below=of d1, text width=44mm] (s)
+       {sección $A$ y tensión de meseta necesaria $\sigma_c=F/A$};
+  \node[decision, below=of s] (d2) {¿hay núcleo con esa $\sigma_c$?};
+  \node[decision, below=of d2] (d3) {¿pulso con pico y media admisibles?};
+  \node[terminal, below=of d3] (fin) {probeta en prensa y ensayo dinámico};
+  \node[proceso, right=of d1, text width=30mm] (r1) {subir $a$ sin agotar el margen, o alargar el morro};
+  \node[proceso, right=of d2, text width=30mm] (r2) {cambiar la sección, sin bajar del mínimo};
+  \node[proceso, left=of d3, text width=24mm] (r3) {más longitud: está densificando};
+  \draw[flujo] (ini) -- (a);
+  \draw[flujo] (a) -- (l);
+  \draw[flujo] (l) -- (d1);
+  \draw[flujo] (d1) -- node[etiq,right] {sí} (s);
+  \draw[flujo] (s) -- (d2);
+  \draw[flujo] (d2) -- node[etiq,right] {sí} (d3);
+  \draw[flujo] (d3) -- node[etiq,right] {sí} (fin);
+  \draw[flujo] (d1) -- node[etiq,above] {no} (r1);
+  \draw[flujo] (r1.north) |- (a.east);
+  \draw[flujo] (d2) -- node[etiq,above] {no} (r2);
+  \draw[flujo] (r2.north) |- (s.east);
+  \draw[flujo] (d3) -- node[etiq,above] {no} (r3);
+  \draw[flujo] (r3.north) |- (l.west);
+\end{tikzpicture}
+\caption[Predimensionado de un atenuador propio]{Predimensionado de un atenuador
+propio. Todo el flujo sirve para decidir qué se lleva al ensayo dinámico, no para
+sustituirlo. Si se cumplen las condiciones del atenuador estándar, este cálculo no
+hace falta.}
+\label{fig:impacto:flujo}
+\end{figure}
+
 \subsection{Por qué falla el pico}
 
 El script simula el impacto de un atenuador de ejemplo (meseta de
