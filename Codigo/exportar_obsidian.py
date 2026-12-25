@@ -28,7 +28,13 @@ from datetime import date
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-VAULT = Path.home() / "Documents" / "Personal" / "FilosofiaDeVida"
+VAULTS = [Path.home() / "Documentos" / "FilosofiaDeVida",                # Linux
+          Path.home() / "Documents" / "Personal" / "FilosofiaDeVida"]    # Windows
+VAULT = next((v for v in VAULTS if v.exists()), VAULTS[0])
+
+# Desde el 25-dic-2026 todo el libro cae en un solo proyecto del vault, con una
+# subcarpeta por bloque: 30-Proyectos/30260001 FormulaStudent/Suspensión/...
+PROYECTO = "FormulaStudent"
 
 # =====================================================================
 #  CARPETAS DE PROYECTO CON CÓDIGO (desde el 31-oct-2026)
@@ -62,18 +68,26 @@ def carpeta_proyecto(vault: Path, proyecto: str) -> Path:
     return _carpetas[proyecto]
 
 
-def codigo_de(carpeta: Path) -> str:
-    m = CODIGO_RE.match(carpeta.name)
-    return f"30{m.group(1)}{m.group(2)}" if m else ""
+def carpeta_bloque(vault: Path, bloque_: str) -> Path:
+    return carpeta_proyecto(vault, PROYECTO) / bloque_
+
+
+def escribir(destino: Path, contenido: str) -> None:
+    """Escribe solo si cambia algo más que la fecha de «actualizado»."""
+    sin_fecha = lambda t: re.sub(r"(?m)^actualizado: .*$", "", t, count=1)
+    if destino.exists() and sin_fecha(destino.read_text(encoding="utf-8")) == sin_fecha(contenido):
+        return
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    destino.write_text(contenido, encoding="utf-8", newline="\n")
 
 
 # =====================================================================
 #  QUÉ SE EXPORTA Y DÓNDE VA
 #  Cada capítulo escrito se convierte en una nota dentro de la carpeta de
-#  su proyecto. El orden es el del libro.
+#  su bloque. El orden es el del libro.
 # =====================================================================
 
-PROYECTOS = {
+BLOQUES = {
     "Fundamentos FS": {
         "area": "Formula Student",
         "etiqueta": "proyecto/formula-student",
@@ -113,7 +127,7 @@ PROYECTOS = {
     },
 }
 
-# (fichero, proyecto, número, nota de una línea para el hilo del proyecto)
+# (fichero, bloque, número, nota de una línea para el hilo del proyecto)
 CAPITULOS = [
     ("Capitulos/01_Tronco/01_formula_student.tex", "Fundamentos FS", 1,
      "Qué es la competición y cómo se puntúa. Explica por qué se diseña así."),
@@ -509,6 +523,7 @@ def en_linea(t: str, enlaces: dict) -> str:
     t = comando(t, "url", lambda a: f"<{a.strip()}>", 1)
     t = comando(t, "href", lambda u, a: f"[{a.strip()}]({u.strip()})", 2)
     t = comando(t, "footnote", lambda a: f" ({a.strip()})", 1)
+    t = re.sub(r"\\caption\[[^\]]*\]", r"\\caption", t)
     t = comando(t, "caption", lambda a: a.strip(), 1)
 
     # Símbolos.
@@ -1045,7 +1060,8 @@ def main() -> int:
         print(f"No encuentro el vault en {vault}")
         return 1
 
-    hoy = "2026-09-08"
+    creado = "2026-09-08"          # primera importación
+    hoy = date.today().isoformat()
     print(f"  Libro:  {RAIZ}")
     print(f"  Vault:  {vault}")
     if args.simular:
@@ -1095,6 +1111,17 @@ def main() -> int:
                     print(f"      no compila: {clave}")
         print(f"  Figuras: {hechas}/{total}\n")
         shutil.rmtree(tmp, ignore_errors=True)
+    # Lo que no se ha compilado ahora pero ya estaba en el vault se conserva:
+    # sin LaTeX, o con --sin-figuras, las notas no pierden sus imágenes.
+    for ruta, *_ in CAPITULOS:
+        for clave, _dibujo, _pie in figuras_del_capitulo(fuentes[ruta]):
+            png = "curso-" + re.sub(r"[^a-z0-9]+", "-", clave.lower()).strip("-") + ".png"
+            if clave in imagenes:
+                continue
+            if (dir_img / png).exists():
+                imagenes[clave] = png
+            else:
+                print(f"  SIN IMAGEN: {clave} ({Path(ruta).name})")
 
     # --- Paso 3: notas de capítulo ---------------------------------------
     escritas = []
@@ -1102,7 +1129,7 @@ def main() -> int:
         texto = fuentes[ruta]
         titulo = titulos[ruta]
         nota = nombre_nota(numero, titulo)
-        info = PROYECTOS[proyecto]
+        info = BLOQUES[proyecto]
         enlaces["actual"] = nota
 
         cuerpo = texto[texto.index(r"\chapter"):]
@@ -1136,7 +1163,7 @@ def main() -> int:
             "proyecto": f'"[[{proyecto}]]"',
             "capitulo": numero,
             "tags": ["proyecto", info["etiqueta"], "curso-fusal"],
-            "creado": hoy,
+            "creado": creado,
             "actualizado": hoy,
             "estado": "importada",
             "origen": '"[[Curso FUSAL]]"',
@@ -1154,11 +1181,10 @@ def main() -> int:
                      f"Símbolos: [[Nomenclatura del Curso FUSAL]] · "
                      f"Fuentes: [[Bibliografía del Curso FUSAL]]\n")
 
-        destino = carpeta_proyecto(vault, proyecto) / (nota + ".md")
+        destino = carpeta_bloque(vault, proyecto) / (nota + ".md")
         escritas.append((proyecto, numero, nota))
         if not args.simular:
-            destino.parent.mkdir(parents=True, exist_ok=True)
-            destino.write_text(contenido, encoding="utf-8", newline="\n")
+            escribir(destino, contenido)
         print(f"  {proyecto:<24} {nota}")
 
     # --- Paso 4: material de consulta ------------------------------------
@@ -1173,7 +1199,7 @@ def main() -> int:
         props = {
             "tipo": "referencia",
             "tags": ["referencia", "curso-fusal"],
-            "creado": hoy, "actualizado": hoy,
+            "creado": creado, "actualizado": hoy,
             "origen": '"[[Curso FUSAL]]"', "fuente": ruta,
         }
         contenido = (cabecera(props) + f"\n\n# {nota}\n\n*{resumen}*\n\n"
@@ -1182,17 +1208,16 @@ def main() -> int:
                      f"No la edites aquí.\n\n" + md + "\n")
         destino = vault / "40-Referencias" / (nota + ".md")
         if not args.simular:
-            destino.write_text(contenido, encoding="utf-8", newline="\n")
+            escribir(destino, contenido)
         print(f"  {'40-Referencias':<24} {nota}")
 
-    # --- Paso 5: notas de proyecto y mapas de área -----------------------
+    # --- Paso 5: notas de bloque ----------- -----------------------
     # Estas SÍ se escriben a mano (objetivo, siguiente paso, registro), así que
     # solo se crean si no existen. --rehacer-indices las regenera a la fuerza.
-    for proyecto, info in PROYECTOS.items():
-        carpeta = carpeta_proyecto(vault, proyecto)
+    for proyecto, info in BLOQUES.items():
+        carpeta = carpeta_bloque(vault, proyecto)
         destino = carpeta / f"{proyecto}.md"
-        antigua = vault / "30-Proyectos" / f"{proyecto}.md"   # formato de antes
-        if (destino.exists() or antigua.exists()) and not args.rehacer_indices:
+        if destino.exists() and not args.rehacer_indices:
             print(f"  (ya existe)              {proyecto}")
             continue
         capitulos = [(n, nombre_nota(n, titulos[r]), res)
@@ -1200,36 +1225,34 @@ def main() -> int:
         hilo = "\n".join(f"{i}. [[{nota}]] — {res}"
                          for i, (_, nota, res) in enumerate(capitulos, 1))
         props = {
-            "tipo": "proyecto", "codigo": codigo_de(carpeta), "area": info["area"],
-            "estado_proyecto": "activo",
+            "tipo": "nota", "proyecto": f'"[[{PROYECTO}]]"',
             "tags": ["proyecto", info["etiqueta"], "curso-fusal"],
-            "creado": hoy, "actualizado": hoy, "estado": "semilla",
+            "creado": creado, "actualizado": hoy, "estado": "semilla",
         }
         contenido = (
             cabecera(props) + f"\n\n# {proyecto}\n\n"
-            f"*{info['resumen']}* — área: [[{info['area']} — Mapa]]\n\n"
+            f"*{info['resumen']}* — bloque de [[{PROYECTO}]] · área: [[{info['area']} — Mapa]]\n\n"
             f"## Objetivo\n{info['objetivo']}\n\n"
             f"## Estado actual\nLos {len(capitulos)} capítulos escritos del "
             f"libro están importados y se leen en el orden de abajo. Lo que "
             f"falte por escribir se escribe en el `.tex` de [[Curso FUSAL]], "
             f"no aquí.\n\n"
             f"## Siguiente paso\n- [ ] \n\n"
-            f"## Hilo del proyecto\nEl orden en que se leen los capítulos. "
+            f"## Hilo del bloque\nEl orden en que se leen los capítulos. "
             f"Es el del libro.\n\n{hilo}\n\n"
-            f"## Notas propias\nLo que escribas tú sobre este proyecto, con "
+            f"## Notas propias\nLo que escribas tú sobre este bloque, con "
             f"`proyecto: \"[[{proyecto}]]\"` en las propiedades, cae en esta "
             f"misma carpeta y aparece abajo.\n\n"
-            f"## Todas las notas de este proyecto\n"
-            f"```query\npath:\"30-Proyectos/{carpeta.name}\"\n```\n\n"
+            f"## Todas las notas de este bloque\n"
+            f"```query\npath:\"30-Proyectos/{carpeta.parent.name}/{proyecto}\"\n```\n\n"
             f"## Referencias\n- [[Curso FUSAL]] — el libro del que salen "
             f"estos capítulos.\n- [[Bibliografía del Curso FUSAL]]\n"
             f"- [[Nomenclatura del Curso FUSAL]]\n\n"
             f"## Registro\n| Fecha | Qué hice | Qué aprendí |\n|---|---|---|\n"
             f"| {hoy} | Importar los capítulos del libro | |\n")
         if not args.simular:
-            destino.parent.mkdir(parents=True, exist_ok=True)
-            destino.write_text(contenido, encoding="utf-8", newline="\n")
-        print(f"  30-Proyectos             {carpeta.name}")
+            escribir(destino, contenido)
+        print(f"  bloque nuevo             {proyecto}")
 
     # --- Paso 6: bibliografía --------------------------------------------
     # Solo las obras que se citan de verdad, y con el capítulo que las cita:
@@ -1250,7 +1273,7 @@ def main() -> int:
         filas.append(f"- {completa}\n\t- Se cita en: {donde}")
 
     props = {"tipo": "referencia", "tags": ["referencia", "curso-fusal"],
-             "creado": hoy, "actualizado": hoy, "origen": '"[[Curso FUSAL]]"',
+             "creado": creado, "actualizado": hoy, "origen": '"[[Curso FUSAL]]"',
              "fuente": "bibliografia.bib"}
     bib_md = (cabecera(props) + "\n\n# Bibliografía del Curso FUSAL\n\n"
               "*Las fuentes que cita el libro, y desde qué capítulo se citan.*\n\n"
@@ -1259,8 +1282,7 @@ def main() -> int:
               "No la edites aquí.\n\n"
               + "\n".join(filas) + "\n")
     if not args.simular:
-        (vault / "40-Referencias" / "Bibliografía del Curso FUSAL.md").write_text(
-            bib_md, encoding="utf-8", newline="\n")
+        escribir(vault / "40-Referencias" / "Bibliografía del Curso FUSAL.md", bib_md)
     print(f"  {'40-Referencias':<24} Bibliografía del Curso FUSAL "
           f"({len(filas)} obras)")
 
