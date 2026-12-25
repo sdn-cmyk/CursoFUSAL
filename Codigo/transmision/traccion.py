@@ -33,6 +33,7 @@ T_MOT, RPM_MAX, P = 136.4, 5600.0, 80e3
 Z1, Z2, PASO, F_ROT = 14, 55, 15.875e-3, 26.5e3
 MU_PISTA, MU_HOJA = 1.4, 1.9
 I = Z2 / Z1
+T_FICHA = 180.0   # N m, par pico de la ficha del AXM2 (Beyond Motors)
 
 
 def f_agarre(mu):
@@ -65,6 +66,10 @@ def main():
     print("fuerza por par {:.0f} N | agarre mu 1,4 con transferencia {:.0f} N"
           " | hoja (mu 1,9 estatico) {:.0f} N".format(f_motor(1)[0], fa, fh))
     print("par motor necesario para llegar al agarre: {:.0f} N m".format(t_nec))
+    fp = f_motor(1, t=T_FICHA)[0]
+    print("con los {:.0f} N m de pico de la ficha: {:.0f} N en rueda, {:.0f} N m"
+          " en el eje; 80 kW desde {:.0f} rpm".format(
+              T_FICHA, fp, T_FICHA * I, P / T_FICHA * 30 / math.pi))
     # cadena
     dp = PASO / math.sin(math.pi / Z1)
     dc = PASO / math.sin(math.pi / Z2)
@@ -75,6 +80,8 @@ def main():
         Z1 * PASO / math.pi * 1e3, Z2 * PASO / math.pi * 1e3))
     print("tiro de cadena {:.0f} N -> coef. seguridad a rotura {:.1f}".format(
         fc, F_ROT / fc))
+    print("  con {:.0f} N m: tiro {:.0f} N -> coef. {:.1f}".format(
+        T_FICHA, T_FICHA / (dp / 2), F_ROT / (T_FICHA / (dp / 2))))
     v_cad = RPM_MAX * math.pi * dp / 60
     print("velocidad de cadena a 5600 rpm {:.1f} m/s; efecto poligonal"
           " {:.1f} %".format(v_cad, 100 * (1 - math.cos(math.pi / Z1))))
@@ -82,6 +89,7 @@ def main():
     D, d = 30.0, 26.0
     wt = math.pi * (D ** 4 - d ** 4) / (16 * D)
     for nombre, t in [("par total de eje (hoja)", T_MOT * I),
+                      ("par total de eje (ficha, 180 N m)", T_FICHA * I),
                       ("mitad (diferencial abierto)", T_MOT * I / 2),
                       ("agarre de una rueda, mu 1,4", fa / 2 * R)]:
         tau = t * 1e3 / wt

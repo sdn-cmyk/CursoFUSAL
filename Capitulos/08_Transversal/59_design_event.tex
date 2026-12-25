@@ -118,12 +118,47 @@ partida de esos árboles.
 \end{itemize}
 
 \begin{ojo}
-Las cifras tienen que ser coherentes entre todos los documentos. Hoy no lo son:
-$\CdA$, velocidad punta, agarre y tiempo de aceleración difieren entre la hoja de
-cálculo, la simulación y otros documentos (capítulos \ref{ch:simulacion_vuelta}
-y \ref{ch:relacion_transmision}). Un juez que encuentre dos valores distintos
-del mismo dato dejará de creerse los demás.
+Las cifras tienen que ser coherentes entre todos los documentos: un juez que
+encuentre dos valores distintos del mismo dato dejará de creerse los demás. La hoja
+de cálculo, la TVSD y el presupuesto no coincidían; la tabla siguiente fija el valor
+que usa el equipo y por qué, y es la que hay que copiar en los tres.
 \end{ojo}
+
+\subsection{Cifras de referencia del coche}
+\label{sec:design_event:cifras}
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{27mm}>{\raggedright\arraybackslash}p{33mm}X@{}}
+\toprule
+\textbf{Dato} & \textbf{Referencia} & \textbf{Qué se descarta y por qué} \\
+\midrule
+Par motor & \SI{180}{\newton\meter} de pico, \SI{120}{} en continuo & \SI{136,4}{} es
+  $P/\omega_{\max}$ (cap. \ref{ch:relacion_transmision}) \\
+\SI{75}{\meter} & \SI{4,6}{\second}, simulado & \SI{3,83}{} exige más fuerza de la que
+  da el motor (cap. \ref{ch:simulacion_vuelta}) \\
+Agarre $\mu$ & \num{1,4}, supuesto & \num{1,9} solo como cota de cargas (cap.
+  \ref{ch:modelado_neumatico}) \\
+$\CdA$ & \SI{0,66}{\meter\squared}, declarado & \SI{1,2}{} no casa con los
+  \SI{200}{\newton} (cap. \ref{ch:fundamentos_aerodinamica}) \\
+Neumático & Pirelli 185/40 R13, \SI{478}{\milli\meter} & El Hoosier 20.5×7.0-13 no es
+  el que se monta \\
+Relación & $55/14=\num{3,93}$ & 38/14 sale de un presupuesto (cap.
+  \ref{ch:elementos_transmision}) \\
+Velocidad punta & \SI{128}{\kilo\meter\per\hour} a \SI{5600}{\rpm} & \SI{136}{} pide
+  \SI{5928}{\rpm} \\
+Inversor & DTI HV-550 & W90: diseño anterior \\
+Refrigeración & Dos circuitos independientes, agua sola & «En serie» es una errata;
+  el glicol lo prohíbe T7.2.2 (cap. \ref{ch:lado_liquido}) \\
+Batería & \SI{7,2}{\kilo\watt\hour} nominales & \SI{8,4}{} es tensión máxima por
+  capacidad (cap. \ref{ch:eficiencia_energetica}) \\
+Rigidez torsional & \SI{1273,8}{\newton\meter\per\degree}, FEA & \SI{1300}{} era un
+  redondeo \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Ninguna de estas cifras está medida en el coche. Cada una se sustituye por la medida
+en cuanto exista, en esta tabla y en los tres documentos a la vez.
 
 % ---------------------------------------------------------------------
 \section{Simulacros y ensayo de la defensa}

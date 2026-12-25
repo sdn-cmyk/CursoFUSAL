@@ -79,9 +79,10 @@ limita el agarre. Datos de \texttt{Codigo/transmision/traccion.py}.}
 \begin{clave}
 Con $i = 55/14 = \num{3,93}$ el motor da \SI{2131}{\newton} en rueda y el eje
 trasero admite unos \SI{4260}{\newton} con $\mu=\num{1,4}$. Para llegar al límite
-de agarre harían falta unos \SI{273}{\newton\meter} de par motor. Si el motor
-real da menos, el coche está \textbf{limitado por par}, y la relación más corta
-posible mejora la aceleración.
+de agarre harían falta unos \SI{273}{\newton\meter} de par motor. La ficha del AXM2
+da \SI{180}{\newton\meter} de pico \parencite{beyond_axm2}, es decir,
+\SI{2813}{\newton} en rueda: con cualquiera de los dos datos el coche está
+\textbf{limitado por par} al salir, y no por agarre.
 \end{clave}
 
 % ---------------------------------------------------------------------
@@ -98,7 +99,12 @@ limitador:
 \end{equation}
 
 Con \SI{5600}{\rpm} y la relación actual sale
-\SI{128}{\kilo\meter\per\hour}. En las pruebas de Formula Student la velocidad
+\SI{128}{\kilo\meter\per\hour}. Los \SI{136}{\kilo\meter\per\hour} de la TVSD
+(\SI{1509}{\rpm} de rueda) usan la misma rueda de \SI{478}{\milli\meter}, pero con
+$55/14$ equivalen a \SI{5928}{\rpm} de motor: \textbf{con el limitador en
+\SI{5600}{\rpm} no se alcanzan}. El fabricante admite \SI{6000}{\rpm} en continuo y
+\SI{7500}{} como máximo \parencite{beyond_axm2}, así que lo que hay que unificar es el
+limitador. En las pruebas de Formula Student la velocidad
 máxima en recta rara vez pasa de unos \SI{100}{\kilo\meter\per\hour}, así que una parte del rango de velocidad no se
 usa nunca y ese margen se puede cambiar por aceleración.
 \pendiente{Confirmar la velocidad máxima en recta con la telemetría o con el perfil
@@ -121,43 +127,70 @@ aceleración (figura~\ref{fig:relacion_barrido}).
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}
-\begin{axis}[cursoplot, height=4.6cm, width=0.40\linewidth,
+\begin{axis}[cursopanel, height=4.6cm, width=0.48\linewidth,
   xlabel={relación $i$}, ylabel={vuelta (\si{\second})},
   xmin=3, xmax=5.5]
 \addplot[curvaA] table[x=i,y=t_vuelta] {Codigo/dinamica/vuelta_relacion.dat};
 \addplot[only marks, mark=*, mark size=2pt, fusalPrim] coordinates {(3.93,55.70)};
+\addplot[curvaA,densely dashed] table[x=i,y=t_vuelta] {Codigo/dinamica/vuelta_relacion_pico.dat};
+\addplot[only marks, mark=o, mark size=2pt, fusalPrim] coordinates {(3.93,54.56)};
 \end{axis}
 \end{tikzpicture}\hfill
 \begin{tikzpicture}
-\begin{axis}[cursoplot, height=4.6cm, width=0.40\linewidth,
+\begin{axis}[cursopanel, height=4.6cm, width=0.48\linewidth,
   xlabel={relación $i$}, ylabel={\SI{75}{\meter} (\si{\second})},
   xmin=3, xmax=5.5]
 \addplot[curvaB] table[x=i,y=t_acel] {Codigo/dinamica/vuelta_relacion.dat};
 \addplot[only marks, mark=*, mark size=2pt, fusalPrim] coordinates {(3.93,5.30)};
+\addplot[curvaB,densely dashed] table[x=i,y=t_acel] {Codigo/dinamica/vuelta_relacion_pico.dat};
+\addplot[only marks, mark=o, mark size=2pt, fusalPrim] coordinates {(3.93,4.60)};
 \end{axis}
 \end{tikzpicture}
 \caption[Barrido de relación de transmisión]{Tiempo de vuelta en el circuito
 sintético (izquierda) y tiempo de aceleración en \SI{75}{\meter} (derecha)
 frente a la relación de transmisión. El punto marca la relación actual,
-$55/14$. Con el par de la hoja, el coche mejora en las dos pruebas al acortar la
-relación. Datos de \texttt{Codigo/dinamica/simulacion\_vuelta.py}.}
+$55/14$. Línea continua, par de la hoja (\SI{136,4}{\newton\meter}): acortar
+siempre mejora. Línea discontinua, par pico de la ficha (\SI{180}{\newton\meter}):
+aparece un óptimo. Datos de \texttt{Codigo/dinamica/simulacion\_vuelta.py}.}
 \label{fig:relacion_barrido}
 \end{figure}
 
 Con el par de la hoja, acortar la relación de \num{3,93} a \num{5,5} baja la
 vuelta \SI{1,2}{\second} y la aceleración \SI{0,7}{\second}, y la velocidad punta
-cae a \SI{92}{\kilo\meter\per\hour}. \textbf{Este resultado no se puede usar
-todavía}: depende por completo de la curva de par, y la de la hoja
-(\SI{136,4}{\newton\meter}, que es simplemente $P/\omega_{\max}$) subestima
-casi con seguridad el par real del motor a bajas vueltas. Con la curva real, el
-óptimo se desplazará hacia relaciones más largas.
+cae a \SI{92}{\kilo\meter\per\hour}. \textbf{Este resultado no se puede usar}: el par
+de la hoja (\SI{136,4}{\newton\meter}, que es simplemente $P/\omega_{\max}$)
+subestima el del motor. Con los \SI{180}{\newton\meter} de pico de la ficha y los
+mismos \SI{80}{\kilo\watt}, el simulador da:
+
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{\SI{136,4}{\newton\meter} (hoja)} & \multicolumn{2}{c}{\SI{180}{\newton\meter} (ficha)} \\
+$i$ & vuelta [s] & \SI{75}{\meter} [s] & vuelta [s] & \SI{75}{\meter} [s] \\
+\midrule
+3,5 & 56,21 & 5,63 & 55,02 & 4,88 \\
+4,0 & 55,63 & 5,25 & 54,49 & 4,56 \\
+4,5 & 55,13 & 4,94 & 54,08 & 4,32 \\
+5,0 & 54,72 & 4,71 & 54,06 & 4,21 \\
+5,5 & 54,57 & 4,61 & 54,30 & 4,21 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Con el par de la ficha aparece un óptimo entre \num{4,5} y \num{5}, y pasar de
+\num{3,93} a \num{4,5} valdría unas cuatro décimas por vuelta y tres en la
+aceleración. Es una indicación, no una orden de compra: el par pico solo se mantiene
+unos segundos y falta la curva medida.
 
 \begin{ojo}
 La hoja del equipo da \SI{3,83}{\second} en aceleración porque supone que la
 tracción la limita el agarre con $\mu=\num{1,9}$ y que el motor da potencia
 constante desde parado. El simulador da \SI{5,30}{\second} porque usa el par de
-la hoja como máximo. Ninguno de los dos es el coche real: hace falta la curva
-rpm--par medida del AXM2 con su inversor.
+la hoja como máximo. Con el par pico de la ficha salen \SI{4,60}{\second}, que es la
+referencia mientras no haya medida. Para tener esos \SI{180}{\newton\meter} el motor
+de media tensión pide \SI{380}{\ampere} eficaces \parencite{beyond_manual} y el
+HV-550 da \SI{390}{} de pico durante unos segundos \parencite{dti_manual}: la pareja
+encaja, pero \textbf{sin margen}, y con otro bobinado del motor no encajaría.
 \end{ojo}
 
 Con esa curva en la mano, la elección sigue la \cref{fig:relacion:flujo}.
@@ -227,8 +260,8 @@ cambio sea rápido.
 La relación del coche es $55/14=\num{3,93}$, con
 \SI{536}{\newton\meter} en el eje y \SI{128}{\kilo\meter\per\hour} de velocidad
 punta \parencite{fusal_calcs_2026}. El simulador indica que, con el par de la
-hoja, una relación más corta ganaría tiempo en todas las pruebas dinámicas, pero
-el resultado depende de un dato que falta.
+hoja, una relación más corta ganaría tiempo en todas las pruebas dinámicas, pero el resultado depende de un dato que falta. Con el par pico de la ficha el eje
+recibe \SI{707}{\newton\meter}.
 
 \medskip
 \pendientedato[curva rpm--par del AXM2 con el inversor definitivo, de los informes

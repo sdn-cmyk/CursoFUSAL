@@ -21,6 +21,9 @@ Escribe en esta carpeta:
   vuelta_ggv.dat        ay maximo frente a v, con y sin aero
   vuelta_relacion.dat   barrido de relacion de transmision
   vuelta_aero.dat       barrido de ClA a eficiencia constante
+  vuelta_relacion_pico.dat  el barrido de relacion con el par pico de la ficha
+y compara las dos hipotesis de par, de agarre y de CdA que circulan por los
+documentos del equipo (funcion comparar_datos).
 
 Datos de entrada
 ----------------
@@ -67,6 +70,38 @@ BASE = dict(
     r=0.239,             # m, radio de rueda
     crr=0.02,            # resistencia a la rodadura
 )
+
+
+# El 136,4 N m de la hoja es P / w_max: el par que queda a 5600 rpm, no el par
+# maximo. La ficha del AXM2 (Beyond Motors) da 180 N m de pico y 120 N m en
+# continuo; con 80 kW el par cae a partir de 4244 rpm. El HV-550 da 390 A rms
+# de pico y el AXM2 de media tension pide 380 A para 180 N m, asi que la
+# pareja llega, pero solo unos segundos. FALTA la curva medida en banco.
+T_PICO_FICHA = 180.0
+
+
+def comparar_datos(p):
+    """Tiempos con cada combinacion de datos que aparece en los documentos."""
+    casos = [
+        ("hoja: 136,4 N m, mu 1,4, CdA 0,66", {}),
+        ("ficha: 180 N m", dict(T_mot=T_PICO_FICHA)),
+        ("ficha y 74 kW en el eje", dict(T_mot=T_PICO_FICHA, P=74e3)),
+        ("ficha y CdA 1,2", dict(T_mot=T_PICO_FICHA, CdA=1.2)),
+        ("hoja y CdA 1,2", dict(CdA=1.2)),
+        ("ficha y mu 1,9", dict(T_mot=T_PICO_FICHA, mu=1.9)),
+        ("hoja y mu 1,9", dict(mu=1.9)),
+        ("ficha e i = 38/14", dict(T_mot=T_PICO_FICHA, i=38.0 / 14.0)),
+        ("hoja e i = 38/14", dict(i=38.0 / 14.0)),
+        ("ficha, sin aero", dict(T_mot=T_PICO_FICHA, ClA=0.0, CdA=0.40,
+                                 m=p['m'] - 33.0)),
+    ]
+    print("\nComparacion de datos en conflicto:")
+    for nombre, cambios in casos:
+        q = dict(p, **cambios)
+        t, E, Ltot = resolver(q)
+        print("  {:36s} vuelta {:.2f} s, 75 m {:.2f} s, skidpad {:.2f} s, "
+              "{:.0f} Wh/km".format(nombre, t, aceleracion_75(q)[0], skidpad(q),
+                                    E / 3600 / (Ltot / 1000)))
 
 
 def circuito():
@@ -254,6 +289,17 @@ def main():
             if abs(i * 10 - round(i * 10)) < 1e-6 and round(i * 10) % 5 == 0:
                 print("  i = {:.1f}: vuelta {:.2f} s, 75 m {:.2f} s, vmax {:.0f} km/h".format(
                     i, tv, tac, vmax))
+
+    with open("vuelta_relacion_pico.dat", "w") as f:
+        f.write("i t_vuelta t_acel\n")
+        for i in np.arange(3.0, 5.51, 0.1):
+            q = dict(p, i=float(i), T_mot=T_PICO_FICHA)
+            tv, tac = resolver(q)[0], aceleracion_75(q)[0]
+            f.write("{:.2f} {:.3f} {:.3f}\n".format(i, tv, tac))
+            if round(i * 10) % 5 == 0:
+                print("  180 N m, i = {:.1f}: vuelta {:.2f} s, 75 m {:.2f} s".format(i, tv, tac))
+
+    comparar_datos(p)
 
     # barrido de ClA a eficiencia constante L/D = 2, sumando masa al paquete
     print("\nPaquete aero (L/D = 2, 25 kg por m2 de ClA, ilustrativo):")

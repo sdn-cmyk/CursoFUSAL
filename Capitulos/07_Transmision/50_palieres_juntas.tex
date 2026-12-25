@@ -55,14 +55,18 @@ variantes con el script \texttt{traccion.py} (anexo \ref{ch:codigo}):
 \textbf{Hipótesis de par} & $T$ [\si{\newton\meter}] & $\tau$ [\si{\mega\pascal}] & $n$ \\
 \midrule
 Todo el par del eje en un palier (hoja) & 536 & 232 & \num{1,87} \\
+Todo el par del eje, \SI{180}{\newton\meter} de pico (ficha) & 707 & 306 & \num{1,41} \\
 Agarre de una rueda, $\mu=\num{1,4}$ con transferencia & 509 & 220 & \num{1,96} \\
 Mitad del par del eje (diferencial abierto) & 268 & 116 & \num{3,73} \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-La hipótesis de la hoja es conservadora para un diferencial abierto y razonable
-para un autoblocante. Lo que falta es la comprobación a fatiga y el factor de
+La hipótesis de la hoja es conservadora para un diferencial abierto. Con el par pico
+de la ficha del motor \parencite{beyond_axm2} y un autoblocante, manda el menor entre
+el par del eje (\SI{707}{\newton\meter}) y lo que aguanta la rueda
+(\SI{509}{\newton\meter}): el coeficiente real es de \num{1,96} mientras $\mu$ no
+pase de \num{1,4}, y nunca menor de \num{1,41}. Lo que falta es la comprobación a fatiga y el factor de
 servicio por picos.
 
 La \cref{fig:palier:flujo} sitúa este cálculo dentro del dimensionado completo, que
@@ -175,8 +179,10 @@ de \num{1,87} con todo el par del eje en un palier \parencite{fusal_calcs_2026}.
 La hoja también calcula la sección, el módulo resistente y el momento polar,
 pero no la fatiga ni el ángulo de giro. El presupuesto de 2025, en cambio,
 contempla palieres comerciales de turismo (Mini R50 y BMW E46) y una junta
-cardan telescópica: hay que aclarar si el cálculo corresponde al palier que se
-monta.
+cardan telescópica. \textbf{El cálculo de la hoja no vale para esos palieres}: son
+macizos y de otro material y diámetro. Hay que mirar cuál está montado; si es el
+comercial, este cálculo se sustituye por el suyo, con el diámetro mínimo medido y el
+mismo par de diseño.
 
 \medskip
 \pendientedato[material concreto del tubo, tipo de juntas, ángulo máximo y

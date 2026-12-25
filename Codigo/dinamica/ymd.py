@@ -19,11 +19,15 @@ para cada velocidad.
 
 Uso
 ---
-    python ymd.py            # escribe los .dat junto a este fichero
+    python ymd.py            # coche generico: escribe los .dat del libro
+    python ymd.py --coche    # coche del equipo: solo imprime resultados
 
-Requiere numpy. Los parametros del coche son GENERICOS de Formula Student:
-sustituyelos por los nuestros en cuanto existan.
+Requiere numpy. Las figuras del libro usan un coche GENERICO. Con --coche se
+cargan los datos de la hoja del equipo (2026); el neumatico y la via siguen
+siendo supuestos, asi que valen las tendencias y no las cifras.
 """
+
+import sys
 
 import numpy as np
 
@@ -36,6 +40,21 @@ VIA = 1.20          # m, igual delante y detras para simplificar
 H_CG = 0.30         # m
 REPARTO_DEL = 0.48  # fraccion de peso sobre el eje delantero
 LLTD = 0.50         # fraccion de la transferencia lateral que va al delantero
+
+DEL_EQUIPO = "--coche" in sys.argv
+if DEL_EQUIPO:
+    MASA, BATALLA, H_CG, REPARTO_DEL = 375.0, 1.530, 0.300, 0.40   # hoja 2026
+    VIA = 1.20                          # SUPUESTA: falta confirmarla en el CAD
+    # LLTD con las rigideces de los muelles (182,9 y 395,1 N m/grado, sin
+    # barras), los centros de balanceo a 30 y 80 mm, 295 kg suspendidos y el
+    # centro de rueda a 239 mm. Los tres terminos del capitulo 10.
+    _ms, _mns, _r = 295.0, 40.0, 0.239
+    _h = (MASA * H_CG - 2 * _mns * _r) / _ms
+    _brazo = _h - (0.030 + (0.080 - 0.030) * (1 - REPARTO_DEL))
+    _el = 182.9 / (182.9 + 395.1)
+    _del = _el * _ms * _brazo + REPARTO_DEL * _ms * 0.030 + _mns * _r
+    _tra = (1 - _el) * _ms * _brazo + (1 - REPARTO_DEL) * _ms * 0.080 + _mns * _r
+    LLTD = _del / (_del + _tra)
 
 # Distancias del centro de gravedad a cada eje.
 # Ojo al convenio: el peso delantero lo fija la distancia al eje TRASERO.
@@ -175,7 +194,21 @@ def pendiente_estabilidad(lltd, delta=0.0, beta=0.0, paso=0.5):
     return (n_mas - n_menos) / (ay_mas - ay_menos)
 
 
+def coche_del_equipo():
+    """Balance en el limite con los datos del coche, sin tocar los .dat."""
+    b, d = np.arange(-10.0, 10.01, 0.5), np.arange(-12.0, 12.01, 1.0)
+    print("Coche del equipo: LLTD calculado con los muelles = {:.3f}".format(LLTD))
+    print("  LLTD  Ay equilibrada  Ay tope  margen N/(mgL)")
+    for lltd in sorted([LLTD, 0.28, 0.32, 0.36, 0.40, 0.44, 0.48, 0.52]):
+        tope, margen = margen_en_maxima_ay(lltd, b, d)
+        print("  {:.3f}  {:8.3f}  {:12.3f}  {:+.4f}".format(
+            lltd, ay_maxima_equilibrada(lltd, b, d), tope, margen))
+
+
 def main():
+    if DEL_EQUIPO:
+        coche_del_equipo()
+        return
     betas = np.arange(-10.0, 10.01, 0.25)
     deltas = np.arange(-12.0, 12.01, 0.25)
 

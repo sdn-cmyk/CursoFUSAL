@@ -316,31 +316,53 @@ una altura.
 % ---------------------------------------------------------------------
 
 \begin{caso}[Todavía no tenemos diagrama]
-Hoy no tenemos YMD del coche, y no es por falta de herramienta: el programa
-está escrito y funciona. Es que no tenemos con qué alimentarlo. Faltan las dos
-entradas de las que depende todo:
+Hoy no tenemos un YMD fiable del coche, y no es por falta de herramienta: el
+programa está escrito y funciona. Le faltan dos entradas:
 
 \begin{enumerate}
   \item El \textbf{modelo de neumático} del capítulo
         \ref{ch:modelado_neumatico}, que no existe porque nuestro Pirelli no
         está ensayado en el TTC.
-  \item El \textbf{reparto de transferencia de carga}, que no se puede calcular
-        sin la rigidez a balanceo del capítulo \ref{ch:regimen_estacionario}.
+  \item El \textbf{reparto de transferencia de carga medido}. Ahora solo existe
+        el calculado con los muelles de la hoja (capítulo
+        \ref{ch:regimen_estacionario}).
 \end{enumerate}
 
-Con lo que hay hoy el diagrama se podría generar, pero describiría un coche que
-no es el nuestro. Lo correcto ---y lo que hay que declarar en el design
-event--- es que el diagrama es el paso siguiente y no un paso dado.
+\textbf{Una primera estimación.} \texttt{ymd.py -{}-coche} carga los datos de la
+hoja (\SI{375}{\kilogram} con piloto, reparto 40/60, batalla de
+\SI{1530}{\milli\meter}, centro de gravedad a \SI{300}{\milli\meter}, centros de
+balanceo a \SI{30}{} y \SI{80}{\milli\meter}) \parencite{fusal_calcs_2026}, con una
+vía supuesta de \SI{1200}{\milli\meter} y el neumático sintético:
+
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$\LLTD$ & $\ay$ equilibrada [g] & $\ay$ techo [g] & margen $N/(mgL)$ \\
+\midrule
+\textbf{0,33 (muelles, sin barra)} & 1,40 & 1,48 & $+0,057$ \\
+0,40 & 1,43 & 1,48 & $+0,039$ \\
+0,48 & 1,47 & 1,49 & $+0,016$ \\
+0,52 & 1,48 & 1,49 & $+0,005$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+El margen es positivo: con el \SI{60}{\percent} del peso detrás y los muelles
+traseros más del doble de rígidos, el modelo dice que el coche \textbf{sobrevira en
+el límite}, y que subir el $\LLTD$, por ejemplo con una barra delantera, lo
+acercaría al equilibrio. La dirección es creíble; las cifras no, porque dependen de
+un neumático que no es el nuestro. En el design event se presenta así: como una
+hipótesis que hay que comprobar en pista.
 
 \medskip
-Lo que sí se puede hacer ya, sin datos y sin coche, es usar
+Lo que también se puede hacer ya, sin datos y sin coche, es usar
 \texttt{ymd.py} con los parámetros genéricos para ver \emph{en qué dirección}
 mueven las cosas: qué le pasa al balance al subir el centro de balanceo
 trasero, o cuánto margen de $\LLTD$ hay antes de que el coche se vuelva
 desagradable. Eso vale desde hoy y no depende de tener el neumático.
 
 \medskip
-\pendientedato[el diagrama con nuestros parámetros, el $\LLTD$ elegido y la
+\pendientedato[la vía del CAD, el diagrama con el neumático ajustado, el $\LLTD$ elegido y la
 justificación de por qué ese y no otro]
 \end{caso}
 

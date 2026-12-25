@@ -109,7 +109,10 @@ Velocidad de cadena a \SI{5600}{\rpm} & \SI{20,9}{\meter\per\second} \\
 El coeficiente de seguridad de la cadena está calculado con el par de la hoja. Si
 el motor real da más par a bajas vueltas, el tiro sube en proporción y el
 coeficiente baja. Con \SI{273}{\newton\meter} (el par que haría falta para
-llegar al agarre) sería de \num{3,4}, bajo para una cadena.
+llegar al agarre) sería de \num{3,4}, bajo para una cadena. Con los
+\SI{180}{\newton\meter} de pico de la ficha del motor \parencite{beyond_axm2}, que es
+el valor que hay que usar, el tiro es de \SI{5,0}{\kilo\newton} y el coeficiente,
+\textbf{\num{5,3}}: por debajo del intervalo de 6 a 10.
 \end{clave}
 
 % ---------------------------------------------------------------------
@@ -155,8 +158,12 @@ coeficiente de seguridad a rotura de \num{6,9}, calculado con el par de la hoja 
 el diámetro aproximado $z\,p/\pi$ \parencite{fusal_calcs_2026}. El cálculo está
 bien planteado, pero depende de un par que hay que confirmar. Además, el
 presupuesto de 2025 incluye cadena 520, coronas de 38 dientes y piñones JT 1269
-de 14 a 17 dientes: 38/14 da $i=\num{2,71}$, no la $55/14$ de la hoja. Hay que
-aclarar qué relación lleva el coche.
+de 14 a 17 dientes: 38/14 da $i=\num{2,71}$, no la $55/14$ de la hoja. \textbf{La
+relación de referencia es $55/14$}, la que coincide en la hoja y en la TVSD. Si el
+coche llevara 38/14, la aceleración pasaría de \SI{4,60}{} a \SI{5,56}{\second} y la
+vuelta perdería segundo y medio, a cambio de una velocidad punta de
+\SI{186}{\kilo\meter\per\hour} que no se usa nunca: si esa corona es la que está
+montada, hay que cambiarla. Se comprueba en un minuto contando dientes.
 
 \medskip
 \pendientedato[referencia comercial de la cadena y de las coronas, carga de rotura

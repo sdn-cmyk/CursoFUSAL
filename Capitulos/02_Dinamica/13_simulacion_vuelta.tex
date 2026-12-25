@@ -265,7 +265,9 @@ gasta una vuelta?).
         coche está limitado por par en toda la gama y la potencia casi nunca
         limita. Si el motor real da más par a bajas vueltas, como es habitual, el
         coche acelera bastante más de lo simulado. Hay que meter la curva de par
-        medida.
+        medida. La ficha del fabricante declara \SI{180}{\newton\meter} de pico y
+        \SI{120}{} en continuo \parencite{beyond_axm2}: los
+        \SI{136,4}{} de la hoja no son el par máximo.
   \item \textbf{Sin transferencia de carga} no hay efecto de la altura del
         centro de gravedad ni del reparto en curva.
   \item \textbf{Sin límites térmicos ni de batería}: el simulador puede pedir
@@ -298,9 +300,29 @@ aerodinámico de \SI{400}{\newton} de carga y \SI{200}{\newton} de resistencia a
 La hoja de cálculo da \SI{3,83}{\second} en la aceleración porque usa como fuerza
 de tracción el agarre del eje trasero (\SI{4194}{\newton}), que es casi el doble
 de lo que el par declarado puede poner en la rueda (unos \SI{2130}{\newton}).
-Las dos cifras no pueden ser ciertas a la vez: o el par real es mayor que el de
-la hoja, o la aceleración real será más lenta. Es la primera cosa que hay que
-aclarar con la curva medida del motor.
+Las dos cifras no pueden ser ciertas a la vez, y \textbf{ninguna de las dos lo
+es}. El par de la hoja es $P/\omega_{\max}$, el que queda a \SI{5600}{\rpm}, y no
+el máximo; la ficha del AXM2 da \SI{180}{\newton\meter} de pico
+\parencite{beyond_axm2}. Con él y los mismos \SI{80}{\kilo\watt}:
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Datos} & \textbf{\SI{75}{\meter}} & \textbf{Vuelta} & \textbf{Energía en rueda} \\
+\midrule
+Hoja, \SI{136,4}{\newton\meter} & \SI{5,30}{\second} & \SI{55,70}{\second} & \SI{270}{\watt\hour\per\kilo\meter} \\
+\textbf{Ficha, \SI{180}{\newton\meter} de pico} & \SI{4,60}{\second} & \SI{54,56}{\second} & \SI{318}{\watt\hour\per\kilo\meter} \\
+Ficha y $\mu=\num{1,9}$ & \SI{4,60}{\second} & \SI{47,49}{\second} & \SI{356}{\watt\hour\per\kilo\meter} \\
+Ficha y $\CdA=\SI{1,2}{\meter\squared}$ & \SI{4,65}{\second} & \SI{54,72}{\second} & \SI{338}{\watt\hour\per\kilo\meter} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+La referencia pasa a ser \textbf{\SI{4,6}{\second}} con el par pico de la ficha. Los
+\SI{3,83}{\second} quedan descartados: con \SI{180}{\newton\meter} y la relación
+$55/14$ llegan a la rueda \SI{2813}{\newton}, no \SI{4194}{}, y ni siquiera un agarre
+de \num{1,9} lo cambia. El resto del libro mantiene los resultados «con el par de la
+hoja» como caso conservador, siempre con esa etiqueta.
 
 \medskip
 \pendientedato[la curva de par medida del motor con el inversor montado, el

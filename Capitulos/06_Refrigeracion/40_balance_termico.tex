@@ -148,7 +148,9 @@ El caso de diseño es un conjunto de condiciones escritas, no una sensación:
 \textbf{Condición} & \textbf{Valor del equipo} \\
 \midrule
 Temperatura ambiente & \SI{39}{\celsius}, un día caluroso de competición en verano \\
-Límite del circuito del motor & Agua a \SI{80}{\celsius} como máximo \\
+Límite del circuito del motor & Agua a \SI{80}{\celsius} como máximo en el modelo;
+  \textbf{el fabricante del motor pide \SI{60}{\celsius}} a la entrada en continuo y \SI{70}{}
+  en periodos cortos \parencite{beyond_manual} \\
 Límite del circuito de la controladora & Agua a la entrada de la controladora a
   \SI{60}{\celsius} como máximo, con objetivo de \SI{55}{\celsius} \\
 Carga térmica & El ciclo de endurance completo con los mapas medidos \\
@@ -195,6 +197,16 @@ radiador. Con la carga media y la inercia térmica, el circuito del motor necesi
 dos módulos de radiador del tamaño del actual para mantener el agua por debajo de
 \SI{80}{\celsius} (llega a \SI{64}{\celsius}), mientras que uno solo llega a
 \SI{83}{\celsius} y no cumple \parencite{fusal_modelo_refrigeracion}.
+
+\textbf{Pero el límite de \SI{80}{\celsius} no es el del motor}: sale de la ficha de
+la bomba. El manual del AXM2 fija \SI{60}{\celsius} de \emph{entrada} en continuo y
+\SI{70}{} en periodos cortos, y recomienda \SI{45}{} \parencite{beyond_manual}. Las
+temperaturas del modelo son las de la entrada al radiador, es decir, la salida del
+motor; con \SI{2,7}{\kilo\watt} y \SI{25}{\liter\per\minute} el agua entra al motor
+\SI{1,6}{\celsius} más fría. Con dos módulos son unos \SI{62}{\celsius}: \textbf{se
+quedan cortos por poco} en un día de \SI{39}{\celsius}. Con tres, la curva de la
+\cref{fig:termico:transitorio} queda en unos \SI{57}{\celsius} y la entrada, en
+\SI{55}{}.
 
 \medskip
 \pendientedato[el umbral de reducción de potencia de motor y controladora según

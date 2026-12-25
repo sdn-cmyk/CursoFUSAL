@@ -210,8 +210,13 @@ solo y montado con la carrocería (figuras \ref{fig:cfd:convergencia} y
 ronda los \SIrange{12}{13}{\meter\per\second}; si fuera así, a
 \SI{80}{\kilo\meter\per\hour} el ala sola daría unos \SI{65}{\newton}, lejos de
 los \SI{180}{\newton} que corresponden al tren delantero con el \SI{45}{\percent}
-de los \SI{400}{\newton} declarados. O la velocidad del cálculo era otra, o el
-paquete da menos de lo que dice la hoja.
+de los \SI{400}{\newton} declarados. Pero el ala no trabaja sola: los
+\SI{66}{\newton} con carrocería, escalados con $V^2$ desde esos
+\SIrange{12}{13}{\meter\per\second}, dan \SIrange{193}{226}{\newton}, del mismo orden
+que los \SI{180}{}. \textbf{La incoherencia era sobre todo de velocidad}: comparar
+\SI{66}{\newton} con \SI{180}{} solo tiene sentido si las dos cifras son a la misma.
+La velocidad está leída de una escala de colores, así que esto es una explicación
+plausible y no una validación.
 
 \begin{center}
 \includegraphics[width=\linewidth]{aero/cfd_aleron_delantero.png}

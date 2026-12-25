@@ -67,12 +67,39 @@ El resumen técnico que el equipo entregó a la competición declara un
 acumulador de celdas Molicel P50B en configuración 100s4p, \SI{360}{\volt}
 nominales y \SI{8,4}{\kilo\watt\hour} de energía útil, con \SI{80}{\kilo\watt}
 de pico en descarga y \SI{0}{\kilo\watt} de regeneración
-\parencite{fusal_calcs_2026}. Frente a los \SI{7,49}{\kilo\watt\hour} del
-modelo, el margen es de un \SI{11}{\percent}, sin regeneración que lo amplíe.
+\parencite{fusal_calcs_2026}. \textbf{Esos \SI{8,4}{\kilo\watt\hour} no son energía
+útil.} La celda tiene \SI{5,0}{\ampere\hour}, \SI{3,6}{\volt} nominales y
+\SI{18,0}{\watt\hour} \parencite{molicel_p50b}, de modo que:
 
-\pendientedato[confirmar si los \SI{8,4}{\kilo\watt\hour} ya descuentan el estado
-de carga mínimo y la caída en caliente, y qué margen se quiere dejar al final del
-endurance]
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Energía de 400 celdas} & \textbf{\si{\kilo\watt\hour}} \\
+\midrule
+Tensión máxima por capacidad, \SI{420}{\volt} $\times$ \SI{20}{\ampere\hour} & 8,4 \\
+\textbf{Nominal típica}, $400\times\SI{18,0}{\watt\hour}$ & \textbf{7,2} \\
+Nominal mínima garantizada, $400\times\SI{17,5}{\watt\hour}$ & 7,0 \\
+Con un \SI{10}{\percent} de reserva sobre la típica (supuesto) & 6,5 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+La batería solo está a \SI{420}{\volt} en el primer instante. Frente a los
+\SI{7,49}{\kilo\watt\hour} del modelo no hay un \SI{11}{\percent} de margen:
+\textbf{falta un \SI{4}{\percent} hasta la nominal, y un \SI{13}{\percent} si se
+guarda la reserva}. Con estos números el coche no termina el endurance.
+
+\begin{ojo}
+Es la incoherencia más grave del libro, porque afecta a terminar o no. Las salidas,
+por orden de coste: medir el consumo real; limitar potencia y levantar antes de
+frenar, para bajar de \SI{340}{} a menos de \SI{295}{\watt\hour\per\kilo\meter};
+activar la regeneración, que el reglamento admite y descuenta al \SI{90}{\percent}
+(D7.9.5); o pasar a 100s5p (\SI{9,0}{\kilo\watt\hour} nominales, unos
+\SI{7}{\kilogram} más solo en celdas).
+\end{ojo}
+
+\pendientedato[consumo medido y capacidad real del acumulador en una descarga
+completa a la potencia media del endurance, unos \SI{15}{\kilo\watt}]
 
 % ---------------------------------------------------------------------
 \section{Medición y registro}
@@ -111,8 +138,9 @@ ahorrar energía yendo despacio no compensa.
   \item \textbf{Energía} (D7.9.5): en un eléctrico es la integral en el tiempo de
         tensión por corriente que registra el medidor de energía (EV4.6). La
         energía regenerada se multiplica por \num{0.9} y se resta.
-  \item \textbf{Factor de eficiencia} (D9.4.2): $EF$ combina el tiempo de
-        conducción sin corregir $T$ y la energía usada $E$; cuanto menor, mejor.
+  \item \textbf{Factor de eficiencia} (D9.4.2): $EF = T^2\cdot E$, con $T$ el
+        tiempo de conducción sin corregir y $E$ la energía usada; cuanto menor,
+        mejor.
   \item \textbf{Puntuación} (D9.4.1):
         \begin{equation*}
           P = P_{max}\left(\frac{EF_{max}-EF_{equipo}}{EF_{max}-EF_{min}}\right)^{2},
@@ -128,9 +156,9 @@ ahorrar energía yendo despacio no compensa.
 \end{regla}
 
 La forma cuadrática castiga mucho alejarse del mejor: perder un \SI{10}{\percent}
-de factor frente al mejor ya cuesta casi un \SI{20}{\percent} de los puntos.
-\pendiente{Comprobar en el PDF original de D9.4.2 la forma exacta de $EF$ (el
-exponente del tiempo), que la extracción de texto no deja leer con seguridad.}
+de factor frente al mejor ya cuesta casi un \SI{20}{\percent} de los puntos. Y el
+tiempo va al cuadrado: \textbf{ir un \SI{1}{\percent} más lento solo compensa si
+ahorra más de un \SI{2}{\percent} de energía}.
 
 % ---------------------------------------------------------------------
 \section{Estrategias de conducción}
@@ -157,13 +185,14 @@ se valida comparando energía y tiempo por vuelta en tandas iguales.
 %  Cierre del capítulo: los cuatro recuadros son obligatorios.
 % ---------------------------------------------------------------------
 
-\begin{caso}[7,5 de 8,4 kWh]
+\begin{caso}[7,5 kWh en una batería de 7,2]
 El modelo de refrigeración estima \SI{7,49}{\kilo\watt\hour} en bornes de batería
 para un endurance de \num{22,9} vueltas de \SI{962}{\meter}, con una potencia DC
 media de \SI{15,3}{\kilo\watt} \parencite{fusal_modelo_refrigeracion}, frente a
-\SI{8,4}{\kilo\watt\hour} útiles declarados y sin regeneración. Un
-\SI{11}{\percent} de margen es poco para un modelo sin validar: la regeneración y
-el \emph{lift and coast} son las dos palancas para ampliarlo.
+\SI{7,2}{\kilo\watt\hour} nominales y sin regeneración. Los
+\SI{8,4}{\kilo\watt\hour} que declaraba la TVSD son la tensión máxima por la
+capacidad, y hay que corregirlos. La regeneración, el \emph{lift and coast} y el
+límite de potencia dejan de ser una mejora: son lo que hace falta para terminar.
 
 \medskip
 \pendientedato[consumo medido por vuelta en el primer ensayo y energía

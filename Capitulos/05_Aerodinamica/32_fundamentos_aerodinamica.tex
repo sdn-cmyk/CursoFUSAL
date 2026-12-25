@@ -229,14 +229,26 @@ prioridad declarada de «baja resistencia en rectas con paso por curva aceptable
 \parencite{fusal_calcs_2026}. De ahí salen $\ClA=\SI{1,32}{\meter\squared}$,
 $\CdA=\SI{0,66}{\meter\squared}$ y $L/D=2$.
 
-Hay una incoherencia que conviene cerrar: la hoja de tracción de la misma
-herramienta usa $\CdA=\SI{1,2}{\meter\squared}$ para la velocidad punta y la
-curva de resistencia, casi el doble de lo que da el resumen. Una de las dos está
-mal, y las conclusiones de velocidad punta y energía dependen de cuál.
+La hoja de tracción de la misma herramienta usa, en cambio,
+$\CdA=\SI{1,2}{\meter\squared}$, casi el doble. \textbf{El valor de referencia de
+este libro es \SI{0,66}{\meter\squared}}, porque es el único coherente con los
+\SI{200}{\newton} declarados: con \SI{1,2}{} serían \SI{363}{\newton}. Eso no dice
+cuál es el del coche real; dice cuál casa con el resto de los datos. Lo que cambia si
+el bueno fuera \SI{1,2}{} se puede acotar con el simulador:
+
+\begin{itemize}
+  \item \textbf{La velocidad punta no cambia}: la fija el limitador del motor. A
+        \SI{128}{\kilo\meter\per\hour} hacen falta \SI{23}{\kilo\watt} con
+        \SI{0,66}{} y \SI{39}{\kilo\watt} con \SI{1,2}{}, por debajo de los
+        \SI{80}{} disponibles.
+  \item La vuelta empeora unas dos décimas y la aceleración, unas cinco centésimas.
+  \item \textbf{La energía sube un \SI{6}{}--\SI{7}{\percent}}, y ahí sí duele
+        (capítulo \ref{ch:eficiencia_energetica}).
+\end{itemize}
 
 \medskip
 \pendientedato[de dónde salen los \SI{400}{} y \SI{200}{\newton} (CFD, estimación
-o referencia), cuál de los dos $\CdA$ es el bueno, y la cuerda y el perfil de
+o referencia), el $\CdA$ medido con un \emph{coastdown}, y la cuerda y el perfil de
 cada elemento]
 \end{caso}
 

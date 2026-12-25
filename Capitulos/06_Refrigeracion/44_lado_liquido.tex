@@ -63,10 +63,11 @@ modelo del equipo lo descarta por dos razones:
         \SI{25}{\liter\per\minute} suma \SI{3,55}{\bar} y la bomba solo da
         \SI{1,40}{}: el caudal cae a unos \SI{17}{\liter\per\minute}, por debajo
         de los \SI{19}{} mínimos que pide la controladora DTI para dar su corriente
-        continua.
+        continua, y de los \SI{22}{} que pide el fabricante del motor
+        \parencite{beyond_manual}.
   \item \textbf{Térmica.} En serie, los dos componentes comparten temperatura de
         agua, y la fija el más exigente: la controladora (agua de entrada
-        $\le\SI{60}{\celsius}$), cuando el motor aguanta \SI{80}{}. Hace falta el
+        $\le\SI{60}{\celsius}$). El modelo admitía \SI{80}{} en el motor. Hace falta el
         doble de radiador: cuatro módulos en lugar de dos.
 \end{enumerate}
 
@@ -176,10 +177,15 @@ que no se puede dar por admitido ningún aditivo: si se quiere usar uno, se
 pregunta por el cauce oficial y se guarda la respuesta por escrito.
 
 \begin{ojo}
-La documentación de la controladora DTI pide refrigerante con glicol, y el modelo
-Simulink del equipo tiene preparada esa opción. Antes de decidir, hay que
-comprobar qué admite el reglamento y, si solo admite agua, pedir confirmación
-por escrito al fabricante de que la DTI puede trabajar con agua.
+\textbf{Los dos fabricantes piden glicol y el reglamento lo prohíbe.} El manual de
+la DTI indica una mezcla de glicol y agua destilada \parencite{dti_manual}, y el del
+motor AXM2 es tajante: «\emph{pure water or salt water is not allowed}»
+\parencite{beyond_manual}. En competición manda T7.2.2: \textbf{agua sola}, y la
+opción de glicol del modelo Simulink queda descartada. Lo que falta no es una
+decisión, son dos cartas: la aceptación por escrito de cada fabricante de que su
+equipo puede trabajar con agua, en qué condiciones y con qué efecto en la garantía.
+Hasta tenerlas, agua desmineralizada, circuito vaciado y seco al guardar el coche y
+revisión de corrosión.
 \end{ojo}
 
 \begin{regla}[circuito de refrigeración, FS Rules 2026 v1.0]
@@ -217,6 +223,13 @@ motor (\SI{1,39}{\bar}) y \SI{20,8}{\liter\per\minute} en el de la controladora
 (\SI{1,59}{\bar}, dentro de la ventana de la DTI), con margen de cavitación de
 \SI{107}{} y \SI{116}{\kilo\pascal}. La CWA100 no llegaría al mínimo de la DTI
 \parencite{fusal_modelo_refrigeracion}.
+
+La TVSD dice «dos bombas independientes en serie, \SI{25,3}{\liter\per\minute}», que
+es contradictorio: dos circuitos independientes no están en serie. Los
+\SI{25,3}{} no son el caudal del coche, sino el valor de la tabla de refrigeración
+del manual de la DTI \parencite{dti_manual}. \textbf{La redacción correcta es}: «dos
+circuitos independientes, una bomba CWA150 en cada uno; \SI{25,1}{\liter\per\minute}
+en el del motor y \SI{20,8}{} en el de la controladora».
 
 \medskip
 \pendientedato[caudal medido en cada lazo con el circuito montado y presión en la

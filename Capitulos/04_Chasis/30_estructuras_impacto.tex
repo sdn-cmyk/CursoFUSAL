@@ -89,8 +89,9 @@ vez, estas condiciones (T3.17.7):
   \item hay un tubo diagonal o en X en el soporte del mamparo delantero cuando el
         mamparo supera \SI{400}{\milli\meter} de ancho o \SI{350}{\milli\meter} de alto;
   \item la AIP es de acero macizo de \SI{1.5}{\milli\meter} soldada en todo el
-        perímetro, o de aluminio macizo de \SI{4}{\milli\meter} atornillada con al
-        menos ocho tornillos de \SI{8}{\milli\meter} 8.8;
+        perímetro a un mamparo de acero, o de aluminio macizo de
+        \SI{4}{\milli\meter} atornillada con al menos ocho tornillos de
+        \SI{8}{\milli\meter} 8.8;
   \item el panal de aluminio, si lo hay, es del tipo preaplastado;
   \item el adhesivo de montaje tiene una resistencia a cortante de al menos
         \SI{24}{\mega\pascal}.
@@ -364,6 +365,33 @@ cadena de medida, y el informe no se sostiene. La comprobación es inmediata:
 integrar la deceleración dos veces y verificar que la carrera coincide con la
 longitud aplastada que se ve en el espécimen.
 \end{ojo}
+
+\subsection{Filtro para una simulación explícita}
+
+Los resultados de aceleración y velocidad que guardaba el equipo no tenían sentido
+físico. Antes de mirar los colores, una simulación del atenuador tiene que pasar este
+filtro, que sale solo de las condiciones del ensayo (\SI{300}{\kilogram} a
+\SI{7}{\meter\per\second}):
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}Xl@{}}
+\toprule
+\textbf{Comprobación} & \textbf{Valor esperado} \\
+\midrule
+Velocidad en $t=0$ & \SI{7,0}{\meter\per\second} \\
+Energía cinética inicial & \SI{7350}{\joule} \\
+Velocidad final & cero o ligeramente negativa (rebote) \\
+Área bajo la aceleración & \SI{7}{\meter\per\second}, más el rebote \\
+Duración, con \SI{20}{\gacc} de media & \SI{36}{\milli\second}; más larga si la media es menor \\
+Carrera, con \SI{20}{\gacc} de media & \SI{125}{\milli\meter} como mínimo \\
+Energía total del modelo & constante; la de \emph{hourglass}, menor del \SI{5}{\percent} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Los fallos habituales son de unidades (toneladas, milímetros y segundos mezclados con
+kilogramos y metros), masa del coche sin asignar al impactador, contacto propio del
+panal sin activar y tiempo de cálculo más corto que el impacto.
 
 % ---------------------------------------------------------------------
 \section{Reutilización de resultados}
